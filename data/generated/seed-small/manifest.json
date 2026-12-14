@@ -1,0 +1,27 @@
+{
+  "profile": "small",
+  "seed": 42,
+  "as_of": "2026-12-14T12:00:00Z",
+  "generator_version": "0.1.0",
+  "counts": {
+    "transactions": 1000,
+    "transactions_csv": 500,
+    "transactions_jsonl": 500,
+    "fraud_rings": 3,
+    "ring_members_per_ring": 100,
+    "disputes": 50,
+    "disputes_csv": 25,
+    "disputes_xml": 25,
+    "complaints": 50,
+    "complaints_eml": 25,
+    "complaints_text": 25,
+    "device_events": 1000,
+    "evidence_documents": 52,
+    "policy_documents": 5
+  },
+  "scores": "Fraud scores and reason codes are populated by the scoring pipeline.",
+  "sensitive_test_canaries": [
+    "COMP-0000001",
+    "EVID-000001"
+  ]
+}

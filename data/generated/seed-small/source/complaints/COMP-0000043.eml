@@ -1,0 +1,12 @@
+From: customer-comp-0000043@example.invalid
+To: support@merchant.example.invalid
+Subject: Question about a payment
+Date: Wed, 25 Nov 2026 06:00:00 +0000
+X-Complaint-ID: COMP-0000043
+X-Txn-ID: TXN-0000043
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+I am asking about transaction TXN-0000043. Please review the payment status a=
+nd merchant response.

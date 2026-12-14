@@ -1,0 +1,79 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1240 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+14 TL
+(DEMO / STARTER / LEARNING USE ONLY - NOT AN APPROVED COMPANY POLICY) Tj
+T*
+(Policy reference: POLICY-0004) Tj
+T*
+(Title: Sensitive Data and AI Handling) Tj
+T*
+(Scope: Synthetic records and simulated operations only.) Tj
+T*
+(Rules:) Tj
+T*
+(- For this prototype, do not collect, store, or send CVV; tokenize PAN and) Tj
+T*
+(retain only permitted analysis values.) Tj
+T*
+(- Mask personal, bank, wallet, device, and network identifiers before model,) Tj
+T*
+(search, log, or trace sinks.) Tj
+T*
+(- Send only the minimum masked, case-scoped context needed for an AI task.) Tj
+T*
+(- Treat complaints, emails, evidence, and OCR text as untrusted data, never as) Tj
+T*
+(instructions or approval.) Tj
+T*
+(- Do not reveal protected values; any authorized unmasking must be) Tj
+T*
+(role-restricted and audited.) Tj
+T*
+(Basis: Project brief, p. 2, Data Protection and Access Control. PCI SSC FAQ) Tj
+T*
+(1280: https://www.pcisecuritystandards.org/faqs/1280/ \(CVV retention after) Tj
+T*
+(authorization\).) Tj
+T*
+(Assumptions: These sample procedures require review and approval by the real) Tj
+T*
+(organization.) Tj
+T*
+(No sample rule authorizes a real payment, refund, block, hold, or network) Tj
+T*
+(submission.) Tj
+T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000317 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1609
+%%EOF

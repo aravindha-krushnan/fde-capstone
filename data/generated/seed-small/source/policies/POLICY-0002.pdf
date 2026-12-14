@@ -1,0 +1,81 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1314 >>
+stream
+BT
+/F1 10 Tf
+50 760 Td
+14 TL
+(DEMO / STARTER / LEARNING USE ONLY - NOT AN APPROVED COMPANY POLICY) Tj
+T*
+(Policy reference: POLICY-0002) Tj
+T*
+(Title: Dispute Evidence and Response) Tj
+T*
+(Scope: Synthetic records and simulated operations only.) Tj
+T*
+(Rules:) Tj
+T*
+(- Verify the dispute, transaction, network reason code, and network due) Tj
+T*
+(timestamp against source records.) Tj
+T*
+(- Select evidence relevant to the reason code; for goods-not-received, review) Tj
+T*
+(order, fulfillment, delivery, tracking, and customer contact.) Tj
+T*
+(- Cite each factual statement to an evidence reference; do not infer missing) Tj
+T*
+(facts.) Tj
+T*
+(- State evidence gaps or conflicts and leave an incomplete response as a draft) Tj
+T*
+(for analyst review.) Tj
+T*
+(- Prioritize items due in the next 48 hours in this demo; the source network) Tj
+T*
+(deadline remains authoritative.) Tj
+T*
+(- Submit a representment only after the configured authorized human approval.) Tj
+T*
+(Basis: Project brief, p. 1, dispute copilot and deadline-tracking requirements;) Tj
+T*
+(p. 3, submission approval workflow.) Tj
+T*
+(Assumptions: These sample procedures require review and approval by the real) Tj
+T*
+(organization.) Tj
+T*
+(No sample rule authorizes a real payment, refund, block, hold, or network) Tj
+T*
+(submission.) Tj
+T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000317 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1683
+%%EOF
