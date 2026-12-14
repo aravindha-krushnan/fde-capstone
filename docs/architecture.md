@@ -99,6 +99,18 @@ flowchart TB
     WF --> API
 ```
 
+### Data layers (bronze, silver, gold)
+
+| Layer | What it holds | Where it lives | Rules |
+|---|---|---|---|
+| Bronze | Raw seed files (CSV, JSONL, XML, EML, text, PDF, PNG) and a SHA-256 manifest. | `seed_data/seed-small/` (committed). | Never changed by the code. Startup verifies every file against the manifest and refuses to continue if any file is changed, missing, or added. |
+| Silver | Validated, masked, typed records: transactions, disputes, entities, links, device events, complaints, documents. | `database/copilot.sqlite3`, built by `data-pipeline/data_pipeline/silver/`. | Every row is validated and masked before insert. A failed row writes nothing. |
+| Gold | Consumer-ready read models, read-only. The first is the dispute work queue. | `data-pipeline/data_pipeline/gold/`, read by `copilot-app`. | Reads silver through a read-only connection. Holds no state. |
+
+Live events are a separate input. `data_scripts_generator` (its own project) appends them to `live_data/transactions.jsonl`; the pipeline loads new events into silver on each startup.
+
+Data moves one way: seed and live events to silver to gold. Nothing writes back to the seed, and gold never writes to silver.
+
 ### Database and storage choices
 
 | Purpose | Prototype choice | Production direction |
@@ -114,9 +126,9 @@ The prototype therefore has separate stores: SQLite is the source of truth for o
 
 No production database is deployed by this design. SQLite, ChromaDB, and local files are for the learning prototype; managed PostgreSQL, a managed hybrid-search service, and managed object storage are production directions to validate. Never write clear sensitive text to ChromaDB or any model prompt. Apply masking and authorization filtering before indexing or retrieving content, and test leakage at each sink.
 
-The implemented Python generator in `data/generator_app/` provides `small` and `brief` seed profiles plus a live transaction stream. Seed runs create source files and load generated records into SQLite; live events are appended as JSONL and written through the same validated transaction writer. The archived samples under `data/archive/` are not read by this generator. This synthetic-only choice is a documented deviation from the PDF's recommendation to enrich public base datasets.
+The implemented Python generator in `data-pipeline/data_pipeline/` provides `small` and `brief` seed profiles plus a live transaction stream. Seed runs create source files and load generated records into SQLite; live events are appended as JSONL and written through the same validated transaction writer. The archived samples under `data-pipeline/archive/` are not read by this generator. This synthetic-only choice is a documented deviation from the PDF's recommendation to enrich public base datasets.
 
-The first copilot slice is a read-only dispute work queue (`copilot_app/dispute_queue.py`). It opens SQLite read-only, selects an allowlist of dispute columns, orders open disputes by source `due_at`, and flags items due within a configurable demo window (default 48 hours) as a prototype priority setting, not a card-network rule. It does not read transaction-level sensitive fields.
+The first copilot slice is a read-only dispute work queue (`data-pipeline/data_pipeline/gold/dispute_queue.py`). It opens SQLite read-only, selects an allowlist of dispute columns, orders open disputes by source `due_at`, and flags items due within a configurable demo window (default 48 hours) as a prototype priority setting, not a card-network rule. It does not read transaction-level sensitive fields.
 
 The masking component is a mandatory boundary, not an optional post-processing step. The current generator uses synthetic tokens and masks test canaries in complaint/evidence text before SQLite storage. It does not call an LLM or write ChromaDB embeddings. Any later AI adapter must receive only a minimized, masked case summary and authorized evidence excerpts. If masking or access checks fail, the operation must fail closed and produce an appropriate audit event.
 

@@ -1,10 +1,13 @@
 # Mock Data Generator and Data Contract
 
+> **Status:** the seed generator is retired. `seed_data/seed-small/` is the permanent seed and is not regenerated. The generator project now only streams live events (`data_scripts_generator`). The old seed code is in `data_scripts_generator/archive/` for reference. The commands below describe the retired seed generator.
+
+
 ## 1. Purpose
 
 This document defines what the mock payment/dispute systems emit and how those source records become the application's base data. The current generator creates synthetic inputs from scratch; it does not process payments, read the archived sample files, or connect to real payment networks.
 
-The source of requirements is the [AI-Powered Payment Fraud and Dispute Operations Copilot brief](../AI-Powered_Payment_Fraud_and_Dispute_Operations_Copilot.pdf). Page references below refer to that PDF.
+The source of requirements is the [AI-Powered Payment Fraud and Dispute Operations Copilot brief](./brief/AI-Powered_Payment_Fraud_and_Dispute_Operations_Copilot.pdf). Page references below refer to that PDF.
 
 ### How to read this document
 
@@ -51,7 +54,7 @@ The brief describes a public dataset base plus synthetic enrichment and targets 
 | Merchant evidence | 200 files | PDF and images | Supporting evidence; some files should be rendered/scanned to exercise OCR. | p. 1, Requirement 1; p. 4, Dataset |
 | Risk policies | 20 files | PDF | Policy documents available to authorized case investigation and search. | p. 1, Requirement 1; p. 4, Dataset |
 
-The public bases named in the brief are PaySim, the CFPB Consumer Complaint Database, and Loghub (p. 4). **The current generator does not use these public bases.** The files in `data/archive/old_Data/` are archived only, and the older download scripts in `data/archive/script_dataGenerator(old)/` are not called. This is a deliberate simplification requested for the initial prototype and a documented gap against the brief's public-base recommendation.
+The public bases named in the brief are PaySim, the CFPB Consumer Complaint Database, and Loghub (p. 4). **The current generator does not use these public bases.** The files in `data-pipeline/archive/legacy_samples/` are archived only, and the older download scripts in `data-pipeline/archive/legacy_scripts/` are not called. This is a deliberate simplification requested for the initial prototype and a documented gap against the brief's public-base recommendation.
 
 The brief also recommends generating evidence and policy documents with an LLM (p. 4). The current generator instead uses deterministic templates so runs are reproducible and do not require a model provider. This is another documented deviation; the generated PDFs and PNGs are fixtures, not realistic merchant evidence. The small profile includes five demo policy PDFs covering alert triage, dispute evidence, privileged actions, sensitive data/AI handling, and merchant risk. The brief calls for policy PDFs but does not provide actual policy text or prescribe five topics. These are clearly marked synthetic learning examples, with their basis and assumptions stated in each document. The sensitive-data example references the [PCI SSC FAQ 1280](https://www.pcisecuritystandards.org/faqs/1280/) for the prohibition on retaining card verification codes after authorization; the brief's prototype rule is stricter and says not to store or process CVV.
 
@@ -77,7 +80,7 @@ Run from the project root:
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m data.generator_app seed --profile small --seed 42 --as-of 2026-12-14T12:00:00Z
+python -m data_pipeline seed --profile small --seed 42 --as-of 2026-12-14T12:00:00Z
 ```
 
 The command prints the created run directory. To use the full-volume profile, replace `small` with `brief`. Use a new output directory for each run; the generator refuses to overwrite a non-empty directory.
@@ -85,7 +88,7 @@ The command prints the created run directory. To use the full-volume profile, re
 Start a live transaction stream against a seed run:
 
 ```powershell
-python -m data.generator_app stream --run-dir "data\generated\<seed-run-directory>" --interval-seconds 1
+python -m data_pipeline stream --run-dir "generated\<seed-run-directory>" --interval-seconds 1
 ```
 
 The stream runs until Ctrl+C. Add `--count 10` for a bounded run. Each generated event is appended to `live/transactions.jsonl` and inserted through the same validated SQLite transaction writer. Live events have no ground-truth labels; those remain for offline evaluation only.
@@ -275,7 +278,7 @@ These are requirements from the PDF, not assumptions:
 Generated outputs are written separately from archived samples:
 
 ```text
-data/
+data-pipeline/
 ├── archive/                          # legacy samples and download scripts
 └── generated/
     └── <seed-run-directory>/

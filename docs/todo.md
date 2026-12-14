@@ -1,5 +1,7 @@
 # TODO: Dispute work queue (read-only vertical slice)
 
+> Completed task log. File paths below are as they were when the work was done; see the README's repository layout for current locations (the queue now lives in `data-pipeline/data_pipeline/gold/`, validation models in `silver/models.py` and `gold/models.py`).
+
 Goal: show open disputes from the existing SQLite schema, ordered by source due date, with a configurable demo priority flag for items due within 48 hours. Masked data only. Read-only.
 
 ## Findings from inspection

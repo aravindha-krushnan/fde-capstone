@@ -6,7 +6,7 @@ Build a learning prototype of an operations copilot that sits alongside an exist
 
 The prototype will include a mock Python application that generates synthetic source data and simulates relevant payment, dispute, merchant, and evidence systems. It will not process real payments or move real money.
 
-This document is based on `AI-Powered_Payment_Fraud_and_Dispute_Operations_Copilot.pdf` and the agreed prototype direction. Production targets are architectural goals unless explicitly implemented, measured, and supported by evidence.
+This document is based on [the project brief](./brief/AI-Powered_Payment_Fraud_and_Dispute_Operations_Copilot.pdf) and the agreed prototype direction. Production targets are architectural goals unless explicitly implemented, measured, and supported by evidence.
 
 ## 2. Scope and boundaries
 
@@ -76,7 +76,7 @@ The generator's default `small` profile is for local development and is delibera
 | Evidence documents | 52 | 200 |
 | Policy documents | 2 | 20 |
 
-The current generator creates synthetic records from scratch and does not read the archived files in `data/archive/old_Data/`. This is a documented deviation from the brief's p. 4 recommendation to start from public datasets and enrich them; public-data import is not implemented. Do not claim that the synthetic-only generator satisfies that recommendation.
+The current generator creates synthetic records from scratch and does not read the archived files in `data-pipeline/archive/legacy_samples/`. This is a documented deviation from the brief's p. 4 recommendation to start from public datasets and enrich them; public-data import is not implemented. Do not claim that the synthetic-only generator satisfies that recommendation.
 
 The generator labels ring-member transactions for evaluation; it does not create scored alerts or detect rings. Fraud scoring and correlation must be implemented and evaluated separately.
 

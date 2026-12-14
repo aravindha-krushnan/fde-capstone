@@ -46,53 +46,38 @@ Existing payment and dispute systems (simulated in the prototype)
 
 Fraud scoring must not depend on an LLM call. Sensitive values must be masked before data reaches model prompts, embeddings, logs, or traces. AI-generated drafts are suggestions for analysts, not decisions or submissions.
 
-## Suggested repository layout
+## Repository layout
 
 ```text
 capstone/
-├── README.md
-├── pyproject.toml
-├── .env.example
-├── .gitignore
-├── backend/
-│   ├── app/
-│   │   ├── main.py
-│   │   ├── api/                 # Cases, disputes, approvals, copilot endpoints
-│   │   ├── models/              # Shared schemas and domain models
-│   │   ├── ingestion/           # CSV, JSON/JSONL, text and document readers
-│   │   ├── security/            # Masking, access checks and audit events
-│   │   ├── fraud/               # Rules, ML scoring and alert correlation
-│   │   ├── disputes/            # Evidence assembly, drafts and deadlines
-│   │   ├── actions/             # Approval workflow and action simulator
-│   │   ├── storage/             # Persistence and migrations
-│   │   └── integrations/        # Mock payment, network and AI adapters
+├── seed_data/                  # Permanent seed (committed): raw files and manifests
+│   └── seed-small/
+├── database/                   # The copilot database, built from the seed (git-ignored)
+│   └── copilot.sqlite3
+├── live_data/                  # Live events from the generator (git-ignored)
+│   └── transactions.jsonl
+├── data_scripts_generator/     # Separate project: mock source system, streams live events
+│   ├── cli.py                  # python -m data_scripts_generator stream
+│   ├── live.py  records.py  catalog.py  profiles.py  timeutils.py
+│   ├── archive/                # Retired seed generator, kept for reference; not imported
 │   └── tests/
-├── frontend/
-│   ├── app.py                   # Analyst console (Streamlit is a quick prototype option)
-│   └── pages/                   # Case queue, ring view, disputes and approvals
-├── data/
-│   ├── archive/
-│   │   ├── old_Data/             # Archived samples; not read by the new generator
-│   │   └── script_dataGenerator(old)/ # Legacy download helpers; not used
-│   ├── generator_app/            # Synthetic seed and live transaction simulator
-│   └── generated/                # Generated sources and the SQLite seed database
-├── copilot_app/                  # Read-only dispute work queue (prototype CLI)
-├── tests/                        # Generator and dispute queue tests
-├── requirements.txt              # Pillow, used for scanned-image examples
-├── evaluation/                  # Labelled examples, metrics and thresholds
+├── data-pipeline/              # Bronze, silver and gold (run commands from this folder)
+│   ├── data_pipeline/
+│   │   ├── build.py            # Startup rule: reuse, build or rebuild the database; load live events
+│   │   ├── cli.py              # python -m data_pipeline build | sync
+│   │   ├── bronze/             # schema.py, readers.py, manifest.py
+│   │   ├── silver/             # database.py, models.py, masking.py, writer.py, ingest.py
+│   │   └── gold/               # models.py, dispute_queue.py
+│   ├── archive/                # Old samples and scripts; not read
+│   └── tests/
+├── copilot-app/                # Analyst CLI (run commands from this folder)
+│   ├── copilot_app/cli.py      # python -m copilot_app queue
+│   └── tests/
 ├── docs/
-│   ├── architecture.md
-│   ├── data_generator.md
-│   ├── requirements.md
-│   ├── adr/                     # Architecture decision records
-│   ├── scope-matrix.md
-│   ├── risk-register.md
-│   ├── release-notes.md
-│   └── evidence/
-└── .github/workflows/ci.yml     # Functional, security and quality gates
+├── README.md
+├── requirements.txt
+└── .gitignore
 ```
-
-The existing `data/` folder may contain starter files that do not exactly match this suggested layout. Keep the original sources identifiable and document any generated or transformed copies.
 
 ## Data and privacy
 
@@ -107,43 +92,26 @@ The existing `data/` folder may contain starter files that do not exactly match 
 
 ## Existing sample data
 
-The three original sample files are archived under `data/archive/old_Data/` and are **not inputs** to the synthetic generator:
+The three original sample files are archived under `data-pipeline/archive/legacy_samples/` and are **not inputs** to the synthetic generator:
 
 - `paysim1_1000.csv`
 - `complaints-2026-12-14_00_29.csv`
 - `apache_1000.log`
 
-The older `data/archive/script_dataGenerator(old)/` downloader scripts are archived and are not used by the new generator. The current generator creates mock data from scratch.
+The older `data-pipeline/archive/legacy_scripts/` downloader scripts are archived and are not used by the new generator. The current generator creates mock data from scratch.
 
-## Generate seed and live data
+## Seed data and live events
 
-Requires Python 3.10 or later. From `D:\capstone`, install the image-generation dependency:
+- `seed_data/seed-small/` is the permanent seed. It is committed and never changed by the code. It holds the raw source files (bronze) and `bronze_manifest.json`, which records a SHA-256 for each file.
+- `python -m copilot_app queue` (and `python -m data_pipeline build`) prepares the database on startup:
+  - database missing: build it from the seed through the pipeline;
+  - database built from the same seed: reuse it;
+  - database built from a different seed: rebuild it.
+  The seed is verified against its manifest first. A build goes to a temporary file and replaces the database only when complete.
+- Live events come from the generator project: `python -m data_scripts_generator stream --count 10 --interval-seconds 1` (run from the repo root). Events are appended to `live_data/transactions.jsonl`. The copilot loads new events on each startup, and `python -m data_pipeline sync` does the same on demand. Loading is idempotent.
+- To reset to the seed, run `python -m data_pipeline build --force` from `data-pipeline/`, and delete `live_data/transactions.jsonl` if you also want to drop the live events.
 
-```powershell
-python -m pip install -r requirements.txt
-```
-
-Generate the default linked starter dataset:
-
-```powershell
-python -m data.generator_app seed --profile small --seed 42 --as-of 2026-12-14T12:00:00Z
-```
-
-The command prints the run directory under `data/generated/`. The `small` profile creates 1,000 transactions, three labelled rings with 100 transactions each, 50 linked disputes, 50 complaints, 1,000 device events, 52 evidence documents, and 5 demo policies. It writes CSV, JSONL, XML, text/EML, PDF, and PNG examples and loads masked/normalized records into `copilot.sqlite3`.
-
-The generated evidence and policies are deterministic learning fixtures, not LLM-generated or real company documents. The five policies demonstrate fraud-alert review, dispute evidence, privileged-action approval, sensitive-data/AI handling, and merchant-risk escalation. Their rules are illustrative and require review before any real use. The PNG files are scanned-style fixtures; OCR is not implemented yet. This synthetic-only approach differs from the PDF's public-data and LLM-generated-document recommendations; see [data_generator.md](./docs/data_generator.md) for the documented gaps.
-
-To generate the brief-scale dataset instead, use `--profile brief`. That profile targets the approximate volumes in the PDF and can take longer and use more disk space.
-
-To append simulated live transaction events to a seed run, use its printed directory:
-
-```powershell
-python -m data.generator_app stream --run-dir "data\generated\seed-small" --interval-seconds 1
-```
-
-The example uses the included starter dataset. If you generated a new timestamped run, replace the path with the directory printed by the `seed` command. The stream runs until stopped with Ctrl+C. For a bounded test, add `--count 10`. Each event is appended to `live/transactions.jsonl` and inserted through the same validated SQLite transaction writer. Live events do not contain evaluation labels.
-
-Seed output is never overwritten: choose a new `--output-dir` for each run, or let the command create a timestamped directory. The generator inserts fabricated sensitive-value canaries into a small number of source documents for masking tests; those values are masked before they are stored in SQLite and must never be sent to a model or search index.
+The seed generator has been retired from the run path. Its code is in `data_scripts_generator/archive/` and is not imported.
 
 ## Prototype scope
 
@@ -179,35 +147,57 @@ Report actual measurements and test outcomes. If a check has not been run, label
 
 ## Running the project
 
-Run the tests from `D:\capstone`:
+Install dependencies once, from the repo root:
 
 ```powershell
-python -m unittest discover -s tests -v
+python -m pip install -r requirements.txt
 ```
+
+Run each project from its own folder:
+
+```powershell
+cd D:\capstone\data-pipeline
+python -m unittest discover -s tests -v
+python -m data_pipeline build              # prepare the database and load live events
+
+cd D:\capstone\copilot-app
+python -m unittest discover -s tests -v
+python -m copilot_app queue --limit 20     # builds the database on first run, then queues disputes
+
+cd D:\capstone
+python -m unittest discover -s data_scripts_generator\tests -v
+python -m data_scripts_generator stream --count 10 --interval-seconds 1
+```
+
+The generator's port-based transport is not built. Today the hand-off is the `live_data/` file.
 
 ### Dispute work queue (read-only)
 
-From `D:\capstone`, list open disputes from the starter seed, ordered by source `due_at`:
+From `D:\capstone\copilot-app`:
 
-```powershell
-python -m copilot_app queue --limit 20
-python -m copilot_app queue --json --window-hours 24
-```
+- `python -m copilot_app queue --limit 20`
+- `python -m copilot_app queue --json --window-hours 24`
 
-- `--as-of` sets the reference time. It defaults to the database `as_of` metadata (2026-12-14T12:00:00Z for the starter seed), so output is reproducible.
-- `--window-hours` sets the demo priority window. The default is 48 hours. This is a prototype setting for demonstration, not a card-network or regulatory deadline rule. Overdue items are flagged `OVERDUE`.
+- `--as-of` sets the reference time. It defaults to the database `as_of` metadata (2026-12-14T12:00:00Z for the seed), so output is reproducible.
+- `--window-hours` sets the demo priority window. The default is 48 hours. This is a prototype setting, not a card-network or regulatory deadline rule. Overdue items are flagged `OVERDUE`.
 - The queue opens the database read-only and selects only dispute fields. It does not return card tokens, BIN/last4, IP, device, customer, or merchant identifiers.
+
+The analyst console, approval queue, evidence search, and dispute drafting are not implemented yet.
+
+### Data layers
+
+- **Bronze:** the permanent seed in `seed_data/seed-small/`, hashed in `bronze_manifest.json`.
+- **Silver:** validated, masked tables in `database/copilot.sqlite3`, built by `data-pipeline/data_pipeline/silver/`.
+- **Gold:** read-only models in `data-pipeline/data_pipeline/gold/`, starting with the dispute queue.
 
 ### Input validation (Pydantic)
 
 Pydantic 2 validates data at each boundary. A row that fails validation raises `pydantic.ValidationError` (a `ValueError`) and nothing is written.
 
-- `data/generator_app/models.py`: `TransactionIn` (before every transaction insert, including the live stream) and `DisputeIn` (before every dispute insert).
-- `copilot_app/models.py`: `QueueRequest` (CLI and function arguments), `QueueSourceRow` (each row read from SQLite), and `QueueItem` (each output row; extra keys are rejected).
+- `data-pipeline/data_pipeline/silver/models.py`: `TransactionIn` (every transaction insert, including live events) and `DisputeIn` (every dispute insert).
+- `data-pipeline/data_pipeline/gold/models.py`: `QueueRequest`, `QueueSourceRow`, and `QueueItem`.
 - Error messages hide rejected input values, so a rejected card token is not echoed into logs.
-
-The analyst console, approval queue, evidence search, and dispute drafting are not implemented yet. The copilot does not take any action against external systems.
 
 ## Reference brief
 
-See `AI-Powered_Payment_Fraud_and_Dispute_Operations_Copilot.pdf` for the full requirements, dataset guidance, evaluation criteria, and documentation expectations.
+See [the project brief](./docs/brief/AI-Powered_Payment_Fraud_and_Dispute_Operations_Copilot.pdf) for the full requirements, dataset guidance, evaluation criteria, and documentation expectations.
