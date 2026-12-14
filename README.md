@@ -6,7 +6,7 @@ This project does **not** process payments, act as a payment gateway, or make au
 
 ## Project status
 
-The synthetic data generator is implemented as a Python CLI with starter-data and live-stream modes. A read-only dispute work queue is implemented as a CLI (`python -m copilot_app queue`): it lists open disputes from the SQLite seed ordered by source due date, with a configurable demo priority window (default 48 hours). The copilot API, analyst console, fraud scoring, dispute drafting, evidence search, and approval workflows remain planned work. Features should be marked as built only after implementation and verification; do not present design targets as measured results.
+The synthetic data generator is a separate project that serves simulated live events over HTTP; the copilot pipeline pulls them into the database. A read-only dispute work queue is implemented as a CLI (`python -m copilot_app queue`): it lists open disputes from the SQLite seed ordered by source due date, with a configurable demo priority window (default 48 hours). The copilot API, analyst console, fraud scoring, dispute drafting, evidence search, and approval workflows remain planned work. Features should be marked as built only after implementation and verification; do not present design targets as measured results.
 
 ## Goals
 
@@ -50,20 +50,16 @@ Fraud scoring must not depend on an LLM call. Sensitive values must be masked be
 
 ```text
 capstone/
-├── seed_data/                  # Permanent seed (committed): raw files and manifests
-│   └── seed-small/
-├── database/                   # The copilot database, built from the seed (git-ignored)
-│   └── copilot.sqlite3
-├── live_data/                  # Live events from the generator (git-ignored)
-│   └── transactions.jsonl
-├── data_scripts_generator/     # Separate project: mock source system, streams live events
-│   ├── cli.py                  # python -m data_scripts_generator stream
-│   ├── live.py  records.py  catalog.py  profiles.py  timeutils.py
+├── seed_data/seed-small/       # Permanent seed (committed): raw files and manifests
+├── database/copilot.sqlite3    # The copilot database, built from the seed (committed)
+├── data_scripts_generator/     # Separate project: serves simulated live events over HTTP
+│   ├── cli.py                  # python -m data_scripts_generator serve
+│   ├── live.py  server.py  records.py  catalog.py  profiles.py  timeutils.py
 │   ├── archive/                # Retired seed generator, kept for reference; not imported
 │   └── tests/
 ├── data-pipeline/              # Bronze, silver and gold (run commands from this folder)
 │   ├── data_pipeline/
-│   │   ├── build.py            # Startup rule: reuse, build or rebuild the database; load live events
+│   │   ├── build.py            # Startup rule and live-event pull from the generator
 │   │   ├── cli.py              # python -m data_pipeline build | sync
 │   │   ├── bronze/             # schema.py, readers.py, manifest.py
 │   │   ├── silver/             # database.py, models.py, masking.py, writer.py, ingest.py
@@ -102,16 +98,15 @@ The older `data-pipeline/archive/legacy_scripts/` downloader scripts are archive
 
 ## Seed data and live events
 
-- `seed_data/seed-small/` is the permanent seed. It is committed and never changed by the code. It holds the raw source files (bronze) and `bronze_manifest.json`, which records a SHA-256 for each file.
-- `python -m copilot_app queue` (and `python -m data_pipeline build`) prepares the database on startup:
+- `seed_data/seed-small/` is the permanent seed. It is committed and the code never changes it. It holds the raw source files (bronze) and `bronze_manifest.json`, which records a SHA-256 for each file.
+- `database/copilot.sqlite3` is committed and built from the seed. On startup, `python -m copilot_app queue` (and `python -m data_pipeline build`) decides what to do:
   - database missing: build it from the seed through the pipeline;
   - database built from the same seed: reuse it;
   - database built from a different seed: rebuild it.
   The seed is verified against its manifest first. A build goes to a temporary file and replaces the database only when complete.
-- Live events come from the generator project: `python -m data_scripts_generator stream --count 10 --interval-seconds 1` (run from the repo root). Events are appended to `live_data/transactions.jsonl`. The copilot loads new events on each startup, and `python -m data_pipeline sync` does the same on demand. Loading is idempotent.
-- To reset to the seed, run `python -m data_pipeline build --force` from `data-pipeline/`, and delete `live_data/transactions.jsonl` if you also want to drop the live events.
-
-The seed generator has been retired from the run path. Its code is in `data_scripts_generator/archive/` and is not imported.
+- Live events come from the generator, which serves them over HTTP on port 8001 (`GET /live/events?after=<offset>`). The pipeline pulls new events on each startup, and `python -m data_pipeline sync` pulls on demand. The database keeps the generator's epoch and the next offset, so each event is loaded once. If the generator restarts, its epoch changes and the pipeline reads from the beginning; duplicates are ignored by transaction ID.
+- If the generator is not running, startup still succeeds and reports that live events were skipped.
+- The server binds to 127.0.0.1 and has no authentication. It serves synthetic data only.
 
 ## Prototype scope
 
@@ -153,23 +148,27 @@ Install dependencies once, from the repo root:
 python -m pip install -r requirements.txt
 ```
 
-Run each project from its own folder:
+Start the live-event generator in its own terminal (port 8001):
+
+```powershell
+cd D:\capstone
+python -m data_scripts_generator serve --interval-seconds 1
+```
+
+Then, in another terminal, run each project from its own folder:
 
 ```powershell
 cd D:\capstone\data-pipeline
 python -m unittest discover -s tests -v
-python -m data_pipeline build              # prepare the database and load live events
+python -m data_pipeline build              # prepare the database and pull live events
 
 cd D:\capstone\copilot-app
 python -m unittest discover -s tests -v
-python -m copilot_app queue --limit 20     # builds the database on first run, then queues disputes
+python -m copilot_app queue --limit 20     # prepares the database on startup, then queues disputes
 
 cd D:\capstone
 python -m unittest discover -s data_scripts_generator\tests -v
-python -m data_scripts_generator stream --count 10 --interval-seconds 1
 ```
-
-The generator's port-based transport is not built. Today the hand-off is the `live_data/` file.
 
 ### Dispute work queue (read-only)
 

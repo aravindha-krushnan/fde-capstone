@@ -1,7 +1,7 @@
 """Command line for the copilot data pipeline.
 
-    python -m data_pipeline build [--force]   prepare the database, then load live events
-    python -m data_pipeline sync              load live events only
+    python -m data_pipeline build [--force]   prepare the database, then pull live events
+    python -m data_pipeline sync              pull live events only
 """
 
 import argparse
@@ -11,32 +11,38 @@ from typing import Sequence
 from .build import prepare_database, sync_live_events
 
 
+def _sync_message() -> str:
+    """Pull live events. A missing generator is reported, not fatal, on build."""
+    try:
+        return f"{sync_live_events()} new live events loaded."
+    except OSError as error:
+        return f"live events skipped (generator not reachable: {error})."
+
+
 def _build_command(args: argparse.Namespace) -> int:
     result = prepare_database(force=args.force)
-    loaded = sync_live_events()
-    print(f"Database {result.action}; {loaded} new live events loaded.")
+    print(f"Database {result.action}; {_sync_message()}")
     return 0
 
 
 def _sync_command(args: argparse.Namespace) -> int:
-    loaded = sync_live_events()
-    print(f"{loaded} new live events loaded.")
+    print(f"{sync_live_events()} new live events loaded.")
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_pipeline",
-        description="Build the copilot database from the seed and load live events.",
+        description="Build the copilot database from the seed and pull live events.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
-    build_parser_ = subparsers.add_parser("build", help="Prepare the database and sync live events.")
-    build_parser_.add_argument(
+    build = subparsers.add_parser("build", help="Prepare the database and pull live events.")
+    build.add_argument(
         "--force", action="store_true", help="Rebuild the database even if it matches the seed."
     )
-    build_parser_.set_defaults(handler=_build_command)
-    sync_parser = subparsers.add_parser("sync", help="Load new live events into the database.")
-    sync_parser.set_defaults(handler=_sync_command)
+    build.set_defaults(handler=_build_command)
+    sync = subparsers.add_parser("sync", help="Pull new live events into the database.")
+    sync.set_defaults(handler=_sync_command)
     return parser
 
 

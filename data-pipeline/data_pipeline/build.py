@@ -1,16 +1,17 @@
-"""Build the copilot database from the permanent seed and the live events.
+"""Build the copilot database from the permanent seed and the live feed.
 
 Locations (relative to the repository root):
-    seed_data/seed-small/       permanent seed: raw files and their manifest
-    live_data/transactions.jsonl  live events written by data_scripts_generator
-    database/copilot.sqlite3    the copilot database
+    seed_data/seed-small/     permanent seed: raw files and their manifest
+    database/copilot.sqlite3  the copilot database (committed)
+
+Live events are pulled from the data_scripts_generator server (LIVE_SOURCE_URL).
 
 Startup rule (prepare_database):
     database missing                      -> build it from the seed
     database built from another seed      -> rebuild it
     database matches the seed             -> reuse it
 The seed's raw files are verified against their manifest before any of this.
-A build goes to a temporary file first and replaces the database only when it
+A build goes to a temporary file and replaces the database only when it
 has finished, so an interrupted build never leaves a half-written database.
 """
 
@@ -18,8 +19,10 @@ import hashlib
 import json
 import os
 import sqlite3
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from .bronze.manifest import MANIFEST_NAME, verify_manifest
 from .silver.database import initialize_database
@@ -29,9 +32,13 @@ from .timeutils import parse_utc
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SEED_RUN = REPO_ROOT / "seed_data" / "seed-small"
-LIVE_FILE = REPO_ROOT / "live_data" / "transactions.jsonl"
 DATABASE_PATH = REPO_ROOT / "database" / "copilot.sqlite3"
+LIVE_SOURCE_URL = "http://127.0.0.1:8001"
+LIVE_PATH = "/live/events"
 FINGERPRINT_KEY = "seed_fingerprint"
+EPOCH_KEY = "live_epoch"
+CURSOR_KEY = "live_cursor"
+FETCH_TIMEOUT_SECONDS = 5
 
 
 @dataclass(frozen=True)
@@ -98,39 +105,47 @@ def prepare_database(
     return PrepareResult(action)
 
 
-def _read_live_rows(live_file: Path) -> list[dict]:
-    lines = [line for line in live_file.read_text(encoding="utf-8").splitlines() if line.strip()]
-    rows = []
-    for index, line in enumerate(lines):
-        try:
-            rows.append(json.loads(line))
-        except json.JSONDecodeError:
-            # The generator may be mid-write on the last line; skip only that one.
-            if index == len(lines) - 1:
-                break
-            raise
-    return rows
+def _get_metadata(connection: sqlite3.Connection, key: str) -> str | None:
+    row = connection.execute("SELECT value FROM metadata WHERE key = ?", (key,)).fetchone()
+    return row[0] if row else None
+
+
+def fetch_live_page(base_url: str, after: int) -> dict[str, Any]:
+    """Ask the generator for events at offsets >= after.
+
+    Raises OSError (including URLError and timeouts) when the generator is not reachable.
+    """
+    url = f"{base_url.rstrip('/')}{LIVE_PATH}?after={after}"
+    with urllib.request.urlopen(url, timeout=FETCH_TIMEOUT_SECONDS) as response:
+        return json.loads(response.read().decode("utf-8"))
 
 
 def sync_live_events(
     database_path: Path = DATABASE_PATH,
-    live_file: Path = LIVE_FILE,
+    base_url: str = LIVE_SOURCE_URL,
 ) -> int:
-    """Load live events not yet in the database and return how many were added.
+    """Pull live events the database does not have yet and return how many were added.
 
-    Safe to repeat: transaction IDs are unique, so events already loaded are
-    skipped. A row that fails validation stops the sync and nothing is committed.
+    The database stores the feed's epoch and the next offset to read. If the
+    generator restarted (epoch changed), reading starts again from offset 0.
+    Transaction IDs are unique, so repeated or overlapping pages are harmless.
+    A row that fails validation raises ValueError and nothing is committed.
+    The network is read before the database is touched.
     """
-    if not live_file.is_file():
-        return 0
-    rows = _read_live_rows(live_file)
     connection = initialize_database(database_path)
-    loaded = 0
     try:
-        for row in rows:
+        stored_epoch = _get_metadata(connection, EPOCH_KEY)
+        cursor = int(_get_metadata(connection, CURSOR_KEY) or 0)
+        page = fetch_live_page(base_url, cursor)
+        if cursor and page["epoch"] != stored_epoch:
+            page = fetch_live_page(base_url, 0)
+        loaded = 0
+        for row in page["events"]:
             if insert_transaction(connection, row):
                 insert_entities_and_links(connection, [row])
                 loaded += 1
+        set_metadata(connection, EPOCH_KEY, page["epoch"])
+        set_metadata(connection, CURSOR_KEY, str(page["next"]))
         connection.commit()
     finally:
         connection.close()

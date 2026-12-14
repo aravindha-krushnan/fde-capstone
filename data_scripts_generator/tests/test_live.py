@@ -1,48 +1,84 @@
 import json
 import sys
-import tempfile
+import threading
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT.parent))
 
-from data_scripts_generator.live import LIVE_FILE_NAME, stream_live_transactions
+from data_scripts_generator.live import LiveFeed, run_emitter
+from data_scripts_generator.server import make_server
 
 
-class LiveStreamTests(unittest.TestCase):
-    def setUp(self):
-        self._temporary = tempfile.TemporaryDirectory()
-        self.live_dir = Path(self._temporary.name) / "live_data"
+class LiveFeedTests(unittest.TestCase):
+    def test_emits_unlabelled_unique_events(self):
+        feed = LiveFeed(seed=11)
+        for _ in range(4):
+            feed.emit()
+        events = feed.read_after(0)["events"]
+        self.assertEqual(len(events), 4)
+        self.assertEqual(len({event["txn_id"] for event in events}), 4)
+        for event in events:
+            self.assertTrue(event["txn_id"].startswith("LIVE-"))
+            self.assertEqual(event["idempotency_key"], event["txn_id"])
+            self.assertIsNone(event["gt_fraud"])
+            self.assertIsNone(event["gt_ring_id"])
+            self.assertEqual(event["reason_codes"], [])
 
-    def tearDown(self):
-        self._temporary.cleanup()
+    def test_read_after_returns_only_newer_events(self):
+        feed = LiveFeed(seed=5)
+        for _ in range(5):
+            feed.emit()
+        page = feed.read_after(3)
+        self.assertEqual(page["next"], 5)
+        self.assertEqual(len(page["events"]), 2)
+        self.assertEqual(feed.read_after(5)["events"], [])
 
-    def _lines(self):
-        return (self.live_dir / LIVE_FILE_NAME).read_text(encoding="utf-8").splitlines()
+    def test_each_process_has_its_own_epoch(self):
+        self.assertNotEqual(LiveFeed(seed=1).epoch, LiveFeed(seed=1).epoch)
 
-    def test_writes_unlabelled_live_events_as_json_lines(self):
-        result = stream_live_transactions(
-            self.live_dir, count=4, interval_seconds=0.0, seed=11
+    def test_emitter_stops_at_count(self):
+        feed = LiveFeed(seed=2)
+        emitted = run_emitter(
+            feed, interval_seconds=0.0, count=3, stop=threading.Event()
         )
-        self.assertEqual(result.written, 4)
-        rows = [json.loads(line) for line in self._lines()]
-        for row in rows:
-            self.assertTrue(row["txn_id"].startswith("LIVE-"))
-            self.assertEqual(row["idempotency_key"], row["txn_id"])
-            self.assertIsNone(row["gt_fraud"])
-            self.assertIsNone(row["gt_ring_id"])
-            self.assertEqual(row["reason_codes"], [])
-        self.assertEqual(len({row["txn_id"] for row in rows}), 4)
+        self.assertEqual(emitted, 3)
+        self.assertEqual(feed.read_after(0)["next"], 3)
 
-    def test_appends_across_runs(self):
-        stream_live_transactions(self.live_dir, count=2, interval_seconds=0.0, seed=1)
-        stream_live_transactions(self.live_dir, count=3, interval_seconds=0.0, seed=2)
-        self.assertEqual(len(self._lines()), 5)
 
-    def test_writes_no_database(self):
-        stream_live_transactions(self.live_dir, count=2, interval_seconds=0.0, seed=3)
-        self.assertEqual(sorted(p.name for p in self.live_dir.iterdir()), [LIVE_FILE_NAME])
+class LiveServerTests(unittest.TestCase):
+    def setUp(self):
+        self.feed = LiveFeed(seed=9)
+        for _ in range(3):
+            self.feed.emit()
+        self.server = make_server(self.feed, "127.0.0.1", 0)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}"
+        thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+
+    def _get(self, path):
+        try:
+            with urllib.request.urlopen(self.base + path, timeout=5) as response:
+                return response.status, json.loads(response.read())
+        except urllib.error.HTTPError as error:
+            return error.code, json.loads(error.read())
+
+    def test_serves_events_after_an_offset(self):
+        status, payload = self._get("/live/events?after=1")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["epoch"], self.feed.epoch)
+        self.assertEqual(payload["next"], 3)
+        self.assertEqual(len(payload["events"]), 2)
+
+    def test_rejects_bad_offsets_and_unknown_paths(self):
+        self.assertEqual(self._get("/live/events?after=-1")[0], 400)
+        self.assertEqual(self._get("/live/events?after=abc")[0], 400)
+        self.assertEqual(self._get("/other")[0], 404)
 
     def test_generator_does_not_depend_on_the_pipeline(self):
         for path in PROJECT.rglob("*.py"):

@@ -2,7 +2,3 @@ __pycache__/
 *.py[cod]
 .venv/
 data-pipeline/archive/
-
-# The copilot database and live events are rebuilt from seed_data/ and the generator.
-database/
-live_data/*.jsonl

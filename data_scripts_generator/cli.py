@@ -1,15 +1,19 @@
-"""Command line for the mock-data generator: `python -m data_scripts_generator stream`.
+"""Command line for the mock-data generator.
 
-The seed command was retired: the seed in seed_data/ is permanent and is
-loaded by the copilot's data pipeline. This project only streams live events.
+    python -m data_scripts_generator serve [--port 8001] [--interval-seconds 1]
+
+Starts the live feed and its HTTP server. The copilot pulls events from it.
 """
 
 import argparse
 import sys
-from pathlib import Path
+import threading
 from typing import Sequence
 
-from .live import DEFAULT_LIVE_DIR, stream_live_transactions
+from .live import LiveFeed, run_emitter
+from .server import make_server
+
+DEFAULT_PORT = 8001
 
 
 def _positive_float(value: str) -> float:
@@ -26,32 +30,42 @@ def _positive_int(value: str) -> int:
     return parsed
 
 
-def _stream_command(args: argparse.Namespace) -> int:
-    result = stream_live_transactions(
-        args.live_dir,
-        count=args.count,
-        interval_seconds=args.interval_seconds,
-        seed=args.seed,
+def _serve_command(args: argparse.Namespace) -> int:
+    feed = LiveFeed(seed=args.seed)
+    server = make_server(feed, host=args.host, port=args.port)
+    stop = threading.Event()
+    emitter = threading.Thread(
+        target=run_emitter,
+        kwargs={"feed": feed, "interval_seconds": args.interval_seconds,
+                "count": args.count, "stop": stop},
+        daemon=True,
     )
-    action = "Stopped after" if result.stopped_by_user else "Appended"
-    print(f"{action} {result.written} live events at: {result.output_path}")
+    emitter.start()
+    host, port = server.server_address[:2]
+    print(f"Serving live events at http://{host}:{port}/live/events (Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stop.set()
+        server.server_close()
     return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_scripts_generator",
-        description="Stream simulated live payment events for the copilot.",
+        description="Serve simulated live payment events for the copilot.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
-    stream_parser = subparsers.add_parser(
-        "stream", help="Append live transaction events to live_data/."
-    )
-    stream_parser.add_argument("--live-dir", type=Path, default=DEFAULT_LIVE_DIR)
-    stream_parser.add_argument("--count", type=_positive_int)
-    stream_parser.add_argument("--interval-seconds", type=_positive_float, default=1.0)
-    stream_parser.add_argument("--seed", type=int, default=84)
-    stream_parser.set_defaults(handler=_stream_command)
+    serve = subparsers.add_parser("serve", help="Emit live events and serve them over HTTP.")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=DEFAULT_PORT)
+    serve.add_argument("--interval-seconds", type=_positive_float, default=1.0)
+    serve.add_argument("--count", type=_positive_int, help="Stop emitting after this many events.")
+    serve.add_argument("--seed", type=int, default=84)
+    serve.set_defaults(handler=_serve_command)
     return parser
 
 

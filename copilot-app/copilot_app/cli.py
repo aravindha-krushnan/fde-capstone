@@ -52,8 +52,11 @@ def _prepare_default_database(db: Path) -> None:
     if db.resolve() != DATABASE_PATH.resolve():
         return
     result = prepare_database()
-    loaded = sync_live_events()
-    print(f"Database {result.action}; {loaded} new live events loaded.", file=sys.stderr)
+    try:
+        message = f"{sync_live_events()} new live events loaded."
+    except OSError as error:
+        message = f"live events skipped (generator not reachable: {error})."
+    print(f"Database {result.action}; {message}", file=sys.stderr)
 
 
 def _queue_command(args: argparse.Namespace) -> int:
