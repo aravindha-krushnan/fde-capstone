@@ -6,7 +6,7 @@ This project does **not** process payments, act as a payment gateway, or make au
 
 ## Project status
 
-The synthetic data generator is implemented as a Python CLI with starter-data and live-stream modes. The copilot API, analyst console, fraud scoring, dispute drafting, and approval workflows remain planned work. Features should be marked as built only after implementation and verification; do not present design targets as measured results.
+The synthetic data generator is implemented as a Python CLI with starter-data and live-stream modes. A read-only dispute work queue is implemented as a CLI (`python -m copilot_app queue`): it lists open disputes from the SQLite seed ordered by source due date, with a configurable demo priority window (default 48 hours). The copilot API, analyst console, fraud scoring, dispute drafting, evidence search, and approval workflows remain planned work. Features should be marked as built only after implementation and verification; do not present design targets as measured results.
 
 ## Goals
 
@@ -76,7 +76,8 @@ capstone/
 │   │   └── script_dataGenerator(old)/ # Legacy download helpers; not used
 │   ├── generator_app/            # Synthetic seed and live transaction simulator
 │   └── generated/                # Generated sources and the SQLite seed database
-├── tests/                        # Generator tests
+├── copilot_app/                  # Read-only dispute work queue (prototype CLI)
+├── tests/                        # Generator and dispute queue tests
 ├── requirements.txt              # Pillow, used for scanned-image examples
 ├── evaluation/                  # Labelled examples, metrics and thresholds
 ├── docs/
@@ -178,13 +179,34 @@ Report actual measurements and test outcomes. If a check has not been run, label
 
 ## Running the project
 
-Run the generator tests from `D:\capstone`:
+Run the tests from `D:\capstone`:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-The current runnable application is the local data generator only. The analyst copilot itself is not implemented yet; deployment is optional.
+### Dispute work queue (read-only)
+
+From `D:\capstone`, list open disputes from the starter seed, ordered by source `due_at`:
+
+```powershell
+python -m copilot_app queue --limit 20
+python -m copilot_app queue --json --window-hours 24
+```
+
+- `--as-of` sets the reference time. It defaults to the database `as_of` metadata (2026-12-14T12:00:00Z for the starter seed), so output is reproducible.
+- `--window-hours` sets the demo priority window. The default is 48 hours. This is a prototype setting for demonstration, not a card-network or regulatory deadline rule. Overdue items are flagged `OVERDUE`.
+- The queue opens the database read-only and selects only dispute fields. It does not return card tokens, BIN/last4, IP, device, customer, or merchant identifiers.
+
+### Input validation (Pydantic)
+
+Pydantic 2 validates data at each boundary. A row that fails validation raises `pydantic.ValidationError` (a `ValueError`) and nothing is written.
+
+- `data/generator_app/models.py`: `TransactionIn` (before every transaction insert, including the live stream) and `DisputeIn` (before every dispute insert).
+- `copilot_app/models.py`: `QueueRequest` (CLI and function arguments), `QueueSourceRow` (each row read from SQLite), and `QueueItem` (each output row; extra keys are rejected).
+- Error messages hide rejected input values, so a rejected card token is not echoed into logs.
+
+The analyst console, approval queue, evidence search, and dispute drafting are not implemented yet. The copilot does not take any action against external systems.
 
 ## Reference brief
 

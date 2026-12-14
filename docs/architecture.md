@@ -116,6 +116,8 @@ No production database is deployed by this design. SQLite, ChromaDB, and local f
 
 The implemented Python generator in `data/generator_app/` provides `small` and `brief` seed profiles plus a live transaction stream. Seed runs create source files and load generated records into SQLite; live events are appended as JSONL and written through the same validated transaction writer. The archived samples under `data/archive/` are not read by this generator. This synthetic-only choice is a documented deviation from the PDF's recommendation to enrich public base datasets.
 
+The first copilot slice is a read-only dispute work queue (`copilot_app/dispute_queue.py`). It opens SQLite read-only, selects an allowlist of dispute columns, orders open disputes by source `due_at`, and flags items due within a configurable demo window (default 48 hours) as a prototype priority setting, not a card-network rule. It does not read transaction-level sensitive fields.
+
 The masking component is a mandatory boundary, not an optional post-processing step. The current generator uses synthetic tokens and masks test canaries in complaint/evidence text before SQLite storage. It does not call an LLM or write ChromaDB embeddings. Any later AI adapter must receive only a minimized, masked case summary and authorized evidence excerpts. If masking or access checks fail, the operation must fail closed and produce an appropriate audit event.
 
 ## Production target architecture

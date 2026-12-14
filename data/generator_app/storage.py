@@ -1,56 +1,19 @@
 import json
 import re
 import sqlite3
-from datetime import datetime
-from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
+from .models import DisputeIn, TransactionIn
+from .schema import PAN_PATTERN, iso_utc
 
-PAN_PATTERN = re.compile(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)")
+
 EMAIL_PATTERN = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE)
 
 
 def mask_text(text: str) -> str:
     text = PAN_PATTERN.sub("[MASKED_PAN]", text)
     return EMAIL_PATTERN.sub("[MASKED_EMAIL]", text)
-
-
-def validate_transaction(row: dict[str, Any]) -> None:
-    required = (
-        "txn_id",
-        "timestamp",
-        "amount",
-        "currency",
-        "payment_method",
-        "card_token",
-        "bin",
-        "last4",
-        "customer_id",
-        "merchant_id",
-        "device_id",
-        "ip",
-        "source_transaction_type",
-    )
-    missing = [field for field in required if not row.get(field)]
-    if missing:
-        raise ValueError(f"Transaction is missing required fields: {missing}")
-    try:
-        amount = Decimal(str(row["amount"]))
-    except InvalidOperation as error:
-        raise ValueError("Transaction amount must be a decimal value.") from error
-    if amount <= 0:
-        raise ValueError("Transaction amount must be greater than zero.")
-    try:
-        timestamp = datetime.fromisoformat(str(row["timestamp"]).replace("Z", "+00:00"))
-    except ValueError as error:
-        raise ValueError("Transaction timestamp must be ISO-8601.") from error
-    if timestamp.tzinfo is None:
-        raise ValueError("Transaction timestamp must include a timezone.")
-    if row["payment_method"] not in {"card", "upi", "wallet", "netbanking"}:
-        raise ValueError(f"Unsupported payment method: {row['payment_method']}")
-    if PAN_PATTERN.search(str(row["card_token"])):
-        raise ValueError("Card token must not contain a PAN-shaped value.")
 
 
 def initialize_database(path: Path) -> sqlite3.Connection:
@@ -159,27 +122,28 @@ def initialize_database(path: Path) -> sqlite3.Connection:
 
 
 def insert_transaction(connection: sqlite3.Connection, row: dict[str, Any]) -> bool:
-    validate_transaction(row)
+    # Raises pydantic.ValidationError (a ValueError) before any write.
+    record = TransactionIn.model_validate(row)
     values = (
-        row["txn_id"],
-        row["timestamp"],
-        str(row["amount"]),
-        row["currency"],
-        row["payment_method"],
-        row["card_token"],
-        row["bin"],
-        row["last4"],
-        row["customer_id"],
-        row["merchant_id"],
-        row["device_id"],
-        row["ip"],
-        row.get("fraud_score") if row.get("fraud_score") != "" else None,
-        json.dumps(row.get("reason_codes", [])),
-        row.get("gt_fraud"),
-        row.get("gt_ring_id") or None,
-        row["source_transaction_type"],
-        row.get("source_system", "synthetic_payment_simulator"),
-        row.get("idempotency_key", row["txn_id"]),
+        record.txn_id,
+        iso_utc(record.timestamp),
+        str(record.amount),
+        record.currency,
+        record.payment_method,
+        record.card_token,
+        record.bin,
+        record.last4,
+        record.customer_id,
+        record.merchant_id,
+        record.device_id,
+        record.ip,
+        record.fraud_score,
+        json.dumps(record.reason_codes),
+        record.gt_fraud,
+        record.gt_ring_id,
+        record.source_transaction_type,
+        record.source_system,
+        record.idempotency_key,
     )
     cursor = connection.execute(
         """
@@ -196,6 +160,8 @@ def insert_transaction(connection: sqlite3.Connection, row: dict[str, Any]) -> b
 
 
 def insert_dispute(connection: sqlite3.Connection, row: dict[str, Any]) -> None:
+    # Raises pydantic.ValidationError (a ValueError) before any write.
+    record = DisputeIn.model_validate(row)
     connection.execute(
         """
         INSERT OR IGNORE INTO disputes (
@@ -204,15 +170,15 @@ def insert_dispute(connection: sqlite3.Connection, row: dict[str, Any]) -> None:
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
-            row["dispute_id"],
-            row["txn_id"],
-            row["reason_code"],
-            row["received_at"],
-            row["due_at"],
-            json.dumps(row["evidence_refs"]),
-            row["status"],
-            row.get("outcome") or None,
-            row.get("source_system", "synthetic_dispute_simulator"),
+            record.dispute_id,
+            record.txn_id,
+            record.reason_code,
+            iso_utc(record.received_at),
+            iso_utc(record.due_at),
+            json.dumps(record.evidence_refs),
+            record.status,
+            record.outcome,
+            record.source_system,
         ),
     )
 

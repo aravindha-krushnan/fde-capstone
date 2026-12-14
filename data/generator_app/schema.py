@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 
 
@@ -12,6 +13,9 @@ DISPUTE_FIELDS = [
     "outcome",
     "source_system",
 ]
+
+# Card-number-shaped values (13-19 digits, optional spaces or hyphens).
+PAN_PATTERN = re.compile(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)")
 
 
 def iso_utc(value: datetime) -> str:
