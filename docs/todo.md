@@ -58,3 +58,72 @@ Goal: show open disputes from the existing SQLite schema, ordered by source due 
 - Tests: `python -m unittest discover -s tests -v` → 13 tests, OK (11 new queue tests, 2 existing generator tests). Installed `requirements.txt` (Pillow) first; the generator test import failed without it.
 - CLI: `python -m copilot_app queue --limit 12` against the starter seed → exit 0, 40 open disputes total: 14 overdue (due 2026-12-14T08:00Z), 13 inside the 48h window (due 2026-12-15T12:00Z), 13 later (due 2026-12-19T12:00Z).
 - Not committed. New files: `copilot_app/`, `tests/test_dispute_queue.py`, `docs/todo.md`. Modified: `README.md`, `docs/architecture.md`.
+
+---
+
+# TODO: Fraud scoring (in progress)
+
+Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_decisions.md](./ml_decisions.md), [tradeoffs.md](./tradeoffs.md). Status is marked only after the step is verified in code and tests.
+
+## Phase 0: Setup and checks
+- [x] Confirm database matches the seed (1,000 transactions, no live rows); stop if not. Verified 2026-12-15: 1,000 transactions, all labelled, no `LIVE-` IDs, seed fingerprint present.
+- [x] Install scikit-learn, record the version, pin it in `requirements.txt`. Installed scikit-learn 1.10.0 (numpy 2.5.5); pinned as `scikit-learn==1.10.0`.
+- [x] Run the existing test suites to confirm the baseline passes. Verified 2026-12-15: data-pipeline 50 tests OK, copilot-app 3 tests OK, generator 7 tests OK.
+
+## Phase 1: Frozen split
+- [ ] Script assigns each card to train/validation/test, stratified by label (about 30% fraud in each set).
+- [ ] Write `database/ml/split_v1.json` with each `txn_id`, its set, and a SHA-256 of the file.
+- [ ] Test: file hash matches; no card appears in two sets; fraud rate about 30% in each set.
+
+## Phase 2: Features
+- [ ] `scoring/features.py`: read-only silver read; permitted features only; counts use earlier rows only.
+- [ ] Leakage guard: fail if `gt_fraud`, `gt_ring_id`, `txn_id`, `card_token`, `fraud_score`, or `reason_codes` appear in the feature matrix.
+
+## Phase 3: Rules
+- [ ] `scoring/rules.py`: named, versioned rules, each with a reason code and a 0/1 output.
+- [ ] Thresholds computed from the training split only.
+- [ ] Tests: each rule fires and does not fire on fixed cases.
+- [ ] Freeze as `rules_v1` before fitting the model.
+
+## Phase 4: Model
+- [ ] `scoring/model.py`: logistic regression on training split; validation chooses regularisation only.
+- [ ] Save as `database/ml/model_v1.json` (coefficients, scaler, version); no pickle.
+- [ ] Reason codes: rule hits and largest feature contributions.
+- [ ] If the target is missed on validation, stop and report before trying anything else.
+
+## Phase 5: Scores table
+- [ ] Add `scores` table to silver: `txn_id`, `run_id`, `rules_version`, `model_version`, `score`, `alert`, `reason_codes` (JSON), `scored_at`.
+- [ ] Primary key `(txn_id, rules_version, model_version)`; `INSERT OR IGNORE`.
+- [ ] Pydantic model validates each row before writing.
+
+## Phase 6: Commands
+- [ ] `python -m data_pipeline score`: scores all transactions, including live rows.
+- [ ] `python -m data_pipeline evaluate --split validation`: repeatable.
+- [ ] `python -m data_pipeline evaluate --split test --final`: one-time; recorded in `metadata`; second run refused unless `--rerun`, which is logged.
+
+## Phase 7: Evaluation
+- [ ] Precision and recall at 25% budget, with counts (headline).
+- [ ] Recall at 10%, 20%, 30%.
+- [ ] Ring coverage: how many of RING-001/002/003 have members in the top 25% (EV-02).
+- [ ] Every flagged transaction has a reason code (FR-06).
+- [ ] If recall at 25% is below 60%, report it as a miss; do not change budget or split.
+
+## Phase 8: Tests
+- [ ] Rule tests (fires and does not fire).
+- [ ] Leakage test.
+- [ ] Split tests.
+- [ ] Idempotency test (scoring twice writes the same rows).
+- [ ] Independence test (scoring runs with no network and no LLM).
+- [ ] Evaluation arithmetic test on a small fixed fixture.
+- [ ] Full suite from `data-pipeline/` with the 60-second timeout.
+
+## Phase 9: Documentation
+- [ ] `docs/ml_decisions.md`: add split, rules and model versions, and test-run status.
+- [ ] `docs/architecture.md`: move scoring from "decided" to "built" only after tests pass.
+- [ ] `README.md`: add score and evaluate commands.
+- [ ] `docs/tradeoffs.md`: add results, including any miss.
+
+## Open points (proposed, awaiting confirmation)
+- [ ] Split and model files under `database/ml/`, committed.
+- [ ] Live rows scored and stored, never evaluated.
+- [ ] Model saved as JSON, not pickle.
