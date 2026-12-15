@@ -72,9 +72,9 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - [x] Project virtual environment: `D:\capstone\.venv` (Python 3.13.14), created from `requirements.txt`. All suites re-run under it: 50 / 3 / 7 tests OK. Use this venv for all later steps.
 
 ## Phase 1: Frozen split
-- [ ] Script assigns each card to train/validation/test, stratified by label (about 30% fraud in each set).
-- [ ] Write `database/ml/split_v1.json` with each `txn_id`, its set, and a SHA-256 of the file.
-- [ ] Test: file hash matches; no card appears in two sets; fraud rate about 30% in each set.
+- [x] Script assigns each card to train/validation/test, stratified by label (about 30% fraud in each set). `data_pipeline/scoring/split.py`; card-grouped greedy search over 200 seeds, keeps the best.
+- [x] Write `database/ml/split_v1.json` with each `txn_id`, its set, and a SHA-256 (sidecar `split_v1.sha256`). Written once on 2026-12-15 via `python -m data_pipeline split`; regenerating is refused.
+- [x] Test: file hash matches; no card appears in two sets; fraud rate about 30% in each set. Result: train 600 rows / 180 fraud, validation 200 / 60, test 200 / 60 (all 30.0%). 12 split tests; full pipeline suite 62 tests OK.
 
 ## Phase 2: Features
 - [ ] `scoring/features.py`: read-only silver read; permitted features only; counts use earlier rows only.

@@ -2,6 +2,7 @@
 
     python -m data_pipeline build [--force]   prepare the database, then pull live events
     python -m data_pipeline sync              pull live events only
+    python -m data_pipeline split [--check]   write the frozen split once, or verify it
 """
 
 import argparse
@@ -52,6 +53,24 @@ def _parse_document_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _split_command(args: argparse.Namespace) -> int:
+    from .scoring.split import verify_split, write_split
+
+    if args.check:
+        problems = verify_split(args.db)
+        if problems:
+            for problem in problems:
+                print(f"PROBLEM: {problem}")
+            return 1
+        print("Frozen split verified: hash, seed, coverage, card separation and counts match.")
+        return 0
+    document = write_split(args.db)
+    for name, counts in document["summary"].items():
+        print(f"{name}: {counts['rows']} rows, {counts['fraud']} fraud ({counts['fraud_rate']:.1%})")
+    print("Split written once. Regenerating it is refused.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_pipeline",
@@ -73,6 +92,13 @@ def build_parser() -> argparse.ArgumentParser:
     parse_document.add_argument("--db", type=Path, default=DATABASE_PATH)
     parse_document.add_argument("--seed-dir", type=Path, default=SEED_RUN)
     parse_document.set_defaults(handler=_parse_document_command)
+    split = subparsers.add_parser(
+        "split",
+        help="Write the frozen train/validation/test split once, or verify it with --check.",
+    )
+    split.add_argument("--db", type=Path, default=DATABASE_PATH)
+    split.add_argument("--check", action="store_true", help="Verify the existing split.")
+    split.set_defaults(handler=_split_command)
     return parser
 
 

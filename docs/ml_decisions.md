@@ -23,7 +23,7 @@ Last updated: 2026-12-15. All decisions below are selected by the project owner.
 
 ## Still to build (in order)
 
-1. Frozen split file, saved before any rule is written.
+1. Frozen split file, saved before any rule is written. **Done 2026-12-15:** `database/ml/split_v1.json` (hash in `split_v1.sha256`). Train 600 rows (180 fraud), validation 200 (60), test 200 (60); no card in two sets.
 2. Rules, designed from the training split only.
 3. Logistic regression on rules plus permitted features, validated on the validation split.
 4. Scores written to the `scores` table with rule and model versions.
