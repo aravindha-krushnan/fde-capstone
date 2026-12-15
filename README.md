@@ -142,11 +142,16 @@ Report actual measurements and test outcomes. If a check has not been run, label
 
 ## Running the project
 
-Install dependencies once, from the repo root:
+Create the project virtual environment once, from the repo root (Python 3.13). `.venv/` is git-ignored:
 
 ```powershell
+cd D:\capstone
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
+
+Run every command below with the activated `.venv` (the prompt shows `(.venv)`).
 
 Start the live-event generator in its own terminal (port 8001):
 

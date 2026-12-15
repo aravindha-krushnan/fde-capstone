@@ -69,6 +69,7 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - [x] Confirm database matches the seed (1,000 transactions, no live rows); stop if not. Verified 2026-12-15: 1,000 transactions, all labelled, no `LIVE-` IDs, seed fingerprint present.
 - [x] Install scikit-learn, record the version, pin it in `requirements.txt`. Installed scikit-learn 1.10.0 (numpy 2.5.5); pinned as `scikit-learn==1.10.0`.
 - [x] Run the existing test suites to confirm the baseline passes. Verified 2026-12-15: data-pipeline 50 tests OK, copilot-app 3 tests OK, generator 7 tests OK.
+- [x] Project virtual environment: `D:\capstone\.venv` (Python 3.13.14), created from `requirements.txt`. All suites re-run under it: 50 / 3 / 7 tests OK. Use this venv for all later steps.
 
 ## Phase 1: Frozen split
 - [ ] Script assigns each card to train/validation/test, stratified by label (about 30% fraud in each set).
