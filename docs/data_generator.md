@@ -38,7 +38,7 @@ Mock source systems
           └── masked text metadata -> SQLite
 ```
 
-The seed pipeline reads the generated transaction CSV/JSONL, dispute CSV/XML, device JSONL, and complaint EML/text files, validates/normalizes their records, and loads them into SQLite. It masks seeded sensitive canaries in complaint/evidence text before storing text in SQLite. Generated document metadata and template text are read from a sidecar manifest; actual PDF/image extraction and OCR are not implemented. The generator does not create embeddings or write to ChromaDB. Those are later pipeline components. The planned storage choices are documented in [architecture.md](./architecture.md). The PDF requires masking before data reaches LLM prompts, embeddings, and logs (p. 2, Data Protection and Access Control).
+The seed pipeline reads the generated transaction CSV/JSONL, dispute CSV/XML, device JSONL, and complaint EML/text files, validates/normalizes their records, and loads them into SQLite. It masks seeded sensitive canaries in complaint/evidence text before storing text in SQLite. Evidence and policy files are generated as PDFs/images; their metadata and template text are loaded during the normal seed build. LlamaParse can be invoked explicitly for one stored PDF/image at a time with `python -m data_pipeline parse-document <document-id>`. This opt-in step uploads that source document to LlamaCloud, then stores masked Markdown in SQLite. The ordinary build does not call the service or consume Parse credits. Only use documents approved for external processing; metadata marked with a sensitive-value mask is blocked before upload. OCR output is not produced by the seed generator. The generator does not create embeddings or write to ChromaDB. See [architecture.md](./architecture.md) for the planned storage choices and the brief's masking requirements.
 
 ## 3. Source datasets and generator outputs
 
@@ -298,7 +298,7 @@ data-pipeline/
             └── transactions.jsonl   # created when stream mode runs
 ```
 
-The SQLite database stores transaction, dispute, entity/link, device-event, complaint, and document-metadata records. Document files remain on disk. A small number of synthetic source documents contain a PAN-shaped test canary; the associated SQLite complaint/document text is masked. Source files are test fixtures and should not be sent directly to an LLM or search index. The generated `extracted_text_masked` values are template text supplied by the generator, not results from an implemented OCR service. ChromaDB indexing is planned but is not part of this generator.
+The SQLite database stores transaction, dispute, entity/link, device-event, complaint, and document records. Document files remain on disk. A small number of synthetic source documents contain a PAN-shaped test canary; the associated SQLite text is masked, and the on-demand parser refuses records whose metadata shows a masked PAN or email. Other source files are synthetic fixtures and must be reviewed before external processing. Initially, `extracted_text_masked` contains generator-supplied template text; after an explicit LlamaParse command it contains the parser's Markdown after masking. ChromaDB indexing is planned but is not part of this generator.
 
 ## 11. Citations and known gaps
 

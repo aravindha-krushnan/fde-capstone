@@ -197,6 +197,17 @@ Pydantic 2 validates data at each boundary. A row that fails validation raises `
 - `data-pipeline/data_pipeline/gold/models.py`: `QueueRequest`, `QueueSourceRow`, and `QueueItem`.
 - Error messages hide rejected input values, so a rejected card token is not echoed into logs.
 
+### On-demand document parsing
+
+Set `LLAMA_CLOUD_API_KEY` in the repo-root `.env` file (see `.env.example`). Parse one stored PDF or image and save its masked Markdown to SQLite:
+
+```powershell
+cd D:\capstone\data-pipeline
+python -m data_pipeline parse-document EVID-000002
+```
+
+This command uploads the selected source file to LlamaCloud. It is opt-in and processes one document per call; normal database builds do not upload documents. Seed documents whose stored metadata contains a masked PAN or email are refused. Only submit documents approved for external processing. The free-tier allowance and credit cost are controlled by LlamaCloud, so avoid parsing the full seed by default.
+
 ## Reference brief
 
 See [the project brief](./docs/brief/AI-Powered_Payment_Fraud_and_Dispute_Operations_Copilot.pdf) for the full requirements, dataset guidance, evaluation criteria, and documentation expectations.

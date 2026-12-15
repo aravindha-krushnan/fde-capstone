@@ -5,10 +5,13 @@
 """
 
 import argparse
+import sqlite3
 import sys
+from pathlib import Path
 from typing import Sequence
 
-from .build import prepare_database, sync_live_events
+from .build import DATABASE_PATH, SEED_RUN, prepare_database, sync_live_events
+from .silver.llamaparse import parse_stored_document
 
 
 def _sync_message() -> str:
@@ -30,6 +33,25 @@ def _sync_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _parse_document_command(args: argparse.Namespace) -> int:
+    connection = sqlite3.connect(args.db)
+    connection.row_factory = sqlite3.Row
+    try:
+        markdown = parse_stored_document(
+            connection, args.document_id, seed_dir=args.seed_dir
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    preview = markdown[:600]
+    if len(markdown) > len(preview):
+        preview += "..."
+    print(f"Parsed {args.document_id} to Markdown ({len(markdown)} characters).")
+    print(preview)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_pipeline",
@@ -43,6 +65,14 @@ def build_parser() -> argparse.ArgumentParser:
     build.set_defaults(handler=_build_command)
     sync = subparsers.add_parser("sync", help="Pull new live events into the database.")
     sync.set_defaults(handler=_sync_command)
+    parse_document = subparsers.add_parser(
+        "parse-document",
+        help="Parse one stored PDF/image with LlamaParse and save masked Markdown.",
+    )
+    parse_document.add_argument("document_id", help="Stored document ID, e.g. EVID-000002")
+    parse_document.add_argument("--db", type=Path, default=DATABASE_PATH)
+    parse_document.add_argument("--seed-dir", type=Path, default=SEED_RUN)
+    parse_document.set_defaults(handler=_parse_document_command)
     return parser
 
 
