@@ -6,7 +6,7 @@ This project does **not** process payments, act as a payment gateway, or make au
 
 ## Project status
 
-The synthetic data generator is a separate project that serves simulated live events over HTTP; the copilot pipeline pulls them into the database. A read-only dispute work queue is implemented as a CLI (`python -m copilot_app queue`): it lists open disputes from the SQLite seed ordered by source due date, with a configurable demo priority window (default 48 hours). Fraud scoring is built: rules and a logistic regression model (`model_v2`) score every transaction into the `scores` table with reason codes, and the test set was evaluated once (25% budget: 66.7% recall, 80.0% precision, see [ADR-003](./docs/adr/ADR-003-alert-budget-and-recall-target.md)). The copilot API, analyst console, dispute drafting, evidence search, and approval workflows remain planned work. Features should be marked as built only after implementation and verification; do not present design targets as measured results.
+The synthetic data generator is a separate project that serves simulated live events over HTTP; the copilot pipeline pulls them into the database. A read-only dispute work queue is implemented as a CLI (`python -m copilot_app queue`): it lists open disputes from the SQLite seed ordered by source due date, with a configurable demo priority window (default 48 hours). Fraud scoring is built: rules and a logistic regression model (`model_v2`) score every transaction into the `scores` table with reason codes, and the test set was evaluated once (25% budget: 66.7% recall, 80.0% precision, see [ADR-003](./docs/adr/ADR-003-alert-budget-and-recall-target.md)). Alert correlation is built: alerts are grouped into cases through shared device links (`links_v1`, ADR-008). On training and validation, the three rings are each recovered in a pure case. The test split was not read for correlation. The copilot API, analyst console, dispute drafting, evidence search, and approval workflows remain planned work. Features should be marked as built only after implementation and verification; do not present design targets as measured results.
 
 ## Goals
 
@@ -197,6 +197,14 @@ From `D:\capstone\data-pipeline` (use `..\.venv\Scripts\python.exe` for the proj
 - `python -m data_pipeline evaluate --split test --final`: the one-time test report. It is recorded in the metadata. A second run is refused unless `--rerun` is passed, and each rerun is logged. Do not use test results to change rules, thresholds or the model.
 
 Scoring has no network or LLM dependency. Tests: `python -m unittest discover -s tests -v`.
+
+### Alert correlation (data-pipeline)
+
+- `python -m data_pipeline links`: selects the link policy on the training split and freezes `links_v1` once. `links --check` re-derives it.
+- `python -m data_pipeline correlate`: builds cases from all alerts of the current scoring version and writes them. Replays write nothing new.
+- `python -m data_pipeline evaluate-cases --split train|validation`: ring metrics for one split, writes nothing. The test split is refused.
+
+Criteria and results: [ADR-008](./docs/adr/ADR-008-link-policy-for-correlation.md).
 
 ### Data layers
 

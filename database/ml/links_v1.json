@@ -1,0 +1,6665 @@
+{
+  "candidates_evaluated": 186,
+  "criteria": "Eligible: every training ring has a pure ring case. Choose the largest ring recall among eligible candidates; ties go to fewer entity types, then the smaller cap.",
+  "eligible_candidates": 14,
+  "policy_version": "links_v1",
+  "selected": {
+    "fanout_cap": 43,
+    "types": [
+      "device"
+    ]
+  },
+  "selected_metrics": {
+    "cases": 10,
+    "eligible": true,
+    "largest_case": 16,
+    "mixed_cases": 3,
+    "non_ring_cases": 1,
+    "pure_ring_cases": 6,
+    "ring_recall_pure": 0.6992,
+    "rings": {
+      "RING-001": {
+        "alerted_members": 42,
+        "in_pure_case": 30,
+        "recovered": true
+      },
+      "RING-002": {
+        "alerted_members": 43,
+        "in_pure_case": 31,
+        "recovered": true
+      },
+      "RING-003": {
+        "alerted_members": 38,
+        "in_pure_case": 25,
+        "recovered": true
+      }
+    }
+  },
+  "split_assignments_sha256": "72cd49205ea8cdc70cca4bf7de3ee379ef67e6726152cc7f0da5f817bc1f59bb",
+  "table": [
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 16,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 12,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 0,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 0,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 10,
+        "eligible": true,
+        "largest_case": 16,
+        "mixed_cases": 3,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.6992,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 30,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 31,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 25,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 10,
+        "eligible": true,
+        "largest_case": 16,
+        "mixed_cases": 3,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.6992,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 30,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 31,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 25,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 28,
+        "eligible": true,
+        "largest_case": 4,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 43,
+        "eligible": true,
+        "largest_case": 6,
+        "mixed_cases": 35,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 7,
+        "ring_recall_pure": 0.1138,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 6,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 43,
+        "eligible": true,
+        "largest_case": 6,
+        "mixed_cases": 35,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 7,
+        "ring_recall_pure": 0.1138,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 6,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 43,
+        "eligible": true,
+        "largest_case": 6,
+        "mixed_cases": 35,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 7,
+        "ring_recall_pure": 0.1138,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 6,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 3,
+        "eligible": false,
+        "largest_case": 48,
+        "mixed_cases": 3,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0813,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "customer"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 19,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 19,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 3,
+        "eligible": false,
+        "largest_case": 129,
+        "mixed_cases": 1,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 3,
+        "eligible": false,
+        "largest_case": 129,
+        "mixed_cases": 1,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 19,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 15,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 35,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 30,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 36,
+        "eligible": false,
+        "largest_case": 11,
+        "mixed_cases": 32,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 36,
+        "eligible": false,
+        "largest_case": 11,
+        "mixed_cases": 32,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 36,
+        "eligible": false,
+        "largest_case": 11,
+        "mixed_cases": 32,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 138,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 16,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 12,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 133,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 133,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 16,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 12,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 32,
+        "eligible": false,
+        "largest_case": 9,
+        "mixed_cases": 27,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0894,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 3,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 8,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 22,
+        "eligible": false,
+        "largest_case": 20,
+        "mixed_cases": 19,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 22,
+        "eligible": false,
+        "largest_case": 20,
+        "mixed_cases": 19,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 22,
+        "eligible": false,
+        "largest_case": 20,
+        "mixed_cases": 19,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 16,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 12,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 140,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": true,
+        "largest_case": 5,
+        "mixed_cases": 21,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 42,
+        "eligible": true,
+        "largest_case": 6,
+        "mixed_cases": 35,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 7,
+        "ring_recall_pure": 0.1138,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 6,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 138,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 138,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 0,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 0,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 10,
+        "eligible": true,
+        "largest_case": 16,
+        "mixed_cases": 3,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.6992,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 30,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 31,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 25,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 3,
+        "eligible": false,
+        "largest_case": 94,
+        "mixed_cases": 2,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 28,
+        "eligible": true,
+        "largest_case": 4,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 43,
+        "eligible": true,
+        "largest_case": 6,
+        "mixed_cases": 35,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 7,
+        "ring_recall_pure": 0.1138,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 6,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 43,
+        "eligible": true,
+        "largest_case": 6,
+        "mixed_cases": 35,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 7,
+        "ring_recall_pure": 0.1138,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 6,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 141,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0813,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 2,
+        "eligible": false,
+        "largest_case": 136,
+        "mixed_cases": 1,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 2,
+        "eligible": false,
+        "largest_case": 136,
+        "mixed_cases": 1,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "customer",
+          "device"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0813,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 29,
+        "eligible": false,
+        "largest_case": 15,
+        "mixed_cases": 26,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 13,
+        "eligible": false,
+        "largest_case": 68,
+        "mixed_cases": 11,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 2,
+        "ring_recall_pure": 0.0325,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 13,
+        "eligible": false,
+        "largest_case": 68,
+        "mixed_cases": 11,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 2,
+        "ring_recall_pure": 0.0325,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 13,
+        "eligible": false,
+        "largest_case": 68,
+        "mixed_cases": 11,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 2,
+        "ring_recall_pure": 0.0325,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "customer",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0813,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 141,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "customer",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 19,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 15,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 30,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 35,
+        "eligible": false,
+        "largest_case": 14,
+        "mixed_cases": 31,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 139,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 139,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 18,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 19,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 19,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 14,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 3,
+        "eligible": false,
+        "largest_case": 129,
+        "mixed_cases": 1,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 2,
+        "eligible": false,
+        "largest_case": 140,
+        "mixed_cases": 1,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 19,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 15,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 35,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 30,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 36,
+        "eligible": false,
+        "largest_case": 11,
+        "mixed_cases": 32,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 36,
+        "eligible": false,
+        "largest_case": 11,
+        "mixed_cases": 32,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 142,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 16,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 12,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 31,
+        "eligible": false,
+        "largest_case": 12,
+        "mixed_cases": 26,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0894,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 3,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 8,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 21,
+        "eligible": false,
+        "largest_case": 25,
+        "mixed_cases": 18,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 139,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 139,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 16,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 12,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 25,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 8,
+        "ring_recall_pure": 0.1301,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 133,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 141,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 16,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 12,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 32,
+        "eligible": false,
+        "largest_case": 9,
+        "mixed_cases": 27,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0894,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 3,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 8,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 22,
+        "eligible": false,
+        "largest_case": 20,
+        "mixed_cases": 19,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 22,
+        "eligible": false,
+        "largest_case": 20,
+        "mixed_cases": 19,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 141,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": true,
+        "largest_case": 5,
+        "mixed_cases": 21,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 42,
+        "eligible": true,
+        "largest_case": 6,
+        "mixed_cases": 35,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 7,
+        "ring_recall_pure": 0.1138,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 6,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 138,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 141,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0813,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 28,
+        "eligible": false,
+        "largest_case": 15,
+        "mixed_cases": 25,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 12,
+        "eligible": false,
+        "largest_case": 93,
+        "mixed_cases": 10,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 2,
+        "ring_recall_pure": 0.0325,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 140,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 140,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0813,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 37,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 29,
+        "non_ring_cases": 2,
+        "pure_ring_cases": 6,
+        "ring_recall_pure": 0.0976,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 10,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 2,
+        "eligible": false,
+        "largest_case": 136,
+        "mixed_cases": 1,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 142,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0813,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 29,
+        "eligible": false,
+        "largest_case": 15,
+        "mixed_cases": 26,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 13,
+        "eligible": false,
+        "largest_case": 68,
+        "mixed_cases": 11,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 2,
+        "ring_recall_pure": 0.0325,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 13,
+        "eligible": false,
+        "largest_case": 68,
+        "mixed_cases": 11,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 2,
+        "ring_recall_pure": 0.0325,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 142,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "customer",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 19,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 15,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 34,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 30,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 35,
+        "eligible": false,
+        "largest_case": 14,
+        "mixed_cases": 31,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 139,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 142,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 0,
+        "eligible": false,
+        "largest_case": 0,
+        "mixed_cases": 0,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 16,
+        "eligible": false,
+        "largest_case": 3,
+        "mixed_cases": 12,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 4,
+        "ring_recall_pure": 0.065,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 31,
+        "eligible": false,
+        "largest_case": 12,
+        "mixed_cases": 26,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0894,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 3,
+            "recovered": true
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 8,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 21,
+        "eligible": false,
+        "largest_case": 25,
+        "mixed_cases": 18,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 2,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 139,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 141,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 9,
+        "eligible": false,
+        "largest_case": 2,
+        "mixed_cases": 6,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 2,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 2,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 27,
+        "eligible": false,
+        "largest_case": 6,
+        "mixed_cases": 21,
+        "non_ring_cases": 1,
+        "pure_ring_cases": 5,
+        "ring_recall_pure": 0.0813,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 4,
+            "recovered": true
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 5,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 28,
+        "eligible": false,
+        "largest_case": 15,
+        "mixed_cases": 25,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 3,
+        "ring_recall_pure": 0.0488,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 6,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 12,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 12,
+        "eligible": false,
+        "largest_case": 93,
+        "mixed_cases": 10,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 2,
+        "ring_recall_pure": 0.0325,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 4,
+            "recovered": true
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 18,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 140,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 43,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    },
+    {
+      "metrics": {
+        "cases": 1,
+        "eligible": false,
+        "largest_case": 142,
+        "mixed_cases": 1,
+        "non_ring_cases": 0,
+        "pure_ring_cases": 0,
+        "ring_recall_pure": 0.0,
+        "rings": {
+          "RING-001": {
+            "alerted_members": 42,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-002": {
+            "alerted_members": 43,
+            "in_pure_case": 0,
+            "recovered": false
+          },
+          "RING-003": {
+            "alerted_members": 38,
+            "in_pure_case": 0,
+            "recovered": false
+          }
+        }
+      },
+      "policy": {
+        "fanout_cap": 119,
+        "types": [
+          "card",
+          "customer",
+          "device",
+          "merchant",
+          "network"
+        ]
+      }
+    }
+  ],
+  "train_alerts": 142,
+  "training_rings": [
+    "RING-001",
+    "RING-002",
+    "RING-003"
+  ]
+}

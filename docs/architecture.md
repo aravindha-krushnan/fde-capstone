@@ -9,8 +9,9 @@ The copilot operates beside an existing payment platform. It does not authorize 
 Current build status (verified in code and tests):
 
 - **Built:** seed and live-event ingestion into SQLite with validation and masking; the read-only dispute work queue (`copilot-app`); the test suites for the pipeline, the copilot app, and the generator.
-- **Decided, not yet built:** fraud scoring (rules plus logistic regression, rules as features, 25% alert budget, frozen 60/20/20 split by card). The status is in [ml_decisions.md](./ml_decisions.md), and the reasoning is recorded in the [ADRs](./adr/README.md). The `scikit-learn` dependency is selected but not yet in `requirements.txt`.
-- **Not started:** case correlation and ring detection, dispute evidence and drafting, the analyst console, the approval workflow and action simulator, the copilot API, and the CI gates.
+- **Built and evaluated:** fraud scoring (rules plus logistic regression, 25% alert budget, frozen 60/20/20 split by card). The test set was read once, for the scoring report. The status is in [ml_decisions.md](./ml_decisions.md), and the reasoning is in the [ADRs](./adr/README.md).
+- **Built, evaluated on training and validation only:** alert correlation into cases through masked entity links (`python -m data_pipeline correlate`, `evaluate-cases`). The link policy is frozen as `links_v1` (ADR-008). The test split was not read.
+- **Not started:** dispute evidence and drafting, the analyst console, the approval workflow and action simulator, the copilot API, and the CI gates.
 
 ## Design principles
 
@@ -250,7 +251,7 @@ The production diagram is a target, not a deployment claim. The prototype uses S
 2. Deduplicate using a stable source identifier or idempotency key.
 3. Detect secrets and sensitive values. Tokenize or pseudonymize before data is persisted, indexed, logged, or sent to downstream components.
 4. Score eligible transactions using versioned rules and a classical ML model (design in the next section).
-5. Store the score, reason codes, and model/rule versions in the `scores` table; correlate the alert into an existing or new case (correlation is not yet built).
+5. Store the score, reason codes, and model/rule versions in the `scores` table. Correlation groups alerts into cases through shared, allowed, low-fan-out entities (`cases` and `case_members`, ADR-008). Cases are rebuilt from the current alerts; a replay writes nothing new.
 6. Emit operational and audit events with identifiers and safe metadata only.
 
 The prototype can replay files and JSON events. A production system would need durable event retention, replay, back-pressure handling, and measured lag monitoring.

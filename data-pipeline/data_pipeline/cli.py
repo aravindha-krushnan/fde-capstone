@@ -161,6 +161,61 @@ def _evaluate_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _links_command(args: argparse.Namespace) -> int:
+    from .correlation.evaluate import run_write_policy
+    from .correlation.policy import verify_policy
+
+    if args.check:
+        problems = verify_policy(args.db)
+        if problems:
+            for problem in problems:
+                print(f"PROBLEM: {problem}")
+            return 1
+        print("Frozen link policy verified: hash and selection re-derive from the training split.")
+        return 0
+    document = run_write_policy(args.db)
+    print(
+        f"Candidates evaluated: {document['candidates_evaluated']} "
+        f"({document['eligible_candidates']} eligible on training, {document['train_alerts']} training alerts)."
+    )
+    print(f"Selected: {document['selected']}")
+    print(f"Training metrics: {document['selected_metrics']}")
+    print("Link policy written once. Regenerating it is refused.")
+    return 0
+
+
+def _correlate_command(args: argparse.Namespace) -> int:
+    from .correlation.evaluate import run_correlate
+
+    result = run_correlate(args.db)
+    print(
+        f"Correlated {result['alerts']} alerts into {result['cases']} cases "
+        f"({result['cases_written']} new cases, {result['members_written']} new members) in {result['run_id']}."
+    )
+    return 0
+
+
+def _evaluate_cases_command(args: argparse.Namespace) -> int:
+    from .correlation.evaluate import evaluate_split
+
+    result = evaluate_split(args.split, database_path=args.db)
+    metrics = result["metrics"]
+    print(f"Split: {result['split']}  alerts {result['alerts']}  policy {result['policy']}")
+    print(
+        f"Cases {metrics['cases']}: pure ring {metrics['pure_ring_cases']}, "
+        f"mixed {metrics['mixed_cases']}, non-ring {metrics['non_ring_cases']}; "
+        f"largest {metrics['largest_case']}"
+    )
+    print(f"Ring recall in pure ring cases: {metrics['ring_recall_pure']:.1%}")
+    for ring, counts in metrics["rings"].items():
+        status = "recovered" if counts["recovered"] else "MISSED"
+        print(
+            f"  {ring}: {counts['in_pure_case']} of {counts['alerted_members']} alerted members "
+            f"in pure cases ({status})"
+        )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_pipeline",
@@ -215,6 +270,23 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--rerun", action="store_true", help="Allow a second test run; it is logged.")
     evaluate.add_argument("--db", type=Path, default=DATABASE_PATH)
     evaluate.set_defaults(handler=_evaluate_command)
+    links = subparsers.add_parser(
+        "links",
+        help="Select and freeze the link policy on the training split once, or verify it with --check.",
+    )
+    links.add_argument("--db", type=Path, default=DATABASE_PATH)
+    links.add_argument("--check", action="store_true", help="Verify the existing link policy.")
+    links.set_defaults(handler=_links_command)
+    correlate = subparsers.add_parser("correlate", help="Group alerts into cases and write them.")
+    correlate.add_argument("--db", type=Path, default=DATABASE_PATH)
+    correlate.set_defaults(handler=_correlate_command)
+    evaluate_cases = subparsers.add_parser(
+        "evaluate-cases",
+        help="Report case and ring metrics for the training or validation split. The test split is not read.",
+    )
+    evaluate_cases.add_argument("--split", choices=("train", "validation"), required=True)
+    evaluate_cases.add_argument("--db", type=Path, default=DATABASE_PATH)
+    evaluate_cases.set_defaults(handler=_evaluate_cases_command)
     return parser
 
 

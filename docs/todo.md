@@ -140,3 +140,58 @@ One-time test run done 2026-12-16: `python -m data_pipeline evaluate --split tes
 - [x] Split and model files under `database/ml/`, committed (commit `cb7abee`).
 - [x] Live rows scored and stored, never evaluated. Scoring covers all rows; evaluation only selects transactions assigned to a split, and live rows have no split.
 - [x] Model saved as JSON, not pickle (`database/ml/model_v2.json`).
+
+---
+
+# TODO: Alert correlation into cases and rings (planned)
+
+Full plan and reasoning: [correlation_plan.md](./correlation_plan.md). Status is marked only after the step is verified in code and tests. Baseline numbers (2026-12-16): 250 alerts; card-only links leave 31 multi-alert groups, of which 8 are pure.
+
+## Phase 0: Setup and checks
+- [x] Confirm the database has 1,000 transactions, 5,000 entity links, and 250 alerts for `rules_v2` / `model_v2`. Verified 2026-12-16. Also found the frozen split, rules and model files failed their hash checks because of CRLF line endings on checkout; fixed with `.gitattributes` (`database/ml/** -text`) and restored from git. All three `--check` commands pass.
+- [ ] `correlation/checks.py`: repeatable fan-out and card-only baseline. Not built; the baseline numbers are in ADR-008 (from one-off queries).
+- [x] Confirm the open scope decisions: test split left alone; report on training and validation only; alert set and storage as planned (confirmed 2026-12-16).
+
+## Phase 1: Link policy
+- [x] ADR-008 (link policy): candidate list, pre-stated criteria, Phase 0 numbers. `docs/adr/ADR-008-link-policy-for-correlation.md`.
+- [x] Evaluate candidate policies on training only (ring recall, purity, case sizes). 186 candidates, 14 eligible; validation reported after the choice as a check.
+- [x] Freeze `database/ml/links_v1.json` and `links_v1.sha256`; `python -m data_pipeline links --check` re-derives the choice. Selected: types = device, fan-out cap 43.
+
+## Phase 2: Entity graph (read-only)
+- [x] Read `entity_links` / `entities` read-only (`correlation/policy.py`, `load_links`); apply the policy in `correlation/graph.py`, which returns cases with their shared entity IDs. Edges are implicit in the union-find, not returned as a separate list.
+- [x] Refuse the policy if its file does not verify (`verify_policy`, used by `correlate` and `evaluate-cases`).
+- [x] Tests (`tests/test_correlation.py`): fan-out cap drops high-fan-out entities; disallowed types add no edges; input order does not matter.
+
+## Phase 3: Case builder
+- [x] `correlation/graph.py`: connected components over linked alerts (union-find, deterministic order); deterministic case IDs (`case_id_for`).
+- [x] `correlation/models.py` (`CaseIn`): validates before writing; at least two members and one shared entity (FR-06); token-shaped entities only. `CaseMemberIn` is not a separate model; members are validated inside `CaseIn`.
+- [x] Tests: components correct on a fixed fixture; input order does not change the result; singletons are not cases.
+
+## Phase 4: Storage
+- [x] `cases` and `case_members` tables in silver (`correlation/store.py`): keys, CHECKs, status column.
+- [x] `INSERT OR IGNORE`; all-or-nothing batches; replays write nothing new. Verified: second `correlate` run wrote 0 cases.
+- [x] Tests: replay; invalid case writes nothing; members unique per case; non-token values refused (`tests/test_correlation.py`).
+
+## Phase 5: Commands
+- [x] `python -m data_pipeline correlate`: verifies frozen inputs; builds cases from all alerts and writes them. Run: 250 alerts, 14 cases, 231 members. Note: this covers test-split alerts too, but no label or metric from the test split is used.
+- [x] `python -m data_pipeline evaluate-cases --split train|validation`: ring metrics, writes nothing.
+- [x] Removed: no test-split evaluation command. `evaluate-cases --split test` is refused (decision 2026-12-16: test split left alone).
+- [x] Tests on a copy of the database for store and correlate; the frozen policy verifies on the real database.
+
+## Phase 6: Ring evaluation (EV-02, FR-08)
+- [x] Per ring: alerted members and members in pure ring cases, for training and validation.
+- [x] Overall: cases, pure ring cases, mixed cases, non-ring cases, largest case, for training and validation.
+- [x] Each of RING-001/002/003 recovered in a pure case on training (all three) and on validation (all three). No miss to report.
+
+## Phase 7: Tests
+- [x] Leakage: clearing `gt_ring_id` / `gt_fraud` leaves cases unchanged (`test_cases_do_not_depend_on_ring_or_fraud_labels`).
+- [x] Idempotency: correlating twice writes the same rows (store replay test; live `correlate` run twice).
+- [x] Independence: selection and correlation run with sockets patched to fail. Scoring-style import scan not added for `correlation/`; the socket test is the check.
+- [x] Masking: raw account numbers and IP addresses are refused and not echoed (`CaseModelTests`). Cases hold only entity tokens.
+- [x] Full suite from `data-pipeline/`: 165 tests OK, about 25 s (timeout 60 s).
+
+## Phase 8: Documentation
+- [x] `docs/architecture.md`: correlation moved to "built, evaluated on training and validation only" after tests passed.
+- [x] `README.md`: links, correlate and evaluate-cases commands; project status.
+- [x] `docs/ml_decisions.md`: D7 link policy and the test-read status.
+- [x] ADR-008: criteria, training and validation results. No ring missed on either split.
