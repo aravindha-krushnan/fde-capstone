@@ -11,6 +11,7 @@ Last updated: 2026-12-16. All decisions below are selected by the project owner.
 | D3 | Live-demo recall target | At least 60% of fraud caught | Selected |
 | D3 | Alert budget | 25% of transactions flagged for review | Selected |
 | D4 | How rules are combined with the model | Rules are optional features of the model (ADR-004); one ranking. Currently no rules are active (`rules_v2` empty, ADR-007 option A) | Selected |
+| D7 | Alert correlation (cases) | Link policy `links_v1` (ADR-008): device links, fan-out cap 43. Chosen on training only; validation reported as a check; test split not read | Selected 2026-12-16 |
 | D5 | Data split | 60% train, 20% validation, 20% test; split by `card_token`, stratified by label; split file saved before any rule is written; rules designed from training data only | Selected |
 | D6 | Model type | Logistic regression; gradient boosting only if logistic regression misses the target on validation | Selected |
 

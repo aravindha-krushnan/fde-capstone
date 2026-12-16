@@ -4,6 +4,8 @@ Written for: the project owner and the reviewers, to show how correlation will b
 
 Scope: correlation only. It groups alerts into cases using masked entity links, and checks the groups against the ring labels. Dispute drafting, the console and approvals come later.
 
+Status (2026-12-16): built. The link policy was selected on training data and frozen as `links_v1` (device links, fan-out cap 43); the criteria and results are in [ADR-008](./adr/ADR-008-link-policy-for-correlation.md). The test split is not read. Tests: 165 pass in the full pipeline suite.
+
 Requirements covered: FR-07 (correlate alerts into cases, link entities using protected identifiers), FR-08 (detect at least three labelled rings), FR-06 (reason for every case), FR-09 (no LLM), EV-02 (ring-detection accuracy), EV-08 (versions recorded).
 
 ## What the data shows (checked 2026-12-16)
@@ -77,7 +79,7 @@ The choice is made with the pre-stated criteria in the ADR, not after looking at
 ### Phase 5: Commands
 - `python -m data_pipeline correlate`: verifies the frozen policy, scores and split; builds cases from alerts; writes them.
 - `python -m data_pipeline evaluate-cases --split validation`: ring metrics, writes nothing.
-- `python -m data_pipeline evaluate-cases --split test --final`: one read, recorded in metadata, same rules as the scoring test run.
+- `python -m data_pipeline evaluate-cases --split test`: refused. Decision of 2026-12-16: the test split is left alone for correlation; results are reported on training and validation only.
 - Tests: commands run on a copy of the database; output matches the function results.
 
 ### Phase 6: Ring evaluation (EV-02, FR-08)
