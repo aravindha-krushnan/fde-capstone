@@ -2,6 +2,11 @@
 
     python -m data_pipeline build [--force]   prepare the database, then pull live events
     python -m data_pipeline sync              pull live events only
+    python -m data_pipeline split [--check]   write the frozen split once, or verify it
+    python -m data_pipeline rules [--check]   learn and freeze rules_v1 once, or verify it
+    python -m data_pipeline model [--check]   fit and freeze model_v2 once, or verify it
+    python -m data_pipeline score             score all transactions and write the scores table
+    python -m data_pipeline evaluate --split validation|test [--final] [--rerun]
 """
 
 import argparse
@@ -52,6 +57,110 @@ def _parse_document_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _split_command(args: argparse.Namespace) -> int:
+    from .scoring.split import verify_split, write_split
+
+    if args.check:
+        problems = verify_split(args.db)
+        if problems:
+            for problem in problems:
+                print(f"PROBLEM: {problem}")
+            return 1
+        print("Frozen split verified: hash, seed, coverage, card separation and counts match.")
+        return 0
+    document = write_split(args.db)
+    for name, counts in document["summary"].items():
+        print(f"{name}: {counts['rows']} rows, {counts['fraud']} fraud ({counts['fraud_rate']:.1%})")
+    print("Split written once. Regenerating it is refused.")
+    return 0
+
+
+def _rules_command(args: argparse.Namespace) -> int:
+    from .scoring.rules import verify_rules, write_rules
+
+    if args.check:
+        problems = verify_rules(args.db)
+        if problems:
+            for problem in problems:
+                print(f"PROBLEM: {problem}")
+            return 1
+        print("Frozen rules verified: hash and thresholds re-derive from the training split.")
+        return 0
+    document = write_rules(args.db)
+    for rule in document["rules"]:
+        print(
+            f"{rule['name']}: fires when {rule['feature']} >= {rule['threshold']} "
+            f"(training fire rate {rule['train_fire_rate']:.1%}) -> {rule['reason_code']}"
+        )
+    print("Rules written once. Regenerating them is refused.")
+    return 0
+
+
+def _model_command(args: argparse.Namespace) -> int:
+    from .scoring.model import verify_model, write_model
+
+    if args.check:
+        problems = verify_model(args.db)
+        if problems:
+            for problem in problems:
+                print(f"PROBLEM: {problem}")
+            return 1
+        print("Frozen model verified: hash and parameters re-fit from the training split.")
+        return 0
+    document = write_model(args.db)
+    print(f"C selected on validation: {document['C']} (validation log loss by C: {document['selection']['losses']})")
+    print(f"Fitted on {document['train_rows']} training rows ({document['train_fraud']} fraud).")
+    print("Model written once. Regenerating it is refused.")
+    return 0
+
+
+def _score_command(args: argparse.Namespace) -> int:
+    from .scoring.score import run_score
+
+    result = run_score(args.db)
+    print(
+        f"Scored {result['rows_scored']} transactions in {result['run_id']} "
+        f"({result['model_version']}, {result['rules_version']}): "
+        f"{result['rows_written']} new rows written, {result['alerts']} alerts at the 25% budget."
+    )
+    return 0
+
+
+def _evaluate_command(args: argparse.Namespace) -> int:
+    from .scoring.evaluate import FinalEvaluationAlreadyRun, run_evaluate
+
+    try:
+        result = run_evaluate(args.split, final=args.final, rerun=args.rerun, database_path=args.db)
+    except FinalEvaluationAlreadyRun as error:
+        print(f"REFUSED: {error}")
+        return 2
+    except ValueError as error:
+        print(f"REFUSED: {error}")
+        return 1
+    headline = result["headline"]
+    print(f"Split: {result['split']}  rows {result['rows']}  fraud {result['fraud']}")
+    for entry in result["budgets"]:
+        marker = "  <- headline" if entry["budget"] == result["headline_budget"] else ""
+        print(
+            f"  budget {entry['budget']:.0%}: alerts {entry['alerts']:4d}  "
+            f"caught {entry['fraud_caught']:3d}/{result['fraud']}  "
+            f"precision {entry['precision']:.1%}  recall {entry['recall']:.1%}{marker}"
+        )
+    print(
+        f"Headline at {result['headline_budget']:.0%}: recall {headline['recall']:.1%} "
+        f"({headline['fraud_caught']} of {result['fraud']}), precision {headline['precision']:.1%}."
+    )
+    for ring, counts in result["rings"].items():
+        print(f"  {ring}: {counts['in_top_budget']} of {counts['members']} members in the top budget")
+    print(
+        f"Flagged transactions with at least one reason code: "
+        f"{result['flagged_with_reason_code']} of {result['flagged_total']}."
+    )
+    if "recorded" in result:
+        print(f"Test evaluation recorded: {result['recorded']}.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_pipeline",
@@ -73,6 +182,39 @@ def build_parser() -> argparse.ArgumentParser:
     parse_document.add_argument("--db", type=Path, default=DATABASE_PATH)
     parse_document.add_argument("--seed-dir", type=Path, default=SEED_RUN)
     parse_document.set_defaults(handler=_parse_document_command)
+    split = subparsers.add_parser(
+        "split",
+        help="Write the frozen train/validation/test split once, or verify it with --check.",
+    )
+    split.add_argument("--db", type=Path, default=DATABASE_PATH)
+    split.add_argument("--check", action="store_true", help="Verify the existing split.")
+    split.set_defaults(handler=_split_command)
+    rules = subparsers.add_parser(
+        "rules",
+        help="Learn and freeze rules_v1 from the training split once, or verify with --check.",
+    )
+    rules.add_argument("--db", type=Path, default=DATABASE_PATH)
+    rules.add_argument("--check", action="store_true", help="Verify the existing rules.")
+    rules.set_defaults(handler=_rules_command)
+    model = subparsers.add_parser(
+        "model",
+        help="Fit and freeze model_v1 on the training split once, or verify it with --check.",
+    )
+    model.add_argument("--db", type=Path, default=DATABASE_PATH)
+    model.add_argument("--check", action="store_true", help="Verify the existing model.")
+    model.set_defaults(handler=_model_command)
+    score = subparsers.add_parser("score", help="Score every transaction and write the scores table.")
+    score.add_argument("--db", type=Path, default=DATABASE_PATH)
+    score.set_defaults(handler=_score_command)
+    evaluate = subparsers.add_parser(
+        "evaluate",
+        help="Report precision and recall at several budgets. The test split needs --final.",
+    )
+    evaluate.add_argument("--split", choices=("validation", "test"), required=True)
+    evaluate.add_argument("--final", action="store_true", help="Required for the test split (one-time).")
+    evaluate.add_argument("--rerun", action="store_true", help="Allow a second test run; it is logged.")
+    evaluate.add_argument("--db", type=Path, default=DATABASE_PATH)
+    evaluate.set_defaults(handler=_evaluate_command)
     return parser
 
 
