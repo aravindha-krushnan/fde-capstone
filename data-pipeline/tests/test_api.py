@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -72,6 +73,9 @@ class ApiCase(unittest.TestCase):
         h = {"content-type": "application/json"}
         if who is not None:
             h["x-session-id"] = self.sessions[who]
+        if method == "POST" and path == "/v1/chat":
+            # Chat requires a key (W7). Each call without one gets a fresh key, so it is a new request.
+            h["idempotency-key"] = "chat-test-" + uuid.uuid4().hex[:16]
         h.update(headers or {})
         data = raw if raw is not None else (json.dumps(body).encode() if body is not None else b"")
         response = dispatch(self.db, method, path, h, data)

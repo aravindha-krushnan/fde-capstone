@@ -8,7 +8,8 @@ Contract:
   the same key with the same proposal returns the existing action; a different proposal under a used
   key is refused by the workflow.
 - The decision routes (POST /v1/actions/{id}/approve, reject, execute, reverse, and the same tools under
-  /v1/tools/) need an Idempotency-Key header. Replays return the stored response; see idempotency.py.
+  /v1/tools/), POST /v1/chat and /v1/tools/draft_dispute need an Idempotency-Key header. Replays return
+  the stored response; see idempotency.py. Reads and the audit-only reveal/unmask tools are not keyed.
 - Input is validated before any tool runs. Bodies are capped at 16 KiB and must be JSON objects.
 - Errors use fixed reasons. A response never echoes a request value that failed validation.
 """
@@ -17,7 +18,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -47,6 +48,8 @@ DECISIONS_WITH_REASON = ("reject", "reverse")
 ACTION_TOOL = {"approve": "approve_action", "reject": "reject_action",
                "execute": "execute_action", "reverse": "reverse_action"}
 DECISION_TOOLS = frozenset(ACTION_TOOL.values())
+# Gateway tools that write state. Reads and audit-only calls (reveal_card_data, unmask) are not keyed.
+KEYED_TOOLS = DECISION_TOOLS | {"draft_dispute"}
 
 
 class ChatIn(BaseModel):
@@ -193,7 +196,10 @@ def _api(database_path, session_id, method, path, params, headers, body) -> Resp
                 args["reason"] = ReasonIn(**parsed).reason
             except ValidationError:
                 return _error(422, "reason must be 5 to 300 characters")
-        return _write_once(database_path, session_id, path, headers, body, ACTION_TOOL[decision], args)
+        return _write_once(
+            database_path, session_id, path, headers, body,
+            lambda: _call(database_path, session_id, ACTION_TOOL[decision], args),
+        )
 
     if path == "/v1/chat":
         if method != "POST":
@@ -205,11 +211,14 @@ def _api(database_path, session_id, method, path, params, headers, body) -> Resp
             request = ChatIn(**parsed)
         except ValidationError:
             return _error(422, "message must be 1 to 500 characters; case_id must be a CASE id")
-        key = headers.get("idempotency-key")
-        if key is not None and not IDEMPOTENCY_KEY.match(key):
-            return _error(422, "Idempotency-Key must be 8 to 64 characters: letters, digits, _ or -")
-        result = chat.respond(database_path, session_id, request.message, request.case_id, key)
-        return _json(200, result)
+        failure = _idempotency_header_failure(headers)
+        if failure:
+            return failure
+        key = headers["idempotency-key"]
+        return _write_once(
+            database_path, session_id, path, headers, body,
+            lambda: chat.respond(database_path, session_id, request.message, request.case_id, key),
+        )
 
     if path == "/v1/memory":
         if method != "GET":
@@ -231,12 +240,16 @@ def _api(database_path, session_id, method, path, params, headers, body) -> Resp
         parsed, failure = _parse_body(body, headers, required=False)
         if failure:
             return failure
-        if match.group(1) in DECISION_TOOLS:
-            # The same decisions as the action routes, so they get the same idempotency contract.
+        if match.group(1) in KEYED_TOOLS:
+            # Decisions and drafts write state, so they get the same idempotency contract as the routes.
             failure = _idempotency_header_failure(headers)
             if failure:
                 return failure
-            return _write_once(database_path, session_id, path, headers, body, match.group(1), parsed or {})
+            tool, args = match.group(1), parsed or {}
+            return _write_once(
+                database_path, session_id, path, headers, body,
+                lambda: _call(database_path, session_id, tool, args),
+            )
         # Tools are dispatched by name; the gateway refuses any name it does not know.
         return _json(200, _call(database_path, session_id, match.group(1), parsed or {}))
 
@@ -273,10 +286,11 @@ def _write_once(
     route: str,
     headers: Mapping[str, str],
     body: bytes,
-    tool: str,
-    args: dict[str, Any],
+    run: Callable[[], Any],
 ) -> Response:
-    """Run a decision once per Idempotency-Key. Keys are scoped to the session and the route."""
+    """Run a write once per Idempotency-Key. Keys are scoped to the session and the route.
+
+    run performs the write and returns the JSON payload. A GatewayDenied (or any error) releases the key."""
     key = headers["idempotency-key"]
     scope = f"{session_id}:{route}"
     claim = idempotency.claim(database_path, scope, key, body)
@@ -292,7 +306,7 @@ def _write_once(
     if claim.state == "in_progress":
         return _error(409, "a request with this Idempotency-Key is still in progress")
     try:
-        result = _call(database_path, session_id, tool, args)
+        result = run()
     except BaseException:
         # A refusal or an error changes nothing, so the key is free for a corrected retry.
         idempotency.release(database_path, scope, key)

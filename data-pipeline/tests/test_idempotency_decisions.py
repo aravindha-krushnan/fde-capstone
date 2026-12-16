@@ -148,6 +148,27 @@ class DecisionIdempotency(unittest.TestCase):
         self.assertNotIn("private text", " ".join(str(v) for v in row))
         self.assertNotIn("request_body", columns)
 
+    def test_chat_needs_an_idempotency_key(self):
+        self.assertEqual(self.req("POST", "/v1/chat", "analyst.ravi", {"message": "hello there"}).status, 400)
+
+    def test_chat_replay_returns_the_stored_answer(self):
+        body = {"message": "hello there"}
+        first = self.req("POST", "/v1/chat", "analyst.ravi", body, key="chat-replay-01")
+        self.assertEqual(first.status, 200)
+        second = self.req("POST", "/v1/chat", "analyst.ravi", body, key="chat-replay-01")
+        self.assertEqual(second.headers.get(idempotency.REPLAY_HEADER), "true")
+        self.assertEqual(second.body, first.body)
+
+    def test_chat_same_key_with_a_different_message_is_a_conflict(self):
+        self.assertEqual(self.req("POST", "/v1/chat", "analyst.ravi", {"message": "hello there"},
+                                  key="chat-conflict-01").status, 200)
+        response = self.req("POST", "/v1/chat", "analyst.ravi", {"message": "hello again"}, key="chat-conflict-01")
+        self.assertEqual(response.status, 422)
+
+    def test_draft_tool_needs_an_idempotency_key(self):
+        response = self.req("POST", "/v1/tools/draft_dispute", "analyst.ravi", {"dispute_id": "DISP-0000001"})
+        self.assertEqual(response.status, 400)
+
 
 if __name__ == "__main__":
     unittest.main()
