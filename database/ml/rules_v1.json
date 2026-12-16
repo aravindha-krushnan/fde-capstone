@@ -1,0 +1,37 @@
+{
+  "features_version": "features_v1",
+  "rules": [
+    {
+      "feature": "amount_vs_customer_median_log",
+      "name": "amount_above_customer_normal",
+      "reason_code": "AMOUNT_ABOVE_CUSTOMER_NORMAL",
+      "threshold": 1.161788227110278,
+      "train_fire_rate": 0.05
+    },
+    {
+      "feature": "device_cards_prior_24h",
+      "name": "device_shared_by_many_cards",
+      "reason_code": "DEVICE_USED_BY_MANY_CARDS",
+      "threshold": 4.0,
+      "train_fire_rate": 0.02
+    },
+    {
+      "feature": "ip_cards_prior_24h",
+      "name": "ip_shared_by_many_cards",
+      "reason_code": "IP_USED_BY_MANY_CARDS",
+      "threshold": 7.0,
+      "train_fire_rate": 0.035
+    },
+    {
+      "feature": "card_txns_prior_1h",
+      "name": "card_repeat_within_hour",
+      "reason_code": "CARD_REPEAT_WITHIN_HOUR",
+      "threshold": 1.0,
+      "train_fire_rate": 0.0017
+    }
+  ],
+  "rules_version": "rules_v1",
+  "split_assignments_sha256": "72cd49205ea8cdc70cca4bf7de3ee379ef67e6726152cc7f0da5f817bc1f59bb",
+  "split_version": "split_v1",
+  "train_fire_cap": 0.05
+}

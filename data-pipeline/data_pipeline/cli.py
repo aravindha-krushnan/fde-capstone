@@ -3,6 +3,7 @@
     python -m data_pipeline build [--force]   prepare the database, then pull live events
     python -m data_pipeline sync              pull live events only
     python -m data_pipeline split [--check]   write the frozen split once, or verify it
+    python -m data_pipeline rules [--check]   learn and freeze rules_v1 once, or verify it
 """
 
 import argparse
@@ -71,6 +72,27 @@ def _split_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _rules_command(args: argparse.Namespace) -> int:
+    from .scoring.rules import verify_rules, write_rules
+
+    if args.check:
+        problems = verify_rules(args.db)
+        if problems:
+            for problem in problems:
+                print(f"PROBLEM: {problem}")
+            return 1
+        print("Frozen rules verified: hash and thresholds re-derive from the training split.")
+        return 0
+    document = write_rules(args.db)
+    for rule in document["rules"]:
+        print(
+            f"{rule['name']}: fires when {rule['feature']} >= {rule['threshold']} "
+            f"(training fire rate {rule['train_fire_rate']:.1%}) -> {rule['reason_code']}"
+        )
+    print("Rules written once. Regenerating them is refused.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_pipeline",
@@ -99,6 +121,13 @@ def build_parser() -> argparse.ArgumentParser:
     split.add_argument("--db", type=Path, default=DATABASE_PATH)
     split.add_argument("--check", action="store_true", help="Verify the existing split.")
     split.set_defaults(handler=_split_command)
+    rules = subparsers.add_parser(
+        "rules",
+        help="Learn and freeze rules_v1 from the training split once, or verify with --check.",
+    )
+    rules.add_argument("--db", type=Path, default=DATABASE_PATH)
+    rules.add_argument("--check", action="store_true", help="Verify the existing rules.")
+    rules.set_defaults(handler=_rules_command)
     return parser
 
 

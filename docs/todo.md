@@ -82,10 +82,11 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - [x] Verified 2026-12-16: 18 feature tests OK; full pipeline suite 80 tests OK. Note: `card_txns_prior_1h` is almost always 0 on the seed (mean 0.003); it is kept, and validation decides whether it helps.
 
 ## Phase 3: Rules
-- [ ] `scoring/rules.py`: named, versioned rules, each with a reason code and a 0/1 output.
-- [ ] Thresholds computed from the training split only.
-- [ ] Tests: each rule fires and does not fire on fixed cases.
-- [ ] Freeze as `rules_v1` before fitting the model.
+- [x] `scoring/rules.py`: four named, versioned rules (`rules_v1`), each with a reason code and a 0/1 output: amount above customer normal, device shared by many cards, IP shared by many cards, card repeat within an hour.
+- [x] Thresholds computed from the training split only: smallest threshold that fires for at most 5% of training rows. Test: changing validation/test feature values leaves thresholds unchanged.
+- [x] Tests: each rule fires and does not fire on fixed cases; reason codes; fire cap; tamper detection. `tests/test_scoring_rules.py`.
+- [x] Freeze as `rules_v1` before fitting the model: `database/ml/rules_v1.json` (+ `rules_v1.sha256`), written 2026-12-16 via `python -m data_pipeline rules`; `--check` re-derives the thresholds from the training split. Full pipeline suite: 92 tests OK.
+- Note: `card_repeat_within_hour` fires on 0.2% of training rows, so it is a weak rule. It is kept; validation decides whether it helps.
 
 ## Phase 4: Model
 - [ ] `scoring/model.py`: logistic regression on training split; validation chooses regularisation only.
