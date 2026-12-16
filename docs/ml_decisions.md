@@ -12,7 +12,7 @@ Last updated: 2026-12-16. All decisions below are selected by the project owner.
 | D3 | Alert budget | 25% of transactions flagged for review | Selected |
 | D4 | How rules are combined with the model | Rules are optional features of the model (ADR-004); one ranking. Currently no rules are active (`rules_v2` empty, ADR-007 option A) | Selected |
 | D7 | Alert correlation (cases) | Link policy `links_v1` (ADR-008): device links, fan-out cap 43. Chosen on training only; validation reported as a check; test split not read | Selected 2026-12-16 |
-| D5 | Data split | 60% train, 20% validation, 20% test; split by `card_token`, stratified by label; split file saved before any rule is written; rules designed from training data only | Selected |
+| D5 | Data split | 60% train, 20% validation, 20% test; split by `card_token`, stratified by label. `split_v1` is the 1,000-row baseline; `split_v2` is the 5,000-row seed revision. | Selected |
 | D6 | Model type | Logistic regression; gradient boosting only if logistic regression misses the target on validation | Selected |
 
 ## Rules that follow from these decisions
@@ -30,4 +30,6 @@ Last updated: 2026-12-16. All decisions below are selected by the project owner.
 4. Scores written to the `scores` table with rule and model versions. **Done 2026-12-16 (schema and writer):** table, validation and idempotent writes are tested. Populated 2026-12-16 by `python -m data_pipeline score` (1,000 rows, model_v2 / rules_v2).
 5. Test-set report: precision and recall at 25%, with counts. **Done 2026-12-16:** one-time run recorded in the metadata as `test_evaluation`. At 25%: 40 of 60 fraud caught, recall 66.7%, precision 80.0%. The 60% target is met. Results are in [ADR-003](./adr/ADR-003-alert-budget-and-recall-target.md#results-measured-2026-12-16).
 
-The step-by-step plan is in [scoring plan](./scoring_plan.md). Nothing is committed yet.
+6. Larger seed. **Done 2026-12-16:** `seed-small-evidence-v3-5000` contains 5,000 labelled transactions (1,500 fraud). `database/ml/split_v2.json` assigns exactly 3,000 train, 1,000 validation, and 1,000 test rows, with no card crossing splits. Fraud counts are 900, 299, and 301. Its test split has not been used. The existing `rules_v2`, `model_v2`, `links_v1`, and test report remain based on `split_v1`; fitting and evaluating new artifact versions on `split_v2` is the next scoring task.
+
+The step-by-step plan is in [scoring plan](./scoring_plan.md). The model and rule artifacts have not yet been re-versioned for `split_v2`.

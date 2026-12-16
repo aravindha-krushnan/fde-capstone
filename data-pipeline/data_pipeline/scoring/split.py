@@ -34,14 +34,17 @@ SEARCH_SEEDS = 200
 FINGERPRINT_KEY = "seed_fingerprint"
 
 
-def load_seed_rows(database_path: Path = DATABASE_PATH) -> list[tuple[str, str, int]]:
+def load_seed_rows(
+    database_path: Path = DATABASE_PATH,
+    seed_run: Path = SEED_RUN,
+) -> list[tuple[str, str, int]]:
     """Return (txn_id, card_token, gt_fraud) for labelled seed transactions, read-only."""
     connection = sqlite3.connect(f"file:{database_path.as_posix()}?mode=ro", uri=True)
     try:
         stored = connection.execute(
             "SELECT value FROM metadata WHERE key = ?", (FINGERPRINT_KEY,)
         ).fetchone()
-        if stored is None or stored[0] != seed_fingerprint(SEED_RUN):
+        if stored is None or stored[0] != seed_fingerprint(seed_run):
             raise ValueError("Database was not built from the current seed; refusing to split.")
         rows = connection.execute(
             "SELECT txn_id, card_token, gt_fraud FROM transactions "
@@ -144,12 +147,16 @@ def assignments_sha256(assignment: dict[str, str]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def build_split_document(database_path: Path = DATABASE_PATH) -> dict[str, Any]:
-    rows = load_seed_rows(database_path)
+def build_split_document(
+    database_path: Path = DATABASE_PATH,
+    seed_run: Path = SEED_RUN,
+    split_version: str = SPLIT_VERSION,
+) -> dict[str, Any]:
+    rows = load_seed_rows(database_path, seed_run)
     assignment = assign_sets(rows)
     return {
-        "split_version": SPLIT_VERSION,
-        "seed_fingerprint": seed_fingerprint(SEED_RUN),
+        "split_version": split_version,
+        "seed_fingerprint": seed_fingerprint(seed_run),
         "split_seed": SPLIT_SEED,
         "method": "card-grouped; largest cards first; greedy fill toward row and fraud targets",
         "target_shares": TARGET_SHARES,
@@ -163,13 +170,16 @@ def write_split(
     database_path: Path = DATABASE_PATH,
     split_path: Path = SPLIT_PATH,
     hash_path: Path = HASH_PATH,
+    *,
+    seed_run: Path = SEED_RUN,
+    split_version: str = SPLIT_VERSION,
 ) -> dict[str, Any]:
     """Write the frozen split once. Refuses if it already exists."""
     if split_path.exists() or hash_path.exists():
         raise FileExistsError(
             f"{split_path.name} already exists. The split is frozen; create a new version instead."
         )
-    document = build_split_document(database_path)
+    document = build_split_document(database_path, seed_run, split_version)
     split_path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(document, indent=2, sort_keys=True) + "\n"
     split_path.write_text(text, encoding="utf-8", newline="\n")
@@ -182,6 +192,8 @@ def verify_split(
     database_path: Path = DATABASE_PATH,
     split_path: Path = SPLIT_PATH,
     hash_path: Path = HASH_PATH,
+    *,
+    seed_run: Path = SEED_RUN,
 ) -> list[str]:
     """Return a list of problems with the frozen split; empty means it checks out."""
     problems: list[str] = []
@@ -194,10 +206,10 @@ def verify_split(
         problems.append("split file hash does not match the recorded SHA-256 (file changed).")
 
     document = json.loads(split_path.read_text(encoding="utf-8"))
-    if document.get("seed_fingerprint") != seed_fingerprint(SEED_RUN):
+    if document.get("seed_fingerprint") != seed_fingerprint(seed_run):
         problems.append("split was made from a different seed.")
 
-    rows = load_seed_rows(database_path)
+    rows = load_seed_rows(database_path, seed_run)
     stored = document["assignments"]
     seed_ids = {txn_id for txn_id, _, _ in rows}
     if set(stored) != seed_ids:

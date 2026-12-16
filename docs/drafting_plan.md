@@ -2,7 +2,7 @@ Written for: the project owner and reviewers, to decide how dispute drafting wil
 
 # Dispute drafting: plan (draft for owner review)
 
-Status: built (2026-12-16) with the owner's decisions: drafting uses the LLM (judge and quotes; code writes the letter), and the evidence bar is kept as recommended. See [ADR-011](./adr/ADR-011-llm-drafting-with-deterministic-checks.md) and [drafting_live_run.md](./evidence/drafting_live_run.md). Result on the seed: no letter (the one complete dispute was judged not relevant to its reason code). The two-letter target is not met.
+Status: built (2026-12-16) with the owner's decisions: drafting uses the LLM (judge and quotes; code writes the letter), and the evidence bar is kept as recommended. See [ADR-011](./adr/ADR-011-llm-drafting-with-deterministic-checks.md) and [drafting_live_run.md](./evidence/drafting_live_run.md). On the immutable baseline seed, no letter was produced: the only complete dispute was judged not relevant. The versioned [evidence-v2 fixture](./seed_evidence_v2.md) now exercises cited draft creation with a fake model for all four reason types; no live model run was made on v2, so the two-letter live target remains unverified.
 
 ## 1. Goal
 
@@ -20,7 +20,7 @@ For a dispute with complete evidence, draft a representment response in which ev
 - Option B1: keep the bar. Draft one letter, and report that the brief's two-letter target is not met on this seed.
 - Option B2: relax the bar for `goods_not_received` to merchant evidence alone. This changes a table you have not yet approved, so it needs your sign-off.
 - Option B3: link complaints to more disputes in the seed generator. This changes the generated data. It is a larger change and needs its own plan.
-- Recommendation: B1 now, and report honestly. Decide on B2 or B3 after you have reviewed `REQUIRED_EVIDENCE`, which is still open in todo.md.
+- Recommendation applied to the baseline: B1, and report honestly. A separate evidence-v2 fixture was later created to exercise fully linked records without changing the evidence bar or the baseline. Review `REQUIRED_EVIDENCE` before using it as a business rule.
 
 ## 3. Build order (after decisions)
 

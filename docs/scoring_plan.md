@@ -4,6 +4,10 @@ Written for: the project owner and the reviewers, to show how the scoring work w
 
 Scope: scoring only. Correlation, dispute drafting, the console and approvals come after it.
 
+## Seed and split versions
+
+The original `seed-small` database and its completed model/test report remain on `split_v1` (600/200/200). `seed-small-evidence-v3-5000` is a separate 5,000-row revision with a frozen `split_v2` (3,000/1,000/1,000). The new split is card-grouped and keeps fraud rates close to 30%. Its test set has not been used. The existing scoring commands still load `split_v1`; new model/rule versions must be added before the 5,000-row revision is scored or evaluated.
+
 ## Decisions this plan relies on
 
 All selected by the project owner (see `ml_decisions.md`):
@@ -17,16 +21,16 @@ All selected by the project owner (see `ml_decisions.md`):
 
 ## Phase 0: Setup and checks
 
-1. Confirm the database matches the seed: 1,000 transactions, no live rows. Stop if it doesn't.
+1. Confirm the selected database matches its seed and has no live rows. The original baseline has 1,000 transactions; the v3 revision has 5,000.
 2. Install scikit-learn, record the installed version, and pin it in `requirements.txt`.
 3. Run the existing test suites to confirm the baseline passes before any change.
 
 ## Phase 1: Frozen split
 
-1. A script reads the seed transactions and assigns each card to train, validation, or test. Cards stay together, and each set keeps about 30% fraud.
-2. It writes `database/ml/split_v1.json` (committed) with each `txn_id`, its set, and a SHA-256 of the file.
-3. A test fails if the split file changes or if any card appears in two sets.
-4. The split is generated once and never regenerated. Any change means a new version, `split_v2`, with a note in `ml_decisions.md`.
+1. The split command reads labelled seed transactions and assigns each card to train, validation, or test. Cards stay together, and each set keeps about 30% fraud.
+2. The baseline split is frozen locally at `database/ml/split_v1.json` (600/200/200). The 5,000-row revision is frozen locally at `database/ml/split_v2.json` (3,000/1,000/1,000); each has a SHA-256 sidecar. The entire `database/` directory, including frozen ML artifacts, is excluded from Git.
+3. Tests verify each split's seed fingerprint, coverage, card separation, counts, and file hash.
+4. A split is generated once and never regenerated. Any changed seed or assignment needs a new version and a note in `ml_decisions.md`.
 
 ## Phase 2: Features
 
@@ -102,6 +106,6 @@ If recall at 25% is below 60%, the report says so. The budget and split are not 
 
 ## Open points
 
-1. Split and model files stored under `database/ml/` (committed, as proposed)?
+1. Split and model files stored under `database/ml/`? **Selected:** keep seed and database files local and exclude both directories from Git.
 2. Live rows scored and stored, but never used for evaluation (as proposed)?
 3. Model saved as JSON rather than a pickle (as proposed)?

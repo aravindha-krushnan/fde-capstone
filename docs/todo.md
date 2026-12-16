@@ -75,6 +75,9 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - [x] Script assigns each card to train/validation/test, stratified by label (about 30% fraud in each set). `data_pipeline/scoring/split.py`; card-grouped greedy search over 200 seeds, keeps the best.
 - [x] Write `database/ml/split_v1.json` with each `txn_id`, its set, and a SHA-256 (sidecar `split_v1.sha256`). Written once on 2026-12-15 via `python -m data_pipeline split`; regenerating is refused.
 - [x] Test: file hash matches; no card appears in two sets; fraud rate about 30% in each set. Result: train 600 rows / 180 fraud, validation 200 / 60, test 200 / 60 (all 30.0%). 12 split tests; full pipeline suite 62 tests OK.
+- [x] Create immutable `seed-small-evidence-v3-5000` from evidence-v2 with 5,000 labelled transactions (1,500 fraud) and 5,000 device events. Source manifest verifies; baseline and evidence-v2 remain unchanged. Seed files are local-only and excluded from Git.
+- [x] Freeze `database/ml/split_v2.json`: exactly 3,000 train (900 fraud), 1,000 validation (299 fraud), and 1,000 test (301 fraud). Card separation, coverage, seed fingerprint, and hash verified. Test split not used.
+- [ ] Version the rules/model and scoring/evaluation commands for `split_v2`; preserve `rules_v2` / `model_v2` and the existing one-time `split_v1` test report.
 
 ## Phase 2: Features
 - [x] `scoring/features.py` (`features_v1`): read-only silver read; permitted features only; counts use earlier rows only (sort order: timestamp, txn_id). 15 features.
@@ -102,7 +105,7 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - [x] Primary key `(txn_id, rules_version, model_version)`; `INSERT OR IGNORE` in `scoring/score.py`. A replay keeps the first row; a new model or rule version adds rows.
 - [x] Pydantic model `scoring/models.py` (`ScoreIn`) validates each row before writing. Every score needs at least one reason code (FR-06). Batches are all-or-nothing.
 - [x] Tests: `tests/test_scoring_scores.py` (11 tests): columns and key, replay, invalid rows refused, no value echoed in errors, batch atomicity, unknown transaction refused. Full pipeline suite: 121 tests OK.
-- Note: the committed `database/copilot.sqlite3` does not have the `scores` table yet. It is created on the first write in Phase 6.
+- Note: the local `database/copilot.sqlite3` may not have the `scores` table yet. It is created on the first write in Phase 6. All files under `database/`, including ML JSON artifacts, are excluded from Git.
 
 ## Phase 6: Commands
 - [x] `python -m data_pipeline score`: scores all transactions, including live rows. Verifies the frozen split, rules and model first; alert = top 25% of the run; every score has at least one reason code. Run 2026-12-16: 1,000 rows written to `scores` (250 alerts). A replay writes 0 new rows.
@@ -137,7 +140,7 @@ One-time test run done 2026-12-16: `python -m data_pipeline evaluate --split tes
 - [x] `docs/adr/ADR-003-alert-budget-and-recall-target.md`: results added. Target met on test (66.7% recall, 80.0% precision at 25%), so no miss.
 
 ## Open points (confirmed)
-- [x] Split and model files under `database/ml/`, committed (commit `cb7abee`).
+- [x] Split and model files under `database/ml/` (commit `cb7abee` historically); these artifacts are now local-only and excluded from Git with the `database/` directory.
 - [x] Live rows scored and stored, never evaluated. Scoring covers all rows; evaluation only selects transactions assigned to a split, and live rows have no split.
 - [x] Model saved as JSON, not pickle (`database/ml/model_v2.json`).
 
@@ -245,7 +248,10 @@ Defaults used (the four decisions in the plan were not answered explicitly, so t
 - [x] Evidence set for a dispute: merchant evidence by `dispute_id`, complaints by the disputed transaction, each with a citation: `search/evidence.py`.
 - [~] Required evidence per reason code: a PROPOSED table in code, not yet reviewed by the project owner. Until it is approved, the status is a proposal, not a decision.
 - [x] Missing evidence types reported as `insufficient`, with the missing list.
-- Result on the seed: 1 of 50 disputes complete; 49 insufficient, almost all because no complaint is linked to the disputed transaction.
+- Baseline result: 1 of 50 disputes complete; 49 insufficient, almost all because no complaint is linked to the disputed transaction.
+- [x] Added opt-in `seed-small-evidence-v2`; the baseline seed remains unchanged. V2 replaces generic evidence with reason-specific synthetic records and adds one complaint per dispute.
+- [x] Indexed dispute-linked complaints with reason metadata so reason-filtered search can return them.
+- V2 result against the proposed table: 50 of 50 linked complete; see [seed_evidence_v2.md](./seed_evidence_v2.md). This is a lexical fixture, not a production-quality result.
 
 ## Phase 7: Evaluation (EV-03, EV-08)
 - [x] Golden set from the seed: query from a fixed phrase per reason code plus merchant and reason filters; expected = merchant evidence chunks with that `dispute_id`; the query never contains identifiers or labels (tested).
@@ -254,23 +260,27 @@ Defaults used (the four decisions in the plan were not answered explicitly, so t
 - Result (k = 5): recall 50.0% with filters (25 of 50 with full recall); control 0.0%; search completeness 8.0%; latency p50 0.69 ms, p95 0.87 ms.
 - Per reason: goods_not_received 100% (8 disputes); fraudulent_transaction 100% (17), both driven by the filters; service_not_provided 0% (12) and duplicate_processing 0% (13), because the evidence text shares no words with the phrase.
 - Target from the brief (dispute evidence completeness of at least 90%): **not met** (8% search completeness; 1 of 50 linked complete). Reported as a miss.
+- V2 result (k = 5): 100% filtered recall and search completeness; unfiltered recall remains 0%. V2 includes the golden phrases by design, so this is a pipeline positive control only.
 
 ## Phase 8: Tests
 - [x] Masking gate and canary (Phase 1): `tests/test_search_masking.py`.
 - [x] FTS injection and filter tests, chunker, validation, index, authorization: `tests/test_search.py` (31 tests).
 - [x] Dispute evidence, evaluation (including the control and identifier-free queries), CLI: `tests/test_search_evidence.py` (15 tests).
+- [x] Evidence-v2 generation, manifests, references, masking, filtered evaluation, alternate build CLI, and fake-model drafting: `tests/test_seed_evidence_v2.py` (11 tests).
+- [x] Full pipeline suite after the revision: 304 tests OK.
 - [x] Full pipeline suite from `data-pipeline/`: 216 tests OK, about 26 s (60-second timeout).
-- Not built: a leakage test at the LLM and embedding sinks, because neither exists yet.
+- [x] V2 leak canary is masked before silver storage and FTS indexing (`tests/test_seed_evidence_v2.py`). Drafting prompt/response leakage is covered by `tests/test_drafting.py`; vector embeddings remain unbuilt.
 
 ## Phase 9: Documentation
 - [x] `docs/architecture.md`: retrieval moved to "built, evaluated on the seed"; vector path and drafting stated as not built.
 - [x] `README.md`: search, dispute-evidence and eval-retrieval commands; no-LLM statement.
 - [x] ADR-009: FTS5 keyword retrieval, options, decision, results with the control, trade-offs.
+- [x] `docs/seed_evidence_v2.md`: revision contents, reproducible commands, results and limits.
 
 ## Open items for the project owner
 - [ ] Review `REQUIRED_EVIDENCE` (`search/evidence.py`) before any real use.
-- [ ] Decide whether complaints should be linked to more disputes, or whether the seed's coverage gap is accepted as a known limit.
-- [ ] Decide whether a second evidence template is needed for service and duplicate reasons. The current template has no matching content for them.
+- [x] Preserve the sparse original seed as baseline and add complete, reason-specific evidence as an opt-in revision.
+- [x] Add service and duplicate reason evidence in V2; the baseline's generic evidence remains unchanged.
 - [ ] Confirm the four planning defaults (index location, first scope, authorization stub, vector deferred).
 
 ---
@@ -338,12 +348,13 @@ Plan: [drafting_plan.md](./drafting_plan.md). Decision: [ADR-011](./adr/ADR-011-
 ## Phase 4: Tests and runs
 - [x] `tests/test_drafting.py`: 24 tests, fake model only. Full pipeline suite: 269 tests OK.
 - [x] Live run on copies of the seed: DISP-0000024 withheld twice (`insufficient_relevance`), stable across runs.
+- V2 fake-model check: cited drafts produced for one dispute of each of the four reason types. No live LLM call was made; the two-letter live target remains unverified.
 - [ ] Brief target of at least two cited letters: **not met** on the seed (one complete dispute, judged not relevant).
 
 ## Known gaps
 - [ ] LLM-as-judge for letter quality (brief Requirement 2): not built.
 - [ ] Relevance is a model judgment. The checks prove quotes and coverage, not argument quality.
-- [ ] Complaints do not link to the disputed transaction in most cases, so `REQUIRED_EVIDENCE` is rarely met. Decide with the owner whether to change the seed (open item from the retrieval step).
+- [ ] The original baseline remains sparsely linked; V2 addresses coverage in a separate revision. Review `REQUIRED_EVIDENCE` before treating V2 completeness as a business rule.
 - [ ] Injection tripwire is a heuristic. Test set covers the obvious forms only.
 - [ ] Authentication of actors (unchanged from approval workflow).
 

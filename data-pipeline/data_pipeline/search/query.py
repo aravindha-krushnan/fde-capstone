@@ -71,6 +71,32 @@ def search(
     if not tokens:
         return _result([], "no_terms", started)
 
+    where_sql, params = filter_conditions(scope_sql, scope_params, filters)
+
+    sql = f"""
+        SELECT d.doc_id, d.source_type, d.source_id, d.chunk_no, d.char_start, d.char_end,
+               d.merchant_id, d.reason_code, d.payment_method, d.event_date, d.txn_id, d.dispute_id,
+               snippet(search_fts, 0, '<<', '>>', ' ... ', {SNIPPET_TOKENS}) AS excerpt,
+               bm25(search_fts) AS raw_score
+        FROM search_fts
+        JOIN search_docs d ON d.rowid = search_fts.rowid
+        WHERE search_fts MATCH ? AND {where_sql}
+        ORDER BY raw_score ASC, d.doc_id ASC
+        LIMIT ?
+    """
+    connection = sqlite3.connect(f"file:{database_path.as_posix()}?mode=ro", uri=True)
+    connection.row_factory = sqlite3.Row
+    try:
+        rows = connection.execute(sql, [_match_expression(tokens), *params, k]).fetchall()
+    finally:
+        connection.close()
+
+    results = [format_result(row) for row in rows]
+    return _result(results, "ok" if results else "no_evidence", started)
+
+
+def filter_conditions(scope_sql: str, scope_params: list[object], filters: Filters) -> tuple[str, list[object]]:
+    """Authorisation scope AND metadata filters, as one SQL condition. Used by keyword and vector search."""
     conditions = [scope_sql]
     params: list[object] = list(scope_params)
     for column, value in (
@@ -88,46 +114,27 @@ def search(
     if filters.date_to is not None:
         conditions.append("d.event_date <= ?")
         params.append(filters.date_to)
+    return " AND ".join(conditions), params
 
-    sql = f"""
-        SELECT d.doc_id, d.source_type, d.source_id, d.chunk_no, d.char_start, d.char_end,
-               d.merchant_id, d.reason_code, d.payment_method, d.event_date, d.txn_id, d.dispute_id,
-               snippet(search_fts, 0, '<<', '>>', ' ... ', {SNIPPET_TOKENS}) AS excerpt,
-               bm25(search_fts) AS raw_score
-        FROM search_fts
-        JOIN search_docs d ON d.rowid = search_fts.rowid
-        WHERE search_fts MATCH ? AND {' AND '.join(conditions)}
-        ORDER BY raw_score ASC, d.doc_id ASC
-        LIMIT ?
-    """
-    connection = sqlite3.connect(f"file:{database_path.as_posix()}?mode=ro", uri=True)
-    connection.row_factory = sqlite3.Row
-    try:
-        rows = connection.execute(sql, [_match_expression(tokens), *params, k]).fetchall()
-    finally:
-        connection.close()
 
-    results = [
-        {
-            "doc_id": row["doc_id"],
-            "source_type": row["source_type"],
-            "citation": f"{row['source_id']} chunk {row['chunk_no']} [{row['char_start']}:{row['char_end']}]",
-            "source_id": row["source_id"],
-            "chunk_no": row["chunk_no"],
-            "char_start": row["char_start"],
-            "char_end": row["char_end"],
-            "merchant_id": row["merchant_id"],
-            "reason_code": row["reason_code"],
-            "payment_method": row["payment_method"],
-            "event_date": row["event_date"],
-            "txn_id": row["txn_id"],
-            "dispute_id": row["dispute_id"],
-            "excerpt": row["excerpt"],
-            "score": round(-row["raw_score"], 4),
-        }
-        for row in rows
-    ]
-    return _result(results, "ok" if results else "no_evidence", started)
+def format_result(row: sqlite3.Row) -> dict[str, Any]:
+    return {
+        "doc_id": row["doc_id"],
+        "source_type": row["source_type"],
+        "citation": f"{row['source_id']} chunk {row['chunk_no']} [{row['char_start']}:{row['char_end']}]",
+        "source_id": row["source_id"],
+        "chunk_no": row["chunk_no"],
+        "char_start": row["char_start"],
+        "char_end": row["char_end"],
+        "merchant_id": row["merchant_id"],
+        "reason_code": row["reason_code"],
+        "payment_method": row["payment_method"],
+        "event_date": row["event_date"],
+        "txn_id": row["txn_id"],
+        "dispute_id": row["dispute_id"],
+        "excerpt": row["excerpt"],
+        "score": round(-row["raw_score"], 4),
+    }
 
 
 def _result(results: list[dict[str, Any]], status: str, started: float) -> dict[str, Any]:

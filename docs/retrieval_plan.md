@@ -4,13 +4,13 @@ Written for: the project owner and the reviewers, to show how keyword retrieval 
 
 Scope: retrieval only. It finds masked records and returns them with citations and metadata filters. It does not generate answers, and it does not call an LLM. Drafting, the copilot chat, and any LLM step come later and build on this layer.
 
-Status (2026-12-16): Phases 0 to 9 are built and tested (216 tests OK). The golden-set result is 50% recall with filters and 0% without them, and the brief's 90% evidence-completeness target is not met on the seed. Results, the control, and the limits are in [ADR-009](./adr/ADR-009-keyword-retrieval-with-fts5.md). The four planning decisions were taken as the recommended defaults and still need owner confirmation.
+Status (2026-12-16): Phases 0 to 9 are built and tested (216 tests OK) on the immutable baseline seed. Baseline golden-set recall is 50% with filters and 0% without them; structural evidence completeness is 1 of 50. The opt-in [evidence-v2 revision](./seed_evidence_v2.md) exercises all 50 linked evidence sets and reaches 100% on the filtered lexical fixture. Its evidence phrases are deliberately seeded, so the result is not a production-quality claim. `REQUIRED_EVIDENCE` remains a proposal pending owner review. Baseline results, the control, and limits are in [ADR-009](./adr/ADR-009-keyword-retrieval-with-fts5.md).
 
 Requirements covered: Basic "Hybrid search over past cases, disputes and policies with metadata filters (merchant, reason code, payment method, date)"; the citation part of "Dispute copilot"; FR-11 (assemble evidence) and FR-13 (state insufficient evidence); access control negative tests (retrieval of restricted notes through search results).
 
 Hybrid note: this plan is keyword search only (FTS5 with BM25 ranking). The brief's "hybrid" means keyword plus vector search. Vector search (ChromaDB, per the architecture doc) is a later phase, and it is not built here. The FTS5 index is also the fallback the brief requires when the vector store is unavailable.
 
-## What the data shows (checked 2026-12-16)
+## What the baseline data shows (checked 2026-12-16)
 
 - SQLite in Python has FTS5 (SQLite 3.50.4).
 - Text that can be indexed, all already masked at silver:

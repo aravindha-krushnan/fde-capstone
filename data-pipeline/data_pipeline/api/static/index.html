@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fraud and dispute copilot: analyst console</title>
+  <link rel="stylesheet" href="/static/console.css">
+</head>
+<body>
+  <header>
+    <h1>Fraud and dispute copilot</h1>
+    <label class="session">Session ID
+      <input id="session" type="password" autocomplete="off" placeholder="paste the session ID from the CLI">
+    </label>
+    <span id="who" class="muted">not signed in</span>
+  </header>
+  <p class="notice">Prototype console. Data is masked and synthetic. Actions are simulated and need a second approver.</p>
+
+  <main class="grid">
+    <section id="chat-panel" class="panel wide">
+      <h2>Copilot chat</h2>
+      <form id="chat-form">
+        <label>Case <select id="chat-case"><option value="">(no case: memory is not kept)</option></select></label>
+        <div class="row">
+          <input id="chat-input" maxlength="500" placeholder="e.g. Which open disputes miss their deadline in 48 hours?" autocomplete="off">
+          <button type="submit">Ask</button>
+        </div>
+      </form>
+      <ol id="chat-log" class="log"></ol>
+    </section>
+
+    <section class="panel">
+      <h2>Case queue</h2>
+      <table id="cases"><thead><tr><th>Case</th><th>Members</th><th>Shared entities</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section class="panel wide">
+      <h2>Ring graph</h2>
+      <p id="graph-caption" class="muted">Select a case to see its transactions and the shared entities that link them.</p>
+      <svg id="graph" viewBox="0 0 640 420" role="img" aria-label="Case entity graph"></svg>
+    </section>
+
+    <section class="panel">
+      <h2>Dispute queue</h2>
+      <p class="muted">Open disputes by due date. Demo priority: due within 48 hours.</p>
+      <table id="queue"><thead><tr><th>Dispute</th><th>Reason</th><th>Hours left</th><th>Flag</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section class="panel">
+      <h2>Dispute workbench</h2>
+      <p id="bench-caption" class="muted">Select a dispute from the queue.</p>
+      <div class="row">
+        <button id="bench-evidence" disabled>Evidence</button>
+        <button id="bench-draft" disabled>Draft representment</button>
+      </div>
+      <pre id="bench-output" class="output"></pre>
+    </section>
+
+    <section class="panel wide">
+      <h2>Approval queue</h2>
+      <div class="row">
+        <label>Status <select id="approval-status">
+          <option value="proposed">proposed</option><option value="approved">approved</option>
+          <option value="executed">executed</option><option value="rejected">rejected</option>
+          <option value="reversed">reversed</option>
+        </select></label>
+        <button id="approval-refresh">Refresh</button>
+      </div>
+      <table id="approvals"><thead><tr><th>Action</th><th>Type</th><th>Target</th><th>Requested by</th><th>Approvals</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+      <p id="approval-message" class="muted" role="status"></p>
+    </section>
+  </main>
+
+  <script src="/static/console.js"></script>
+</body>
+</html>

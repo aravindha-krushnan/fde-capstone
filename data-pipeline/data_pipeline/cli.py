@@ -2,7 +2,8 @@
 
     python -m data_pipeline build [--force]   prepare the database, then pull live events
     python -m data_pipeline sync              pull live events only
-    python -m data_pipeline split [--check]   write the frozen split once, or verify it
+    python -m data_pipeline split [--seed-dir DIR] [--db DB] [--version VERSION] [--check]
+                                             write or verify a versioned frozen split
     python -m data_pipeline rules [--check]   learn and freeze rules_v1 once, or verify it
     python -m data_pipeline model [--check]   fit and freeze model_v2 once, or verify it
     python -m data_pipeline score             score all transactions and write the scores table
@@ -19,17 +20,18 @@ from .build import DATABASE_PATH, SEED_RUN, prepare_database, sync_live_events
 from .silver.llamaparse import parse_stored_document
 
 
-def _sync_message() -> str:
+def _sync_message(database_path: Path = DATABASE_PATH) -> str:
     """Pull live events. A missing generator is reported, not fatal, on build."""
     try:
-        return f"{sync_live_events()} new live events loaded."
+        return f"{sync_live_events(database_path=database_path)} new live events loaded."
     except OSError as error:
         return f"live events skipped (generator not reachable: {error})."
 
 
 def _build_command(args: argparse.Namespace) -> int:
-    result = prepare_database(force=args.force)
-    print(f"Database {result.action}; {_sync_message()}")
+    result = prepare_database(seed_run=args.seed_dir, database_path=args.db, force=args.force)
+    live_result = "live events not requested." if args.no_sync else _sync_message(args.db)
+    print(f"Database {result.action}; {live_result}")
     return 0
 
 
@@ -58,17 +60,26 @@ def _parse_document_command(args: argparse.Namespace) -> int:
 
 
 def _split_command(args: argparse.Namespace) -> int:
-    from .scoring.split import verify_split, write_split
+    from .scoring.split import SPLIT_DIR, verify_split, write_split
+
+    split_path = SPLIT_DIR / f"{args.version}.json"
+    hash_path = SPLIT_DIR / f"{args.version}.sha256"
 
     if args.check:
-        problems = verify_split(args.db)
+        problems = verify_split(args.db, split_path, hash_path, seed_run=args.seed_dir)
         if problems:
             for problem in problems:
                 print(f"PROBLEM: {problem}")
             return 1
         print("Frozen split verified: hash, seed, coverage, card separation and counts match.")
         return 0
-    document = write_split(args.db)
+    document = write_split(
+        args.db,
+        split_path,
+        hash_path,
+        seed_run=args.seed_dir,
+        split_version=args.version,
+    )
     for name, counts in document["summary"].items():
         print(f"{name}: {counts['rows']} rows, {counts['fraud']} fraud ({counts['fraud_rate']:.1%})")
     print("Split written once. Regenerating it is refused.")
@@ -122,6 +133,17 @@ def _score_command(args: argparse.Namespace) -> int:
         f"Scored {result['rows_scored']} transactions in {result['run_id']} "
         f"({result['model_version']}, {result['rules_version']}): "
         f"{result['rows_written']} new rows written, {result['alerts']} alerts at the 25% budget."
+    )
+    return 0
+
+
+def _score_pending_command(args: argparse.Namespace) -> int:
+    from .scoring.stream import score_pending
+
+    result = score_pending(args.db)
+    print(
+        f"{result['run_id']}: {result['pending']} unscored transactions, {result['written']} written in "
+        f"{result['elapsed_seconds']} s (per event p50 {result['p50_ms']} ms, p99 {result['p99_ms']} ms)."
     )
     return 0
 
@@ -418,6 +440,9 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument(
         "--force", action="store_true", help="Rebuild the database even if it matches the seed."
     )
+    build.add_argument("--seed-dir", type=Path, default=SEED_RUN, help="Seed revision directory to build from.")
+    build.add_argument("--db", type=Path, default=DATABASE_PATH, help="Database path to create or reuse.")
+    build.add_argument("--no-sync", action="store_true", help="Build only from the selected seed revision.")
     build.set_defaults(handler=_build_command)
     sync = subparsers.add_parser("sync", help="Pull new live events into the database.")
     sync.set_defaults(handler=_sync_command)
@@ -434,6 +459,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Write the frozen train/validation/test split once, or verify it with --check.",
     )
     split.add_argument("--db", type=Path, default=DATABASE_PATH)
+    split.add_argument("--seed-dir", type=Path, default=SEED_RUN)
+    split.add_argument("--version", choices=("split_v1", "split_v2"), default="split_v1")
     split.add_argument("--check", action="store_true", help="Verify the existing split.")
     split.set_defaults(handler=_split_command)
     rules = subparsers.add_parser(
@@ -453,6 +480,11 @@ def build_parser() -> argparse.ArgumentParser:
     score = subparsers.add_parser("score", help="Score every transaction and write the scores table.")
     score.add_argument("--db", type=Path, default=DATABASE_PATH)
     score.set_defaults(handler=_score_command)
+    score_pending = subparsers.add_parser(
+        "score-pending", help="Score live transactions that have no score yet (real-time catch-up, idempotent)."
+    )
+    score_pending.add_argument("--db", type=Path, default=DATABASE_PATH)
+    score_pending.set_defaults(handler=_score_pending_command)
     evaluate = subparsers.add_parser(
         "evaluate",
         help="Report precision and recall at several budgets. The test split needs --final.",

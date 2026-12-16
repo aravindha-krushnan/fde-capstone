@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ENTITLEMENTS = ("restricted_notes",)
-ROLES = ("analyst", "support_agent", "merchant_user", "investigator")
+ROLES = ("analyst", "support_agent", "merchant_user", "investigator", "approver", "senior_approver")
 
 GATEWAY_SCHEMA = """
 CREATE TABLE IF NOT EXISTS principals (

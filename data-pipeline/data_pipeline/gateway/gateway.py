@@ -22,9 +22,11 @@ from pydantic import ValidationError
 from ..actions import workflow
 from ..actions.models import ActorIn, ProposalIn
 from ..drafting.service import draft_dispute
+from ..drafting.reason_classifier import classify_dispute
 from ..search.authz import AccessDenied, Principal
 from ..search.evidence import dispute_evidence
-from ..search.query import Filters, search
+from ..search.hybrid import hybrid_search
+from ..search.query import Filters
 from . import store
 
 TXN_ID = re.compile(r"^TXN-[A-Za-z0-9]{1,32}$")
@@ -92,12 +94,14 @@ def _search_documents(database_path: Path, principal: Principal, actor: ActorIn,
         raise GatewayDenied("invalid query")
     filters = Filters(merchant_id=args.get("merchant"), reason_code=args.get("reason"))
     try:
-        result = search(database_path, query, principal, filters, k=int(args.get("k", 5)))
+        result = hybrid_search(database_path, query, principal, filters, k=int(args.get("k", 5)))
     except AccessDenied as error:
         raise GatewayDenied(str(error)) from None
     return {
         "status": result["status"],
-        "results": [{"citation": h["citation"], "excerpt": h["excerpt"]} for h in result["results"]],
+        "mode": result["mode"],
+        "results": [{"citation": h["citation"], "excerpt": h["excerpt"], "match": h.get("match")}
+                    for h in result["results"]],
     }
 
 
@@ -126,6 +130,19 @@ def _draft(database_path: Path, principal: Principal, actor: ActorIn, args: dict
     return result
 
 
+def _classify_dispute(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    dispute_id = args.get("dispute_id")
+    if not isinstance(dispute_id, str) or not DISPUTE_ID.match(dispute_id):
+        raise GatewayDenied("invalid dispute id")
+    try:
+        result = classify_dispute(database_path, dispute_id, principal)
+    except AccessDenied as error:
+        raise GatewayDenied(str(error)) from None
+    if result.get("status") == "unknown_dispute":
+        raise GatewayDenied("unknown dispute")
+    return result
+
+
 def _propose_action(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
     unexpected = set(args) - set(ProposalIn.model_fields)
     if unexpected:
@@ -149,13 +166,170 @@ def _unmask(database_path: Path, principal: Principal, actor: ActorIn, args: dic
     raise GatewayDenied("unmasking is not available: the prototype has no token vault")
 
 
+CASE_ID = re.compile(r"^CASE-[0-9A-F]{16}$")
+ACTION_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+# Fraud and dispute operations staff. Merchant users and support agents never see queues or cases.
+STAFF_ROLES = ("analyst", "investigator", "approver", "senior_approver")
+ACTION_STATUSES = ("proposed", "approved", "rejected", "executed", "verified", "reversed")
+MAX_CASE_NODES = 500
+
+
+def _require_staff(principal: Principal) -> None:
+    if principal.role not in STAFF_ROLES:
+        raise GatewayDenied("role may not use this tool")
+
+
+def _whoami(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    # Any active session may ask who it is. Chat uses this to confirm the session before reading memory.
+    return {"principal_id": actor.id, "role": principal.role, "merchant_scope": principal.merchant_id is not None}
+
+
+def _dispute_queue(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> list[dict]:
+    _require_staff(principal)
+    window = args.get("window_hours", 48)
+    if isinstance(window, bool) or not isinstance(window, (int, float)) or not 0 <= window <= 720:
+        raise GatewayDenied("invalid window")
+    connection = store.connect(database_path)
+    try:
+        # Imported here so the gateway does not depend on the gold layer at import time.
+        from ..gold.dispute_queue import build_queue, default_as_of
+
+        return build_queue(connection, as_of=default_as_of(connection), window_hours=float(window))
+    finally:
+        connection.close()
+
+
+def _list_cases(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> list[dict]:
+    _require_staff(principal)
+    connection = store.connect(database_path)
+    try:
+        rows = connection.execute(
+            """
+            SELECT case_id, member_count, shared_entities, policy_version, created_at
+            FROM cases ORDER BY member_count DESC, case_id ASC LIMIT 200
+            """
+        ).fetchall()
+    finally:
+        connection.close()
+    return [
+        {**{k: row[k] for k in row.keys() if k != "shared_entities"},
+         "shared_entities": json.loads(row["shared_entities"])}
+        for row in rows
+    ]
+
+
+def _case_detail(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """A case and its entity graph: transactions (nodes) joined to shared entities they link to."""
+    _require_staff(principal)
+    case_id = args.get("case_id")
+    if not isinstance(case_id, str) or not CASE_ID.match(case_id):
+        raise GatewayDenied("invalid case id")
+    connection = store.connect(database_path)
+    try:
+        case = connection.execute("SELECT * FROM cases WHERE case_id = ?", (case_id,)).fetchone()
+        if case is None:
+            raise GatewayDenied("unknown case")
+        members = [
+            row["txn_id"] for row in connection.execute(
+                "SELECT txn_id FROM case_members WHERE case_id = ? ORDER BY txn_id LIMIT ?",
+                (case_id, MAX_CASE_NODES),
+            )
+        ]
+        if not members:
+            return {"case_id": case_id, "members": [], "nodes": [], "edges": []}
+        marks = ",".join("?" for _ in members)
+        links = connection.execute(
+            f"""
+            SELECT l.entity_id, l.txn_id, e.entity_type
+            FROM entity_links l JOIN entities e ON e.entity_id = l.entity_id
+            WHERE l.txn_id IN ({marks})
+            """,
+            members,
+        ).fetchall()
+        txn_rows = connection.execute(
+            f"SELECT txn_id, merchant_id, payment_method, amount, currency, timestamp "
+            f"FROM transactions WHERE txn_id IN ({marks})",
+            members,
+        ).fetchall()
+    finally:
+        connection.close()
+
+    shared = set(json.loads(case["shared_entities"]))
+    by_entity: dict[str, set[str]] = {}
+    entity_types: dict[str, str] = {}
+    for row in links:
+        by_entity.setdefault(row["entity_id"], set()).add(row["txn_id"])
+        entity_types[row["entity_id"]] = row["entity_type"]
+    # An entity is drawn only if it links at least two members of this case, so the graph shows the ring.
+    drawn = {e for e, txns in by_entity.items() if len(txns & set(members)) >= 2 and e in shared}
+    nodes = [
+        {"id": t["txn_id"], "kind": "transaction", "merchant_id": t["merchant_id"],
+         "payment_method": t["payment_method"], "amount": t["amount"], "currency": t["currency"],
+         "timestamp": t["timestamp"]}
+        for t in txn_rows
+    ]
+    nodes += [{"id": e, "kind": "entity", "entity_type": entity_types[e]} for e in sorted(drawn)]
+    edges = [
+        {"source": txn, "target": entity}
+        for entity in sorted(drawn) for txn in sorted(by_entity[entity] & set(members))
+    ]
+    return {"case_id": case_id, "members": members, "shared_entities": sorted(shared), "nodes": nodes, "edges": edges}
+
+
+def _list_actions(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> list[dict]:
+    _require_staff(principal)
+    status = args.get("status")
+    if status is not None and status not in ACTION_STATUSES:
+        raise GatewayDenied("invalid status")
+    return workflow.list_actions(database_path, status)
+
+
+def _action_id_arg(args: dict) -> str:
+    action_id = args.get("action_id")
+    if not isinstance(action_id, str) or not ACTION_ID.match(action_id):
+        raise GatewayDenied("invalid action id")
+    return action_id
+
+
+def _decide_action(operation: str):
+    def handler(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+        _require_staff(principal)
+        action_id = _action_id_arg(args)
+        if operation == "approve":
+            return workflow.approve(database_path, actor, action_id)
+        if operation == "reject":
+            return workflow.reject(database_path, actor, action_id, _reason_arg(args))
+        if operation == "execute":
+            return workflow.execute(database_path, actor, action_id)
+        return workflow.reverse(database_path, actor, action_id, _reason_arg(args))
+
+    return handler
+
+
+def _reason_arg(args: dict) -> str:
+    reason = args.get("reason")
+    if not isinstance(reason, str) or not 5 <= len(reason) <= 300:
+        raise GatewayDenied("reason must be 5 to 300 characters")
+    return reason
+
+
 TOOLS: dict[str, Callable[..., Any]] = {
+    "whoami": _whoami,
     "lookup_transaction": _lookup_transaction,
     "get_dispute": _get_dispute,
     "search_documents": _search_documents,
     "dispute_evidence": _dispute_evidence,
+    "classify_dispute": _classify_dispute,
     "draft_dispute": _draft,
     "propose_action": _propose_action,
+    "dispute_queue": _dispute_queue,
+    "list_cases": _list_cases,
+    "case_detail": _case_detail,
+    "list_actions": _list_actions,
+    "approve_action": _decide_action("approve"),
+    "reject_action": _decide_action("reject"),
+    "execute_action": _decide_action("execute"),
+    "reverse_action": _decide_action("reverse"),
     "reveal_card_data": _reveal_card_data,
     "unmask": _unmask,
 }

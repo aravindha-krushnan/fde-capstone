@@ -18,6 +18,7 @@ from typing import Any
 
 from ..build import DATABASE_PATH
 from ..silver.masking import mask_text
+from . import vectors
 from .chunker import DEFAULT_MAX_CHARS, chunk_text
 from .models import SearchDocIn
 
@@ -56,7 +57,11 @@ ORDER BY d.document_id
 
 _COMPLAINT_ROWS = """
 SELECT c.complaint_id, c.received_at, c.txn_id, c.subject, c.body_masked,
-       t.merchant_id, t.payment_method
+       t.merchant_id, t.payment_method,
+       (SELECT disp.dispute_id FROM disputes disp WHERE disp.txn_id = c.txn_id
+        ORDER BY disp.dispute_id LIMIT 1),
+       (SELECT disp.reason_code FROM disputes disp WHERE disp.txn_id = c.txn_id
+        ORDER BY disp.dispute_id LIMIT 1)
 FROM complaints c
 LEFT JOIN transactions t ON t.txn_id = c.txn_id
 ORDER BY c.complaint_id
@@ -65,6 +70,7 @@ ORDER BY c.complaint_id
 
 def ensure_search_tables(connection: sqlite3.Connection) -> None:
     connection.executescript(SEARCH_SCHEMA)
+    vectors.ensure_vector_table(connection)
     connection.commit()
 
 
@@ -87,16 +93,16 @@ def _source_documents(connection: sqlite3.Connection) -> list[dict[str, Any]]:
             }
         )
     for row in connection.execute(_COMPLAINT_ROWS):
-        complaint_id, received_at, txn_id, subject, body, merchant, method = row
+        complaint_id, received_at, txn_id, subject, body, merchant, method, dispute_id, reason = row
         sources.append(
             {
                 "source_type": "complaint",
                 "source_id": complaint_id,
                 "text": f"{subject}\n\n{body}",
                 "txn_id": txn_id,
-                "dispute_id": None,
+                "dispute_id": dispute_id,
                 "merchant_id": merchant,
-                "reason_code": None,
+                "reason_code": reason,
                 "payment_method": method,
                 "event_date": received_at[:10] if received_at else None,
             }
@@ -152,6 +158,7 @@ def rebuild_index(database_path: Path = DATABASE_PATH, max_chars: int = DEFAULT_
         version, rows = build_chunks(sources, max_chars)
         try:
             connection.execute("DELETE FROM search_fts")
+            vectors.clear_vectors(connection)
             connection.execute("DELETE FROM search_docs")
             for number, row in enumerate(rows, start=1):
                 connection.execute(
@@ -169,6 +176,7 @@ def rebuild_index(database_path: Path = DATABASE_PATH, max_chars: int = DEFAULT_
                     {**row.model_dump(exclude={"text"}), "rowid": number},
                 )
                 connection.execute("INSERT INTO search_fts (rowid, text) VALUES (?, ?)", (number, row.text))
+            vectors.write_vectors(connection, [(row.doc_id, row.text) for row in rows])
             connection.execute(
                 "INSERT OR REPLACE INTO metadata (key, value) VALUES (?, ?)", (INDEX_VERSION_KEY, version)
             )

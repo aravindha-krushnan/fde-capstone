@@ -151,6 +151,36 @@ def _median(sorted_values: Sequence[float]) -> float:
     return (sorted_values[middle - 1] + sorted_values[middle]) / 2
 
 
+def feature_values(
+    *, amount: float, method: str, moment: datetime, has_history: float, vs_median: float,
+    card_1h: float, card_prior: float, customer_prior: float,
+    device_cards_24h: float, ip_cards_24h: float, ip_txns_24h: float,
+) -> tuple[float, ...]:
+    """features_v1 values for one transaction, in FEATURE_NAMES order.
+
+    The single definition of the formula. Batch (build_features) and streaming (scoring/stream.py)
+    both call it, so the two paths cannot drift apart. Their agreement is tested directly.
+    """
+    hour = moment.hour
+    return (
+        math.log1p(amount),
+        has_history,
+        vs_median,
+        1.0 if method == "card" else 0.0,
+        1.0 if method == "netbanking" else 0.0,
+        1.0 if method == "upi" else 0.0,
+        1.0 if method == "wallet" else 0.0,
+        hour / 23.0,
+        1.0 if 0 <= hour <= 5 else 0.0,
+        card_1h,
+        card_prior,
+        customer_prior,
+        device_cards_24h,
+        ip_cards_24h,
+        ip_txns_24h,
+    )
+
+
 def build_features(records: Iterable[Mapping[str, Any]]) -> FeatureTable:
     """Compute features_v1 for each record. Records need only SOURCE_COLUMNS.
 
@@ -198,23 +228,18 @@ def build_features(records: Iterable[Mapping[str, Any]]) -> FeatureTable:
         else:
             vs_median = 0.0
 
-        hour = moment.hour
-        values = (
-            math.log1p(amount),
-            has_history,
-            vs_median,
-            1.0 if method == "card" else 0.0,
-            1.0 if method == "netbanking" else 0.0,
-            1.0 if method == "upi" else 0.0,
-            1.0 if method == "wallet" else 0.0,
-            hour / 23.0,
-            1.0 if 0 <= hour <= 5 else 0.0,
-            float(card_1h[card].total()),
-            float(card_count[card]),
-            float(customer_count[customer]),
-            float(device_cards_24h[device].distinct()),
-            float(ip_cards_24h[ip].distinct()),
-            float(ip_txns_24h[ip].total()),
+        values = feature_values(
+            amount=amount,
+            method=method,
+            moment=moment,
+            has_history=has_history,
+            vs_median=vs_median,
+            card_1h=float(card_1h[card].total()),
+            card_prior=float(card_count[card]),
+            customer_prior=float(customer_count[customer]),
+            device_cards_24h=float(device_cards_24h[device].distinct()),
+            ip_cards_24h=float(ip_cards_24h[ip].distinct()),
+            ip_txns_24h=float(ip_txns_24h[ip].total()),
         )
         txn_ids.append(txn_id)
         rows.append(values)

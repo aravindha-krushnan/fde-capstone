@@ -15,6 +15,8 @@ This directory contains the project's Architecture Decision Records. Each ADR re
 | [ADR-007](./ADR-007-rule-selection.md) | How the fraud rules were selected (test-set influence disclosed) | Accepted (2026-12-16): rules re-selected on training rows; none qualified; option A (empty `rules_v2`, 15-feature model) |
 | [ADR-010](./ADR-010-privileged-action-workflow.md) | How privileged actions are approved, simulated, verified and audited | Accepted (2026-12-16): built with a local simulator; actors declared, not authenticated |
 | [ADR-011](./ADR-011-llm-drafting-with-deterministic-checks.md) | How the LLM is used for dispute drafting, and its checks | Accepted (2026-12-16) by the owner: built; live run withheld the letter on the seed |
+| [ADR-012](./ADR-012-copilot-api-and-chat.md) | Copilot API, chat routing and case memory (standard library transport) | Accepted (2026-12-16): built and tested; sessions not authenticated |
+| [ADR-013](./ADR-013-hybrid-retrieval-local-vectors.md) | Hybrid retrieval with a local vector index, and no keyword fallback | Accepted (2026-12-16): built; vector quality not measured |
 
 Accepted means the project owner selected the decision. It does not imply the feature is implemented or verified. Implementation status is tracked separately in [ml_decisions.md](../ml_decisions.md) and [todo.md](../todo.md).
 

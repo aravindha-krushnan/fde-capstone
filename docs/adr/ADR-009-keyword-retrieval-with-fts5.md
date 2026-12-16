@@ -19,6 +19,8 @@ Build option 1 now, in the silver database: `search_docs` (metadata per chunk) a
 
 Option 3 (hybrid) remains the target. It is recorded as **not built**, and the brief's vector-database failure case is not yet demonstrated.
 
+**Update (2026-12-16):** hybrid retrieval is now built with a local vector index and no keyword fallback. See [ADR-013](./ADR-013-hybrid-retrieval-local-vectors.md). The text above describes the decision at the time it was made.
+
 ## Design points that were decided
 
 - **Masking gate first.** `silver/masking.py` now also masks phone numbers, UPI handles, IFSC codes, account numbers after an account label, and IPv4 addresses. Indexing re-masks text and refuses any chunk that still contains a sensitive kind. The 107 stored texts are unchanged by the new patterns (0 changed), and none has a leak finding.
@@ -50,6 +52,8 @@ Per reason: goods_not_received 100% (8 disputes), fraudulent_transaction 100% (1
 - **Complaints cover few disputes.** Complaints link to transactions 1 to 50, and only one dispute's transaction has a complaint. The proposed required-evidence table asks for a complaint for most reasons, so 49 of 50 disputes are reported as insufficient. That is the correct outcome under FR-13, and it is a coverage gap in the data.
 
 These results describe this seed. They are not a measure of retrieval quality on real evidence.
+
+The immutable baseline remains unchanged. A separate evidence-v2 revision was later added as a lexical positive-control fixture; its results and limits are recorded in [seed_evidence_v2.md](../seed_evidence_v2.md). Do not combine the two result sets.
 
 ## Required evidence table: proposal only
 

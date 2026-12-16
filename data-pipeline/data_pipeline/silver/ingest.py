@@ -1,5 +1,6 @@
 """Bronze -> silver: verify raw files, read them, and load validated rows."""
 
+from .tokenize import tokenise_rows
 from datetime import datetime
 from pathlib import Path
 
@@ -44,9 +45,9 @@ def ingest_seed_sources(
     # Bronze gate runs before anything is written to silver.
     _check_bronze(source_dir.parent)
 
-    transactions = read_transactions(source_dir)
+    transactions = tokenise_rows(read_transactions(source_dir))
     disputes = read_disputes(source_dir)
-    device_events = read_jsonl(source_dir / "device_events.jsonl")
+    device_events = tokenise_rows(read_jsonl(source_dir / "device_events.jsonl"))
     complaints = read_complaints(source_dir / "complaints")
     documents = read_jsonl(source_dir / "document_records.jsonl")
 
