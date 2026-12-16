@@ -71,16 +71,15 @@ def ingest_seed_sources(
     seed: int,
     as_of: datetime,
     *,
-    document_mode: str = "records",
+    document_mode: str = "extract",
     ocr=None,
 ) -> dict[str, int]:
     """Load a seed into silver.
 
-    document_mode "records" (default, unchanged behaviour): documents come from the seed's
-    pre-extracted text in document_records.jsonl.
-    document_mode "extract": each document is read from its file and reconciled against that text.
-    Documents that fail are quarantined with a reason, not loaded. Images need an OCR engine;
-    without one they are quarantined as ocr_unavailable.
+    document_mode "extract" (default): each document is read from its file and reconciled against
+    the seed's text in document_records.jsonl. Documents that fail are quarantined with a reason,
+    not loaded. Images need an OCR engine; without one they are quarantined as ocr_unavailable.
+    document_mode "records" (legacy): documents come from the seed's pre-extracted text.
     """
     if document_mode not in DOCUMENT_MODES:
         raise ValueError(f"document_mode must be one of {DOCUMENT_MODES}")

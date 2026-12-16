@@ -459,9 +459,9 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--db", type=Path, default=DATABASE_PATH, help="Database path to create or reuse.")
     build.add_argument("--no-sync", action="store_true", help="Build only from the selected seed revision.")
     build.add_argument(
-        "--documents", choices=("records", "extract"), default="records",
-        help="records: use the seed's pre-extracted text (default). extract: read each document file, "
-             "reconcile it, and quarantine failures.",
+        "--documents", choices=("records", "extract"), default="extract",
+        help="extract (default): read each document file, reconcile it, and quarantine failures. "
+             "records: legacy, use the seed's pre-extracted text.",
     )
     build.add_argument(
         "--ocr", choices=("none", "llamaparse"), default="none",

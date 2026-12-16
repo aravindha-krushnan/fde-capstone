@@ -82,7 +82,7 @@ def prepare_database(
     database_path: Path = DATABASE_PATH,
     *,
     force: bool = False,
-    document_mode: str = "records",
+    document_mode: str = "extract",
     ocr=None,
 ) -> PrepareResult:
     problems = verify_manifest(seed_run)
