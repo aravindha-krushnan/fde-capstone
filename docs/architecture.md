@@ -11,7 +11,9 @@ Current build status (verified in code and tests):
 - **Built:** seed and live-event ingestion into SQLite with validation and masking; the read-only dispute work queue (`copilot-app`); the test suites for the pipeline, the copilot app, and the generator.
 - **Built and evaluated:** fraud scoring (rules plus logistic regression, 25% alert budget, frozen 60/20/20 split by card). The test set was read once, for the scoring report. The status is in [ml_decisions.md](./ml_decisions.md), and the reasoning is in the [ADRs](./adr/README.md).
 - **Built, evaluated on training and validation only:** alert correlation into cases through masked entity links (`python -m data_pipeline correlate`, `evaluate-cases`). The link policy is frozen as `links_v1` (ADR-008). The test split was not read.
-- **Not started:** dispute evidence and drafting, the analyst console, the approval workflow and action simulator, the copilot API, and the CI gates.
+- **Built, evaluated on the seed:** keyword retrieval over masked text with SQLite FTS5 (`python -m data_pipeline index`, `search`, `dispute-evidence`, `eval-retrieval`). Results are cited, filtered by metadata, limited by role and merchant scope, and report insufficient evidence. The golden-set result depends mostly on the filters; see ADR-009.
+- **Built (prototype, local simulator):** privileged-action approval workflow with an append-only audit log, see [ADR-010](./adr/ADR-010-privileged-action-workflow.md).
+- **Not built:** the vector path (ChromaDB, hybrid search), dispute drafting, the analyst console, the copilot API, and the CI gates.
 
 ## Design principles
 

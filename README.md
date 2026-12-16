@@ -6,7 +6,7 @@ This project does **not** process payments, act as a payment gateway, or make au
 
 ## Project status
 
-The synthetic data generator is a separate project that serves simulated live events over HTTP; the copilot pipeline pulls them into the database. A read-only dispute work queue is implemented as a CLI (`python -m copilot_app queue`): it lists open disputes from the SQLite seed ordered by source due date, with a configurable demo priority window (default 48 hours). Fraud scoring is built: rules and a logistic regression model (`model_v2`) score every transaction into the `scores` table with reason codes, and the test set was evaluated once (25% budget: 66.7% recall, 80.0% precision, see [ADR-003](./docs/adr/ADR-003-alert-budget-and-recall-target.md)). Alert correlation is built: alerts are grouped into cases through shared device links (`links_v1`, ADR-008). On training and validation, the three rings are each recovered in a pure case. The test split was not read for correlation. The copilot API, analyst console, dispute drafting, evidence search, and approval workflows remain planned work. Features should be marked as built only after implementation and verification; do not present design targets as measured results.
+The synthetic data generator is a separate project that serves simulated live events over HTTP; the copilot pipeline pulls them into the database. A read-only dispute work queue is implemented as a CLI (`python -m copilot_app queue`): it lists open disputes from the SQLite seed ordered by source due date, with a configurable demo priority window (default 48 hours). Fraud scoring is built: rules and a logistic regression model (`model_v2`) score every transaction into the `scores` table with reason codes, and the test set was evaluated once (25% budget: 66.7% recall, 80.0% precision, see [ADR-003](./docs/adr/ADR-003-alert-budget-and-recall-target.md)). Alert correlation is built: alerts are grouped into cases through shared device links (`links_v1`, ADR-008). On training and validation, the three rings are each recovered in a pure case. The test split was not read for correlation. Retrieval is built as keyword search (FTS5, ADR-009). The privileged-action workflow is built: payout holds and refunds need human approval (two approvers for high-impact actions, no self-approval), run in a local simulator, are verified, and are audited in an append-only log (ADR-010, [walk-through](./docs/evidence/approval_walkthrough.md)). Actors are declared, not authenticated. The copilot API, analyst console, and dispute drafting remain planned work. Features should be marked as built only after implementation and verification; do not present design targets as measured results.
 
 ## Goals
 
@@ -205,6 +205,15 @@ Scoring has no network or LLM dependency. Tests: `python -m unittest discover -s
 - `python -m data_pipeline evaluate-cases --split train|validation`: ring metrics for one split, writes nothing. The test split is refused.
 
 Criteria and results: [ADR-008](./docs/adr/ADR-008-link-policy-for-correlation.md).
+
+### Keyword retrieval (data-pipeline, FTS5)
+
+- `python -m data_pipeline index`: rebuilds the FTS5 index from masked silver text. It re-masks text, refuses any chunk that still has a sensitive value kind, and is idempotent.
+- `python -m data_pipeline search "<query>" [--merchant ID] [--reason CODE] [--payment-method M] [--source-type T] [--from DATE] [--to DATE] [--role ROLE] [--merchant-scope ID] [--entitlement restricted_notes] [-k N]`: returns cited chunks, or `no_evidence`. A merchant user asking for another merchant is refused.
+- `python -m data_pipeline dispute-evidence DISP-ID [--role ROLE] [--merchant-scope ID]`: evidence present and missing for one dispute, with citations. The required-evidence table is a proposal pending owner review.
+- `python -m data_pipeline eval-retrieval`: golden-set metrics, with an unfiltered control.
+
+No LLM and no vector store are used. Results and limits: [ADR-009](./docs/adr/ADR-009-keyword-retrieval-with-fts5.md).
 
 ### Data layers
 
