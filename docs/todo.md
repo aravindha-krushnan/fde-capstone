@@ -313,3 +313,36 @@ Full plan: [approval_plan.md](./approval_plan.md). Decision: [ADR-010](./adr/ADR
 - [ ] Case status is not changed by an action; the case gets the action in its history only (`cases` allows status `open` only).
 - [ ] Card block, account block and representment submission are not built; the same workflow can take them.
 - [ ] The dispute drafting step should call `propose` for a representment, which is not wired yet.
+
+---
+
+# TODO: Dispute drafting with LLM judge and deterministic checks (built, 2026-12-16)
+
+Plan: [drafting_plan.md](./drafting_plan.md). Decision: [ADR-011](./adr/ADR-011-llm-drafting-with-deterministic-checks.md). Live run: [drafting_live_run.md](./evidence/drafting_live_run.md).
+
+## Phase 1: Drafting contract and checks
+- [x] Evidence-gated service: `insufficient` with no model call; authorised excerpts only; `llm_disabled` / `llm_unavailable` degrade. `drafting/service.py`.
+- [x] Strict answer schema (extra keys refused); verbatim quote check against the cited excerpt; coverage of required evidence types; leak gate on prompt, answer and letter. `drafting/models.py`, `validate.py`.
+- [x] Letter composed by code from quotes only. `drafting/letter.py`.
+- [x] Prompt-injection tripwire: instruction-like text in authorised evidence stops the draft before any call. Heuristic, tested as such.
+- [x] Every attempt stored in `dispute_drafts`. `drafting/store.py`.
+
+## Phase 2: Model adapter
+- [x] OpenAI adapter, model from `LLM_MODEL`, timeout and one retry, errors reduced to the type name. `drafting/llm.py`.
+- [x] Found and fixed: JSON output needs the word "json" in the input (BadRequestError on the first live attempt).
+
+## Phase 3: Representment as a privileged action
+- [x] `representment` action type: two senior approvers, amount and currency from the transaction, draft must be a complete letter for the same dispute, one active representment per dispute.
+- [x] Simulated submission; dispute status `responded` on execute, back to `open` on reverse; second submission refused while not open.
+
+## Phase 4: Tests and runs
+- [x] `tests/test_drafting.py`: 24 tests, fake model only. Full pipeline suite: 269 tests OK.
+- [x] Live run on copies of the seed: DISP-0000024 withheld twice (`insufficient_relevance`), stable across runs.
+- [ ] Brief target of at least two cited letters: **not met** on the seed (one complete dispute, judged not relevant).
+
+## Known gaps
+- [ ] LLM-as-judge for letter quality (brief Requirement 2): not built.
+- [ ] Relevance is a model judgment. The checks prove quotes and coverage, not argument quality.
+- [ ] Complaints do not link to the disputed transaction in most cases, so `REQUIRED_EVIDENCE` is rarely met. Decide with the owner whether to change the seed (open item from the retrieval step).
+- [ ] Injection tripwire is a heuristic. Test set covers the obvious forms only.
+- [ ] Authentication of actors (unchanged from approval workflow).

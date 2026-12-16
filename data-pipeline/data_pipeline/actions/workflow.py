@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Iterator
 
 from ..correlation.store import ensure_cases_tables
+from ..drafting.store import ensure_drafts_table
 from . import simulator
 from .models import ActorIn, ProposalIn, check_free_text, is_action_id
 from .policy import ROLES, approver_roles, required_approvals
@@ -38,7 +39,7 @@ audit_log = logging.getLogger("data_pipeline.actions.audit")
 ACTION_SCHEMA = """
 CREATE TABLE IF NOT EXISTS privileged_actions (
     action_id TEXT PRIMARY KEY,
-    action_type TEXT NOT NULL CHECK (action_type IN ('payout_hold', 'refund')),
+    action_type TEXT NOT NULL CHECK (action_type IN ('payout_hold', 'refund', 'representment')),
     target TEXT NOT NULL,
     amount TEXT,
     currency TEXT,
@@ -47,6 +48,7 @@ CREATE TABLE IF NOT EXISTS privileged_actions (
     rollback_plan TEXT NOT NULL,
     evidence_refs TEXT NOT NULL,
     case_id TEXT,
+    draft_id TEXT,
     idempotency_key TEXT NOT NULL UNIQUE,
     proposal_hash TEXT NOT NULL,
     requested_by TEXT NOT NULL,
@@ -119,6 +121,7 @@ def _transaction(database_path: Path) -> Iterator[sqlite3.Connection]:
         connection.executescript(ACTION_SCHEMA)
         ensure_cases_tables(connection)
         simulator.ensure_simulator_tables(connection)
+        ensure_drafts_table(connection)
         connection.execute("BEGIN IMMEDIATE")
         try:
             yield connection
@@ -238,12 +241,53 @@ def _simulator_matches(connection: sqlite3.Connection, row: sqlite3.Row, *, reve
         if reversed_state:
             return held is None or held["payout_hold"] == 0
         return held is not None and held["payout_hold"] == 1 and held["action_id"] == row["action_id"]
+    if row["action_type"] == "representment":
+        submitted = simulator.representment_state(connection, row["action_id"])
+        if submitted is None:
+            return False
+        status, draft_id = submitted
+        expected = "withdrawn" if reversed_state else "submitted"
+        return status == expected and draft_id == row["draft_id"]
     state = simulator.refund_state(connection, row["action_id"])
     if state is None:
         return False
     status, amount = state
     expected_status = "reversed" if reversed_state else "issued"
     return status == expected_status and amount == Decimal(row["amount"])
+
+
+def _check_representment(connection: sqlite3.Connection, actor: ActorIn, proposal: ProposalIn):
+    """Refusal checks for a representment. Returns (amount, currency, impact) for storage."""
+    dispute = connection.execute(
+        """
+        SELECT disp.status, t.amount, t.currency FROM disputes disp
+        JOIN transactions t ON t.txn_id = disp.txn_id WHERE disp.dispute_id = ?
+        """,
+        (proposal.target,),
+    ).fetchone()
+    if dispute is None:
+        _refuse(connection, None, "propose", actor, "unknown target dispute")
+    if dispute["status"] != "open":
+        _refuse(connection, None, "propose", actor, "dispute is not open")
+    draft = connection.execute(
+        "SELECT dispute_id, status FROM dispute_drafts WHERE draft_id = ?", (proposal.draft_id,)
+    ).fetchone()
+    if draft is None:
+        _refuse(connection, None, "propose", actor, "unknown draft")
+    if draft["dispute_id"] != proposal.target:
+        _refuse(connection, None, "propose", actor, "draft belongs to another dispute")
+    if draft["status"] != "drafted":
+        _refuse(connection, None, "propose", actor, "draft is not a complete letter")
+    active = connection.execute(
+        """
+        SELECT 1 FROM privileged_actions
+        WHERE action_type = 'representment' AND target = ? AND status NOT IN ('rejected', 'reversed')
+        """,
+        (proposal.target,),
+    ).fetchone()
+    if active is not None:
+        _refuse(connection, None, "propose", actor, "dispute already has an active representment")
+    return Decimal(dispute["amount"]), dispute["currency"], {"disputed_amount": dispute["amount"]}
 
 
 def propose(database_path: Path, actor: ActorIn, proposal: ProposalIn) -> dict:
@@ -277,7 +321,8 @@ def propose(database_path: Path, actor: ActorIn, proposal: ProposalIn) -> dict:
             if simulator.merchant_on_hold(connection, proposal.target):
                 _refuse(connection, None, "propose", actor, "merchant is already on payout hold")
             impact = {"merchant_transactions": merchant_txns}
-        else:
+            stored_amount, stored_currency = proposal.amount, proposal.currency
+        elif proposal.action_type == "refund":
             found = _refundable_remaining(connection, proposal.target)
             if found is None:
                 _refuse(connection, None, "propose", actor, "unknown target transaction")
@@ -287,23 +332,27 @@ def propose(database_path: Path, actor: ActorIn, proposal: ProposalIn) -> dict:
             if proposal.amount > remaining:
                 _refuse(connection, None, "propose", actor, "refund exceeds the refundable amount")
             impact = {"refundable_remaining": str(remaining)}
+            stored_amount, stored_currency = proposal.amount, proposal.currency
+        else:
+            stored_amount, stored_currency, impact = _check_representment(connection, actor, proposal)
 
-        required = required_approvals(proposal.action_type, proposal.amount)
+        required = required_approvals(proposal.action_type, stored_amount)
         action_id = str(uuid.uuid4())
         now = _now()
         connection.execute(
             """
             INSERT INTO privileged_actions (
                 action_id, action_type, target, amount, currency, reason, expected_impact, rollback_plan,
-                evidence_refs, case_id, idempotency_key, proposal_hash, requested_by, requested_role,
+                evidence_refs, case_id, draft_id, idempotency_key, proposal_hash, requested_by, requested_role,
                 required_approvals, impact_summary, status, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'proposed', ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'proposed', ?, ?)
             """,
             (
                 action_id, proposal.action_type, proposal.target,
-                None if proposal.amount is None else str(proposal.amount), proposal.currency,
+                None if stored_amount is None else str(stored_amount), stored_currency,
                 proposal.reason, proposal.expected_impact, proposal.rollback_plan,
-                json.dumps(proposal.evidence_refs), proposal.case_id, proposal.idempotency_key,
+                json.dumps(proposal.evidence_refs), proposal.case_id, proposal.draft_id,
+                proposal.idempotency_key,
                 proposal.proposal_hash(), actor.id, actor.role, required,
                 json.dumps(impact, sort_keys=True), now, now,
             ),
@@ -408,16 +457,42 @@ def execute(database_path: Path, actor: ActorIn, action_id: str) -> dict:
         if row["action_type"] == "payout_hold":
             if simulator.merchant_on_hold(connection, row["target"]):
                 _refuse(connection, action_id, "execute", actor, "merchant is already on payout hold")
-        else:
+        elif row["action_type"] == "refund":
             found = _refundable_remaining(connection, row["target"])
             if found is None or Decimal(row["amount"]) > found[0]:
                 _refuse(connection, action_id, "execute", actor, "refund exceeds the refundable amount")
+        else:
+            dispute = connection.execute(
+                "SELECT status FROM disputes WHERE dispute_id = ?", (row["target"],)
+            ).fetchone()
+            if dispute is None or dispute["status"] != "open":
+                _refuse(connection, action_id, "execute", actor, "dispute is not open")
+            other = connection.execute(
+                """
+                SELECT 1 FROM privileged_actions
+                WHERE action_type = 'representment' AND target = ? AND action_id != ?
+                  AND status IN ('approved', 'executed', 'verified')
+                """,
+                (row["target"], action_id),
+            ).fetchone()
+            if other is not None:
+                _refuse(connection, action_id, "execute", actor, "dispute already has a representment in progress")
 
         now = _now()
         if row["action_type"] == "payout_hold":
             simulator.apply_payout_hold(connection, row["target"], action_id, now)
-        else:
+        elif row["action_type"] == "refund":
             simulator.issue_refund(connection, action_id, row["target"], Decimal(row["amount"]), now)
+        else:
+            simulator.submit_representment(
+                connection, action_id, row["target"], row["draft_id"], Decimal(row["amount"]), now
+            )
+            marked = connection.execute(
+                "UPDATE disputes SET status = 'responded' WHERE dispute_id = ? AND status = 'open'",
+                (row["target"],),
+            ).rowcount
+            if marked != 1:
+                raise RuntimeError("dispute changed state during submission; transaction rolled back")
 
         updated = connection.execute(
             """
@@ -470,8 +545,14 @@ def reverse(database_path: Path, actor: ActorIn, action_id: str, reason: str) ->
         now = _now()
         if row["action_type"] == "payout_hold":
             changed = simulator.release_payout_hold(connection, row["target"], action_id, now)
-        else:
+        elif row["action_type"] == "refund":
             changed = simulator.reverse_refund(connection, action_id, now)
+        else:
+            changed = simulator.withdraw_representment(connection, action_id, now)
+            connection.execute(
+                "UPDATE disputes SET status = 'open' WHERE dispute_id = ? AND status = 'responded'",
+                (row["target"],),
+            )
         if changed != 1:
             raise RuntimeError("simulator state did not match the action; transaction rolled back")
 
