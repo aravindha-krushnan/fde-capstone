@@ -206,6 +206,15 @@ Scoring has no network or LLM dependency. Tests: `python -m unittest discover -s
 
 Criteria and results: [ADR-008](./docs/adr/ADR-008-link-policy-for-correlation.md).
 
+### Keyword retrieval (data-pipeline, FTS5)
+
+- `python -m data_pipeline index`: rebuilds the FTS5 index from masked silver text. It re-masks text, refuses any chunk that still has a sensitive value kind, and is idempotent.
+- `python -m data_pipeline search "<query>" [--merchant ID] [--reason CODE] [--payment-method M] [--source-type T] [--from DATE] [--to DATE] [--role ROLE] [--merchant-scope ID] [--entitlement restricted_notes] [-k N]`: returns cited chunks, or `no_evidence`. A merchant user asking for another merchant is refused.
+- `python -m data_pipeline dispute-evidence DISP-ID [--role ROLE] [--merchant-scope ID]`: evidence present and missing for one dispute, with citations. The required-evidence table is a proposal pending owner review.
+- `python -m data_pipeline eval-retrieval`: golden-set metrics, with an unfiltered control.
+
+No LLM and no vector store are used. Results and limits: [ADR-009](./docs/adr/ADR-009-keyword-retrieval-with-fts5.md).
+
 ### Data layers
 
 - **Bronze:** the permanent seed in `seed_data/seed-small/`, hashed in `bronze_manifest.json`.

@@ -216,6 +216,83 @@ def _evaluate_cases_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _principal_from_args(args: argparse.Namespace):
+    from .search.authz import Principal
+
+    return Principal(
+        role=args.role,
+        merchant_id=args.merchant_scope,
+        entitlements=frozenset(args.entitlement or []),
+    )
+
+
+def _index_command(args: argparse.Namespace) -> int:
+    from .search.index import rebuild_index
+
+    result = rebuild_index(args.db)
+    print(f"Index {result['index_version']}: {result['chunks']} chunks from {result['sources']} sources.")
+    return 0
+
+
+def _search_command(args: argparse.Namespace) -> int:
+    from .search.authz import AccessDenied
+    from .search.query import Filters, search
+
+    filters = Filters(
+        merchant_id=args.merchant,
+        reason_code=args.reason,
+        payment_method=args.payment_method,
+        source_type=args.source_type,
+        date_from=args.date_from,
+        date_to=args.date_to,
+    )
+    try:
+        result = search(args.db, args.query, _principal_from_args(args), filters, k=args.k)
+    except AccessDenied as error:
+        print(f"DENIED: {error}")
+        return 3
+    print(f"Status: {result['status']} ({result['elapsed_ms']} ms)")
+    if result["status"] == "no_evidence":
+        print("No matching evidence was found. Treat this as insufficient evidence.")
+    for hit in result["results"]:
+        print(f"  {hit['score']:6.3f}  {hit['citation']}  {hit['excerpt']}")
+    return 0
+
+
+def _dispute_evidence_command(args: argparse.Namespace) -> int:
+    from .search.authz import AccessDenied
+    from .search.evidence import dispute_evidence
+
+    try:
+        result = dispute_evidence(args.db, args.dispute_id, _principal_from_args(args))
+    except AccessDenied as error:
+        print(f"DENIED: {error}")
+        return 3
+    print(f"{result['dispute_id']} ({result.get('reason_code')}): {result['status']}")
+    print(f"  required: {result.get('required', [])}  present: {result.get('present', [])}  missing: {result.get('missing', [])}")
+    for item in result["items"]:
+        print(f"  {item['source_type']:18s} {item['citation']}")
+    return 0
+
+
+def _eval_retrieval_command(args: argparse.Namespace) -> int:
+    from .search.evaluate import evaluate_retrieval
+
+    result = evaluate_retrieval(args.db, k=args.k)
+    print(f"Disputes {result['disputes']}, k={result['k']}")
+    print(f"Mean recall at k: {result['mean_recall_at_k']:.1%}  (disputes with full recall: {result['disputes_with_full_recall']})")
+    print(f"Mean search completeness: {result['mean_search_completeness']:.1%}")
+    print(
+        f"Control, same query with no filters: mean recall {result['control_mean_recall_at_k_no_filters']:.1%} "
+        f"(disputes with full recall: {result['control_disputes_full_recall_no_filters']})"
+    )
+    print(f"Linked evidence complete: {result['linked_complete']}, insufficient: {result['linked_insufficient']}")
+    for reason, counts in result["per_reason"].items():
+        print(f"  {reason}: {counts['disputes']} disputes, mean recall {counts['mean_recall_at_k']:.1%}")
+    print(f"Latency p50 {result['latency_ms_p50']} ms, p95 {result['latency_ms_p95']} ms")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_pipeline",
@@ -287,7 +364,43 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate_cases.add_argument("--split", choices=("train", "validation"), required=True)
     evaluate_cases.add_argument("--db", type=Path, default=DATABASE_PATH)
     evaluate_cases.set_defaults(handler=_evaluate_cases_command)
+
+    index = subparsers.add_parser("index", help="Rebuild the FTS5 search index from masked silver text.")
+    index.add_argument("--db", type=Path, default=DATABASE_PATH)
+    index.set_defaults(handler=_index_command)
+
+    search_parser = subparsers.add_parser("search", help="Keyword search over masked text, with citations.")
+    search_parser.add_argument("query")
+    search_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
+    _add_principal_arguments(search_parser)
+    search_parser.add_argument("--merchant", help="Filter by merchant ID (refused for a merchant user asking for another).")
+    search_parser.add_argument("--reason", help="Filter by reason code.")
+    search_parser.add_argument("--payment-method", dest="payment_method")
+    search_parser.add_argument("--source-type", dest="source_type")
+    search_parser.add_argument("--from", dest="date_from", help="Earliest event date, YYYY-MM-DD.")
+    search_parser.add_argument("--to", dest="date_to", help="Latest event date, YYYY-MM-DD.")
+    search_parser.add_argument("-k", type=int, default=5)
+    search_parser.set_defaults(handler=_search_command)
+
+    evidence_parser = subparsers.add_parser("dispute-evidence", help="Evidence set and missing items for one dispute.")
+    evidence_parser.add_argument("dispute_id")
+    evidence_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
+    _add_principal_arguments(evidence_parser)
+    evidence_parser.set_defaults(handler=_dispute_evidence_command)
+
+    eval_parser = subparsers.add_parser("eval-retrieval", help="Golden-set retrieval metrics on the seed.")
+    eval_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
+    eval_parser.add_argument("-k", type=int, default=5)
+    eval_parser.set_defaults(handler=_eval_retrieval_command)
     return parser
+
+
+def _add_principal_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--role", default="analyst", help="analyst, support_agent, merchant_user or investigator.")
+    parser.add_argument("--merchant-scope", dest="merchant_scope", help="The merchant a merchant user belongs to.")
+    parser.add_argument(
+        "--entitlement", action="append", help="Entitlement, e.g. restricted_notes (investigator only)."
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -195,3 +195,80 @@ Full plan and reasoning: [correlation_plan.md](./correlation_plan.md). Status is
 - [x] `README.md`: links, correlate and evaluate-cases commands; project status.
 - [x] `docs/ml_decisions.md`: D7 link policy and the test-read status.
 - [x] ADR-008: criteria, training and validation results. No ring missed on either split.
+
+---
+
+---
+
+# TODO: Retrieval layer with FTS5 (built, 2026-12-16)
+
+Full plan and reasoning: [retrieval_plan.md](./retrieval_plan.md). Decisions and results: [ADR-009](./adr/ADR-009-keyword-retrieval-with-fts5.md). Keyword retrieval only; no LLM, no vector store. Status is marked only after the step is verified in code and tests.
+
+Defaults used (the four decisions in the plan were not answered explicitly, so the recommended option was taken): index in the silver database; first scope = merchant evidence, risk policies and complaints; authorization is a caller-supplied principal (stub); vector search deferred.
+
+## Phase 0: Setup and checks
+- [x] FTS5 available in the project Python (SQLite 3.50.4). Checked 2026-12-16.
+- [x] Counts confirmed: 52 merchant evidence, 5 risk policies (10 chunks), 50 complaints, 50 disputes.
+- [x] Decisions taken as defaults (see note above); owner review still open.
+- [x] Environment for the vector track checked, not used: ChromaDB 1.5.9, openai 3.71.0, LlamaParse PNG parse (see the environment notes in the conversation log; not part of this plan's build).
+
+## Phase 1: Masking gate (prerequisite)
+- [x] `silver/masking.py` extended: phone numbers, UPI handles, IFSC codes, account numbers after an account label, IPv4 addresses. Card numbers and emails unchanged.
+- [x] Unit tests for each pattern and negative tests (amounts, dates, versions, transaction IDs unchanged): `tests/test_search_masking.py` (8 tests).
+- [x] Canary test: seeded values are masked and `leak_findings` returns nothing afterwards.
+- [x] Impact on stored seed text measured: 0 of 107 texts change; 0 leak findings.
+- Limit: bare account numbers (no label) and names/addresses are not masked.
+
+## Phase 2: Schema and index build
+- [x] `search_docs` (metadata) and `search_fts` (FTS5, `unicode61`) tables; `search_index_version` in metadata. `search/index.py`.
+- [x] Pure chunker (paragraph, 800 characters, exact offsets) and `SearchDocIn` validation with the leak gate: `search/chunker.py`, `search/models.py`.
+- [x] Idempotent full rebuild in one transaction (deviation: full rebuild instead of per-source; the corpus is small).
+- [x] Tests: offsets kept; rebuild gives the same rows; a gate failure leaves the previous index untouched; a sensitive canary in source never reaches the index; invalid chunks refused without echo.
+- Result: 112 chunks from 107 sources; index `idx_8d1d48855bc2`, unchanged on rebuild.
+
+## Phase 3: Query and filters
+- [x] Sanitiser (alphanumeric tokens, quoted, at most 20) and BM25 search with `snippet()` excerpts, filters (merchant, reason code, payment method, source type, dates), and `no_evidence` result: `search/query.py`.
+- [x] Tests: FTS operators in input are plain words; empty input gives `no_terms`; unknown term gives `no_evidence`; each filter narrows; invalid k and dates refused.
+
+## Phase 4: Authorization
+- [x] Principal (role, merchant scope, entitlements), enforced in the same SQL statement as the filters: `search/authz.py`.
+- [x] Negative tests, denials logged with role and reason only: merchant user asking for another merchant (IDOR) refused; unknown role refused; merchant user without scope refused; restricted fixture hidden from analyst and unentitled investigator; visible only with the entitlement; revoked entitlement takes effect on the next search; restricted note not reachable through a merchant filter.
+- Limit: the restricted case uses a fixture row in a temporary copy, because the seed has no investigation notes. Authentication is not built.
+
+## Phase 5: Commands
+- [x] `python -m data_pipeline index` (rebuilds from silver; the gate runs inside the build).
+- [x] `python -m data_pipeline search "<query>" [filters] [--role] [--merchant-scope] [--entitlement]`.
+- [x] Added beyond the plan: `dispute-evidence DISP-ID` and `eval-retrieval` (Phases 6 and 7 as commands).
+- [x] Tests on copies of the database: index, search, refused merchant, dispute evidence, evaluation.
+
+## Phase 6: Dispute evidence retrieval (FR-11, FR-13)
+- [x] Evidence set for a dispute: merchant evidence by `dispute_id`, complaints by the disputed transaction, each with a citation: `search/evidence.py`.
+- [~] Required evidence per reason code: a PROPOSED table in code, not yet reviewed by the project owner. Until it is approved, the status is a proposal, not a decision.
+- [x] Missing evidence types reported as `insufficient`, with the missing list.
+- Result on the seed: 1 of 50 disputes complete; 49 insufficient, almost all because no complaint is linked to the disputed transaction.
+
+## Phase 7: Evaluation (EV-03, EV-08)
+- [x] Golden set from the seed: query from a fixed phrase per reason code plus merchant and reason filters; expected = merchant evidence chunks with that `dispute_id`; the query never contains identifiers or labels (tested).
+- [x] Recall at 5, search completeness, linked completeness, latency p50 and p95, with counts and the list of misses. `search/evaluate.py`.
+- [x] Control added: the same phrase with no filters (0.0% recall). The filters do most of the work.
+- Result (k = 5): recall 50.0% with filters (25 of 50 with full recall); control 0.0%; search completeness 8.0%; latency p50 0.69 ms, p95 0.87 ms.
+- Per reason: goods_not_received 100% (8 disputes); fraudulent_transaction 100% (17), both driven by the filters; service_not_provided 0% (12) and duplicate_processing 0% (13), because the evidence text shares no words with the phrase.
+- Target from the brief (dispute evidence completeness of at least 90%): **not met** (8% search completeness; 1 of 50 linked complete). Reported as a miss.
+
+## Phase 8: Tests
+- [x] Masking gate and canary (Phase 1): `tests/test_search_masking.py`.
+- [x] FTS injection and filter tests, chunker, validation, index, authorization: `tests/test_search.py` (31 tests).
+- [x] Dispute evidence, evaluation (including the control and identifier-free queries), CLI: `tests/test_search_evidence.py` (15 tests).
+- [x] Full pipeline suite from `data-pipeline/`: 216 tests OK, about 26 s (60-second timeout).
+- Not built: a leakage test at the LLM and embedding sinks, because neither exists yet.
+
+## Phase 9: Documentation
+- [x] `docs/architecture.md`: retrieval moved to "built, evaluated on the seed"; vector path and drafting stated as not built.
+- [x] `README.md`: search, dispute-evidence and eval-retrieval commands; no-LLM statement.
+- [x] ADR-009: FTS5 keyword retrieval, options, decision, results with the control, trade-offs.
+
+## Open items for the project owner
+- [ ] Review `REQUIRED_EVIDENCE` (`search/evidence.py`) before any real use.
+- [ ] Decide whether complaints should be linked to more disputes, or whether the seed's coverage gap is accepted as a known limit.
+- [ ] Decide whether a second evidence template is needed for service and duplicate reasons. The current template has no matching content for them.
+- [ ] Confirm the four planning defaults (index location, first scope, authorization stub, vector deferred).
