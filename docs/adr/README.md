@@ -9,10 +9,10 @@ This directory contains the project's Architecture Decision Records. Each ADR re
 | [ADR-001](./ADR-001-score-storage.md) | Where fraud scores are stored | Accepted |
 | [ADR-002](./ADR-002-scikit-learn.md) | Whether to add scikit-learn | Accepted |
 | [ADR-003](./ADR-003-alert-budget-and-recall-target.md) | Alert budget and recall target | Accepted; validate against measured results |
-| [ADR-004](./ADR-004-rules-as-model-features.md) | How rules contribute to fraud scoring | Accepted |
+| [ADR-004](./ADR-004-rules-as-model-features.md) | How rules contribute to fraud scoring | Accepted; note (2026-12-16): rules are optional and none are active |
 | [ADR-005](./ADR-005-data-split.md) | Train, validation, and test split | Accepted |
 | [ADR-006](./ADR-006-model-type.md) | Initial model type | Accepted |
-| [ADR-007](./ADR-007-rule-selection.md) | How the fraud rules were selected (test-set influence disclosed) | Open; owner to choose between keeping `rules_v1` with disclosure or re-selecting from training data |
+| [ADR-007](./ADR-007-rule-selection.md) | How the fraud rules were selected (test-set influence disclosed) | Accepted (2026-12-16): rules re-selected on training rows; none qualified; option A (empty `rules_v2`, 15-feature model) |
 
 Accepted means the project owner selected the decision. It does not imply the feature is implemented or verified. Implementation status is tracked separately in [ml_decisions.md](../ml_decisions.md) and [todo.md](../todo.md).
 

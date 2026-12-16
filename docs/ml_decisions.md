@@ -10,7 +10,7 @@ Last updated: 2026-12-15. All decisions below are selected by the project owner.
 | D2 | Dependency for the model | Add `scikit-learn` to `requirements.txt` (pin the version) | Selected |
 | D3 | Live-demo recall target | At least 60% of fraud caught | Selected |
 | D3 | Alert budget | 25% of transactions flagged for review | Selected |
-| D4 | How rules are combined with the model | Rules become features of the model; one ranking; reason codes from rules that fired | Selected |
+| D4 | How rules are combined with the model | Rules are optional features of the model (ADR-004); one ranking. Currently no rules are active (`rules_v2` empty, ADR-007 option A) | Selected |
 | D5 | Data split | 60% train, 20% validation, 20% test; split by `card_token`, stratified by label; split file saved before any rule is written; rules designed from training data only | Selected |
 | D6 | Model type | Logistic regression; gradient boosting only if logistic regression misses the target on validation | Selected |
 
@@ -24,7 +24,7 @@ Last updated: 2026-12-15. All decisions below are selected by the project owner.
 ## Still to build (in order)
 
 1. Frozen split file, saved before any rule is written. **Done 2026-12-15:** `database/ml/split_v1.json` (hash in `split_v1.sha256`). Train 600 rows (180 fraud), validation 200 (60), test 200 (60); no card in two sets.
-2. Rules, designed from the training split only. **Done 2026-12-16:** `rules_v1`, four rules, thresholds set on training rows only (fire rate at most 5%), frozen in `database/ml/rules_v1.json`. Features are `features_v1`, 15 features, leakage-tested.
-3. Logistic regression on rules plus permitted features, validated on the validation split.
+2. Rules, designed from the training split only. **Re-done 2026-12-16 (ADR-007):** `rules_v2` has no active rules, because no candidate passed the criteria on training rows. `rules_v1` is archived.
+3. Logistic regression on the permitted features. **Done 2026-12-16:** `model_v2` (15 raw features, no rules), C = 1.0 chosen by validation log loss; validation recall at 25% is 73.3% (44 of 60). `model_v1` is archived.
 4. Scores written to the `scores` table with rule and model versions.
 5. Test-set report: precision and recall at 25%, with counts.

@@ -263,8 +263,8 @@ The scoring design follows the decisions in [ml_decisions.md](./ml_decisions.md)
 |---|---|
 | Inputs | Permitted features only: amount, currency, payment method, timestamp, BIN, last four, merchant, customer, device, and IP pseudonyms, plus counts computed from earlier transactions. |
 | Excluded from features | `gt_fraud` and `gt_ring_id` (labels), `txn_id` (its numbering follows the labels), `card_token` (used only as a grouping key), and the stored `fraud_score` and `reason_codes` columns. A leakage test enforces this. |
-| Rules | Small, versioned, hand-written checks. Each rule that fires gives a reason code. Rules are written from the training split only. |
-| Combining rules and model | Rules become 0/1 features of the model, so there is one score and one ranking. Reason codes are the rules that fired, weighted by their learned contribution. |
+| Rules | Optional. Small, versioned, hand-written checks; each rule that fires gives a reason code. Thresholds and selection use training rows only. A rule is kept only if it passes the ADR-007 criteria. Currently none pass, so `rules_v2` has no active rules. |
+| Combining rules and model | Any kept rule becomes a 0/1 feature of the model, so there is one score and one ranking (ADR-004). Currently the model uses the 15 raw features only (`model_v2`). |
 | Model | Logistic regression (scikit-learn). Gradient boosting is only a fallback if logistic regression misses the validation target. |
 | Data split | 60% training, 20% validation, 20% test, split by `card_token` and stratified by label. The split file is saved before any rule is written. The test set is used once, for the final report. |
 | Alert budget | 25% of transactions flagged for review. Recall is reported at this budget on the test set, with counts. |
@@ -348,7 +348,7 @@ Production capacity planning should measure event size, feature lookup latency, 
 | Area | Prototype | Production target |
 |---|---|---|
 | Inputs | Synthetic seed files and live transaction JSONL stream; archived samples are not used | Durable event feeds plus authenticated partner/file integrations |
-| Scoring | Rules as features of a logistic regression model (decided; not yet built); 25% alert budget on a 20% held-out test split | Versioned, monitored, highly available scoring service with rollback |
+| Scoring | Logistic regression on the 15 raw features (`model_v2`; no active rules, ADR-007); 25% alert budget on a 20% held-out test split | Versioned, monitored, highly available scoring service with rollback |
 | Operational database | SQLite for local records | Managed PostgreSQL with backups, HA, access controls, and measured partitioning |
 | Evidence storage | Local filesystem with metadata in SQLite | Encrypted object storage with lifecycle and access controls |
 | Correlation | SQLite entity/link tables; no graph database | Relational links initially; dedicated graph technology only if justified by benchmarks |

@@ -82,17 +82,20 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - [x] Verified 2026-12-16: 18 feature tests OK; full pipeline suite 80 tests OK. Note: `card_txns_prior_1h` is almost always 0 on the seed (mean 0.003); it is kept, and validation decides whether it helps.
 
 ## Phase 3: Rules
-- [x] `scoring/rules.py`: four named, versioned rules (`rules_v1`), each with a reason code and a 0/1 output: amount above customer normal, device shared by many cards, IP shared by many cards, card repeat within an hour.
+- [x] **Re-done 2026-12-16 (ADR-007):** `rules_v2` selected on training rows with the pre-registered criteria. No candidate qualified, so the active rule list is empty. `rules_v1` is archived in `database/ml/archive/`.
+- [x] (superseded for `rules_v1`, see above) `scoring/rules.py`: four candidate rules, each with a reason code and a 0/1 output: amount above customer normal, device shared by many cards, IP shared by many cards, card repeat within an hour. Under `rules_v2` none passes the ADR-007 criteria.
 - [x] Thresholds computed from the training split only: smallest threshold that fires for at most 5% of training rows. Test: changing validation/test feature values leaves thresholds unchanged.
 - [x] Tests: each rule fires and does not fire on fixed cases; reason codes; fire cap; tamper detection. `tests/test_scoring_rules.py`.
 - [x] Freeze as `rules_v1` before fitting the model: `database/ml/rules_v1.json` (+ `rules_v1.sha256`), written 2026-12-16 via `python -m data_pipeline rules`; `--check` re-derives the thresholds from the training split. Full pipeline suite: 92 tests OK.
 - Note: `card_repeat_within_hour` fires on 0.2% of training rows, so it is a weak rule. It is kept; validation decides whether it helps.
 
 ## Phase 4: Model
-- [ ] `scoring/model.py`: logistic regression on training split; validation chooses regularisation only.
-- [ ] Save as `database/ml/model_v1.json` (coefficients, scaler, version); no pickle.
-- [ ] Reason codes: rule hits and largest feature contributions.
-- [ ] If the target is missed on validation, stop and report before trying anything else.
+- [x] (`model_v2`) `scoring/model.py`: logistic regression on training split; C chosen on validation by log loss only (grid 0.01, 0.1, 1, 10; picked C = 0.1). Inputs: 15 features + 4 rule hits. Test: labels outside training do not change the fit; test labels do not change the choice of C.
+- [x] Save as `database/ml/model_v1.json` (coefficients, scaler, version); JSON, no pickle. Written once 2026-12-16 via `python -m data_pipeline model`; `--check` refits and compares. Full pipeline suite: 106 tests OK.
+- [x] Reason codes: fired rules whose learned weight pushes the score up, plus the top positive feature contributions.
+- [x] Validation check (reporting only): at the 25% budget, 44 of 60 validation fraud caught (recall 73.3%, precision 88%). The 60% target is met on validation; the test set is still untouched.
+- [x] Negative rule weights resolved by ADR-007 option A: the binary duplicate rules were removed; raw IP/device counts stay as features. Weights are now all positive for those counts.
+- [x] ADR-007 decided 2026-12-16 (option A): `rules_v2` is empty because no candidate passed the training-only criteria. Model refit as `model_v2` on the 15 features. Validation: log loss 0.3119; recall at 25% 73.3% (44 of 60). Test set untouched.
 
 ## Phase 5: Scores table
 - [ ] Add `scores` table to silver: `txn_id`, `run_id`, `rules_version`, `model_version`, `score`, `alert`, `reason_codes` (JSON), `scored_at`.

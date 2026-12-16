@@ -4,6 +4,7 @@
     python -m data_pipeline sync              pull live events only
     python -m data_pipeline split [--check]   write the frozen split once, or verify it
     python -m data_pipeline rules [--check]   learn and freeze rules_v1 once, or verify it
+    python -m data_pipeline model [--check]   fit and freeze model_v1 once, or verify it
 """
 
 import argparse
@@ -93,6 +94,24 @@ def _rules_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _model_command(args: argparse.Namespace) -> int:
+    from .scoring.model import verify_model, write_model
+
+    if args.check:
+        problems = verify_model(args.db)
+        if problems:
+            for problem in problems:
+                print(f"PROBLEM: {problem}")
+            return 1
+        print("Frozen model verified: hash and parameters re-fit from the training split.")
+        return 0
+    document = write_model(args.db)
+    print(f"C selected on validation: {document['C']} (validation log loss by C: {document['selection']['losses']})")
+    print(f"Fitted on {document['train_rows']} training rows ({document['train_fraud']} fraud).")
+    print("Model written once. Regenerating it is refused.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_pipeline",
@@ -128,6 +147,13 @@ def build_parser() -> argparse.ArgumentParser:
     rules.add_argument("--db", type=Path, default=DATABASE_PATH)
     rules.add_argument("--check", action="store_true", help="Verify the existing rules.")
     rules.set_defaults(handler=_rules_command)
+    model = subparsers.add_parser(
+        "model",
+        help="Fit and freeze model_v1 on the training split once, or verify it with --check.",
+    )
+    model.add_argument("--db", type=Path, default=DATABASE_PATH)
+    model.add_argument("--check", action="store_true", help="Verify the existing model.")
+    model.set_defaults(handler=_model_command)
     return parser
 
 

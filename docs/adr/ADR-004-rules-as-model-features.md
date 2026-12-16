@@ -15,6 +15,8 @@ The system combines hand-written signals, such as an IP address shared by many c
 
 Encode rule hits as binary features of the model. Produce one ranking and reason codes from the rule hits and model contributions.
 
+**Note (2026-12-16): rules are optional model features, and no binary rule features are currently active.** Under ADR-007, `rules_v2` was selected on training rows only, and no candidate passed the criteria. The raw IP and device counts are kept as model features, and the binary rules that duplicated them were removed. `rules_v2` is therefore empty, and `model_v2` uses the 15 features alone. The mechanism stays in place: a rule that passes the criteria in a future version enters the model as a 0/1 feature without other changes. The earlier version (`rules_v1`, `model_v1`) is archived for audit in `database/ml/archive/`.
+
 ## Trade-offs
 
 - **Benefits:** Analysts see one ranked list and one explanation. The model learns rule weights from training data and can learn interactions between rules and other signals.

@@ -1,6 +1,6 @@
 # ADR-007: How the fraud rules were selected
 
-**Status:** Open. The project owner has not yet chosen between the options below. The current code uses `rules_v1` (option 1).
+**Status:** Accepted (option 2, selected by the project owner, 2026-12-16). `rules_v1` and `model_v1` are archived as superseded. The replacement is `rules_v2` and `model_v2`.
 
 ## Context
 
@@ -19,7 +19,48 @@ Consequence: the test set influenced the choice of rules, not just the threshold
 
 ## Decision
 
-Pending the project owner's choice.
+Option 2, with one further change chosen by the owner:
+
+1. **Re-select rules from training rows only.** Candidate rules are judged on the training split alone. Test and validation rows are not used for any selection.
+2. **Keep the raw IP and device counts as model features.** Remove the binary rules that duplicate them (`device_shared_by_many_cards` and `ip_shared_by_many_cards`). The counts carry more information ("how many cards used this IP"); a binary rule only says whether a threshold was crossed. Keeping both produced duplicate signals and negative rule weights.
+
+**Selection criteria, fixed before the training statistics were computed:**
+
+- A candidate's fire rate on training rows is at most 5%. Its threshold is the smallest value that meets the cap.
+- A candidate must fire on at least 20 training rows, so its statistics are not based on a handful of cases.
+- Among training rows where it fires, the fraud rate must be at least twice the training base rate (30%, so at least 60%).
+- Candidates whose feature is a raw count already in the model are excluded (decision 2 above).
+
+**Outcome of the selection run (training rows only, 600 rows, 180 fraud, base rate 30%):**
+
+| Candidate | Fired (train) | Fraud among fired | Precision (lift) | Result |
+|---|---:|---:|---:|---|
+| Amount above customer normal | 30 | 9 | 30% (1.0×) | Dropped: fraud rate below 60% |
+| Device shared by many cards | 12 | 8 | 67% (2.2×) | Dropped: fired on fewer than 20 rows, and duplicates the raw device count |
+| IP shared by many cards | 21 | 18 | 86% (2.9×) | Dropped: duplicates the raw IP count (decision 2) |
+| Card repeat within an hour | 1 | 0 | 0% | Dropped: fired on fewer than 20 rows |
+
+**Result: no candidate passes the criteria, so `rules_v2` would contain no rules.** The model would then use the 15 features alone.
+
+The IP rule has the strongest training signal, but it is the duplicate that decision 2 removes. The device rule passes the lift test but not the minimum-count test. The criteria were fixed before this run, so they have not been changed to fit the result.
+
+**Consequences to decide before building `rules_v2`:**
+
+- **A. Accept an empty rule set.** Build `rules_v2` with no rules and refit the model on the 15 features. ADR-004 ("rules as model features") would then have no rules in use, and it needs a companion note. This keeps the pre-registered criteria as they are.
+- **B. Keep the IP rule and drop the raw IP count.** This passes all criteria except the duplicate exclusion, and it reverses decision 2 for IP only.
+- **C. Change the criteria.** Not recommended: this would be a choice made after seeing the training results.
+
+**Owner decision (2026-12-16): option A.** Build `rules_v2` with no rules, and refit the model on the 15 raw features. ADR-004 has a note to match.
+
+**Built:**
+
+- `database/ml/rules_v2.json` (+ hash): the full selection report and an empty active rule list. `verify_rules` re-runs the selection from the training split.
+- `database/ml/model_v2.json` (+ hash): logistic regression on the 15 features. C = 1.0 was chosen on validation log loss.
+- `rules_v1` and `model_v1` are archived in `database/ml/archive/` for audit. They are not deleted.
+
+**Validation (reporting only; the test set is untouched):** log loss 0.3119. At the 25% budget, 44 of 60 validation fraud are caught (recall 73.3%, precision 88%). This matches the earlier model, and the two negative rule weights are gone.
+
+**Code note:** a candidate that cannot meet the fire cap is now dropped and reported, rather than stopping the run. This does not change the seed result.
 
 ## Trade-offs
 
