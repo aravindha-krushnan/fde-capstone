@@ -105,9 +105,12 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - Note: the committed `database/copilot.sqlite3` does not have the `scores` table yet. It is created on the first write in Phase 6.
 
 ## Phase 6: Commands
-- [ ] `python -m data_pipeline score`: scores all transactions, including live rows.
-- [ ] `python -m data_pipeline evaluate --split validation`: repeatable.
-- [ ] `python -m data_pipeline evaluate --split test --final`: one-time; recorded in `metadata`; second run refused unless `--rerun`, which is logged.
+- [x] `python -m data_pipeline score`: scores all transactions, including live rows. Verifies the frozen split, rules and model first; alert = top 25% of the run; every score has at least one reason code. Run 2026-12-16: 1,000 rows written to `scores` (250 alerts). A replay writes 0 new rows.
+- [x] Reason codes name the side of each feature's mean (above or below), not a claim the transaction lacks. Earlier version assigned `NIGHT_TRANSACTION` to daytime rows; caught by inspection and fixed. Scores were cleared and rewritten.
+- [x] `python -m data_pipeline evaluate --split validation`: repeatable, writes nothing. Headline at 25%: 44 of 60 fraud caught (73.3%), precision 88.0%. Rings in the top 25%: RING-001 14/18, RING-002 17/21, RING-003 13/21.
+- [x] `python -m data_pipeline evaluate --split test --final`: implemented and tested on a copy. Refuses without `--final`; first run recorded in metadata key `test_evaluation`; second run refused unless `--rerun`, which is logged in `test_evaluation_reruns`. **Not run on the real database.** The one-time test run is Phase 7.
+- Tests: `tests/test_scoring_commands.py` (11). Full pipeline suite: 132 tests OK.
+- Open point: the model's learned signs produce some reasons that may look odd in a demo (for example, LOW_AMOUNT, CUSTOMER_HISTORY_LOW, DAYTIME_TRANSACTION raise the score). They follow from the training data and are reported as learned, not as business rules.
 
 ## Phase 7: Evaluation
 - [ ] Precision and recall at 25% budget, with counts (headline).
