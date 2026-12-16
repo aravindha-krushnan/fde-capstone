@@ -13,7 +13,7 @@ dispute_evidence), and latency p50 and p95. Misses are listed, not hidden.
 import sqlite3
 import statistics
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .authz import Principal
 from .evidence import REQUIRED_EVIDENCE, dispute_evidence
@@ -33,8 +33,16 @@ def _percentile(values: list[float], fraction: float) -> float:
     return round(ordered[index], 2)
 
 
-def evaluate_retrieval(database_path: Path, k: int = 5, principal: Principal | None = None) -> dict[str, Any]:
+def evaluate_retrieval(
+    database_path: Path,
+    k: int = 5,
+    principal: Principal | None = None,
+    retrieve: Callable[..., dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Golden-set recall. retrieve is the ranking under test (keyword search by default; pass
+    hybrid_search to measure hybrid). The unfiltered control always uses keyword search."""
     principal = principal or Principal("analyst")
+    retrieve = retrieve or search
     connection = sqlite3.connect(f"file:{database_path.as_posix()}?mode=ro", uri=True)
     try:
         disputes = connection.execute(
@@ -55,7 +63,7 @@ def evaluate_retrieval(database_path: Path, k: int = 5, principal: Principal | N
     rows: list[dict[str, Any]] = []
     for dispute_id, reason, merchant in disputes:
         expected = expected_by_dispute.get(dispute_id, set())
-        result = search(
+        result = retrieve(
             database_path,
             GOLDEN_PHRASE[reason],
             principal,
