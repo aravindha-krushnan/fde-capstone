@@ -293,6 +293,92 @@ def _eval_retrieval_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _actor_from_args(args: argparse.Namespace):
+    from .actions.models import ActorIn
+
+    return ActorIn(id=args.actor, role=args.role)
+
+
+def _print_action(result: dict) -> None:
+    print(
+        f"{result['action_id']}  {result['action_type']}  target {result['target']}  "
+        f"status {result['status']}  approvals {len(result['approvals'])} of {result['required_approvals']}"
+    )
+    if result.get("replayed"):
+        print("  (same idempotency key and proposal: existing action returned)")
+
+
+def _action_command(args: argparse.Namespace) -> int:
+    from pydantic import ValidationError
+
+    from .actions import workflow
+    from .actions.models import ProposalIn
+
+    try:
+        if args.action_command == "propose":
+            try:
+                proposal = ProposalIn(
+                    action_type=args.type,
+                    target=args.target,
+                    amount=args.amount,
+                    currency=args.currency,
+                    reason=args.reason,
+                    expected_impact=args.impact,
+                    rollback_plan=args.rollback,
+                    evidence_refs=args.evidence or [],
+                    case_id=args.case,
+                    idempotency_key=args.key,
+                )
+            except ValidationError as error:
+                message = _first_validation_message(error)
+                try:
+                    workflow.record_validation_refusal(args.db, _actor_from_args(args), message)
+                except ValidationError:
+                    pass  # the actor itself is malformed; nothing to attribute the refusal to
+                print(f"REFUSED: {message}")
+                return 2
+            _print_action(workflow.propose(args.db, _actor_from_args(args), proposal))
+        elif args.action_command == "approve":
+            _print_action(workflow.approve(args.db, _actor_from_args(args), args.action_id))
+        elif args.action_command == "reject":
+            _print_action(workflow.reject(args.db, _actor_from_args(args), args.action_id, args.reason))
+        elif args.action_command == "execute":
+            _print_action(workflow.execute(args.db, _actor_from_args(args), args.action_id))
+        elif args.action_command == "reverse":
+            _print_action(workflow.reverse(args.db, _actor_from_args(args), args.action_id, args.reason))
+        elif args.action_command == "show":
+            result = workflow.show(args.db, args.action_id)
+            _print_action(result)
+            print(f"  reason: {result['reason']}")
+            print(f"  impact: {result['expected_impact']}  rollback: {result['rollback_plan']}")
+            print(f"  impact summary: {result['impact_summary']}")
+            for approval in result["approvals"]:
+                print(f"  approval: {approval['approver_id']} ({approval['approver_role']}) {approval['decision']}")
+            print(f"  verification: {result['verification']}")
+            for event in result["events"]:
+                print(f"  event {event['event_id']}: {event['event_type']} by {event['actor_id']} -> {event['outcome']}")
+        elif args.action_command == "list":
+            for result in workflow.list_actions(args.db, args.status):
+                _print_action(result)
+    except ValidationError as error:
+        print(f"REFUSED: {_first_validation_message(error)}")
+        return 2
+    except workflow.AuthorizationError as error:
+        print(f"DENIED: {error}")
+        return 3
+    except workflow.WorkflowError as error:
+        print(f"REFUSED: {error}")
+        return 1
+    return 0
+
+
+def _first_validation_message(error) -> str:
+    # Pydantic messages name the field and the rule. Input values are hidden by the models.
+    first = error.errors()[0]
+    location = ".".join(str(part) for part in first.get("loc", ())) or "input"
+    return f"{location}: {first.get('msg', 'invalid')}"
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m data_pipeline",
@@ -392,6 +478,57 @@ def build_parser() -> argparse.ArgumentParser:
     eval_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
     eval_parser.add_argument("-k", type=int, default=5)
     eval_parser.set_defaults(handler=_eval_retrieval_command)
+
+    action = subparsers.add_parser(
+        "action",
+        help="Privileged actions: propose, approve, reject, execute, reverse, show, list (approval workflow).",
+    )
+    action.add_argument("--db", type=Path, default=DATABASE_PATH)
+    action_sub = action.add_subparsers(dest="action_command", required=True)
+
+    def _actor_arguments(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--actor", required=True, help="Actor ID, e.g. analyst.ravi (declared, not authenticated).")
+        parser.add_argument(
+            "--role", required=True, help="analyst, approver or senior_approver (declared, not authenticated)."
+        )
+
+    propose = action_sub.add_parser("propose", help="Propose a privileged action with its evidence and rollback plan.")
+    propose.add_argument("--type", required=True, choices=("payout_hold", "refund"))
+    propose.add_argument("--target", required=True, help="Merchant ID (payout_hold) or transaction ID (refund).")
+    propose.add_argument("--amount", help="Amount, required for refunds (e.g. 1200.00).")
+    propose.add_argument("--currency", help="Currency code, required for refunds (e.g. INR).")
+    propose.add_argument("--reason", required=True)
+    propose.add_argument("--impact", required=True, help="Expected customer or merchant impact.")
+    propose.add_argument("--rollback", required=True, help="How the action is reversed.")
+    propose.add_argument("--evidence", action="append", help="Evidence reference, e.g. EVID-000002. Repeatable.")
+    propose.add_argument("--case", help="Case ID the action belongs to, e.g. CASE-0001.")
+    propose.add_argument("--key", required=True, help="Idempotency key (8 to 64 characters).")
+    _actor_arguments(propose)
+
+    for name, help_text in (
+        ("approve", "Record an approval. The requester cannot approve their own action."),
+        ("execute", "Run an approved action in the simulator and verify it."),
+        ("show", "Show one action with its approvals and audit events."),
+    ):
+        sub = action_sub.add_parser(name, help=help_text)
+        sub.add_argument("action_id")
+        if name != "show":
+            _actor_arguments(sub)
+
+    reject = action_sub.add_parser("reject", help="Reject a proposed action.")
+    reject.add_argument("action_id")
+    reject.add_argument("--reason", required=True)
+    _actor_arguments(reject)
+
+    reverse = action_sub.add_parser("reverse", help="Reverse an executed action in the simulator.")
+    reverse.add_argument("action_id")
+    reverse.add_argument("--reason", required=True)
+    _actor_arguments(reverse)
+
+    list_parser = action_sub.add_parser("list", help="List actions, optionally by status.")
+    list_parser.add_argument("--status", choices=("proposed", "approved", "rejected", "executed", "verified", "reversed"))
+
+    action.set_defaults(handler=_action_command)
     return parser
 
 

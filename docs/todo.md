@@ -272,3 +272,44 @@ Defaults used (the four decisions in the plan were not answered explicitly, so t
 - [ ] Decide whether complaints should be linked to more disputes, or whether the seed's coverage gap is accepted as a known limit.
 - [ ] Decide whether a second evidence template is needed for service and duplicate reasons. The current template has no matching content for them.
 - [ ] Confirm the four planning defaults (index location, first scope, authorization stub, vector deferred).
+
+---
+
+# TODO: Privileged-action approval workflow (built, 2026-12-16)
+
+Full plan: [approval_plan.md](./approval_plan.md). Decision: [ADR-010](./adr/ADR-010-privileged-action-workflow.md). Walk-through evidence: [approval_walkthrough.md](./evidence/approval_walkthrough.md). Status is marked only after the step is verified in code and tests.
+
+## Phase 0: Setup and checks
+- [x] Latest commit checked (`8c47dd4`, FTS5 retrieval, on `main`). Working tree was clean before this step.
+
+## Phase 1: Storage and policy
+- [x] `privileged_actions`, `action_approvals`, `action_events` (append-only: triggers refuse UPDATE and DELETE). `actions/workflow.py`.
+- [x] Action types `payout_hold` and `refund`; approver roles and approval counts by type and amount. `actions/policy.py`.
+- [x] Simulator state tables and read-back helpers. `actions/simulator.py`. Declared as simulated in ADR-010.
+
+## Phase 2: Proposal
+- [x] Pydantic `ProposalIn` with shape checks and the leak gate on reason, impact and rollback text. `actions/models.py`.
+- [x] Target, currency, refundable amount, merchant hold, case link and requester role checked before any write.
+- [x] Idempotency key: same proposal returns the existing action; a different proposal under the same key is refused.
+
+## Phase 3: Approval, rejection, execution, reversal
+- [x] Two approvers for high-impact actions; one approver otherwise; senior approver for high-value refunds.
+- [x] No self-approval or self-reversal; one decision per approver.
+- [x] Execute only from `approved`, in the same transaction as the simulator write; a second execute is refused.
+- [x] Read-back verification after execute and after reverse.
+
+## Phase 4: Audit and refusals
+- [x] Every refusal, including unauthorised attempts and leak blocks, is written and committed; the refusal changes no state.
+- [x] Audit detail holds identifiers and reason codes only.
+
+## Phase 5: Commands and tests
+- [x] `python -m data_pipeline action propose|approve|reject|execute|reverse|show|list`. Exit codes: 0 ok, 1 refused, 2 invalid input, 3 denied.
+- [x] `tests/test_actions.py`: 29 tests on temporary copies. Full pipeline suite: 245 tests OK.
+- [x] Walk-through on a copy of the database: `docs/evidence/approval_walkthrough.md`.
+
+## Known gaps (recorded in ADR-010)
+- [ ] Actor identity is declared on the command line, not authenticated. Production needs an identity provider.
+- [ ] Verification-failure path is written but not exercised by a test.
+- [ ] Case status is not changed by an action; the case gets the action in its history only (`cases` allows status `open` only).
+- [ ] Card block, account block and representment submission are not built; the same workflow can take them.
+- [ ] The dispute drafting step should call `propose` for a representment, which is not wired yet.

@@ -13,6 +13,7 @@ This directory contains the project's Architecture Decision Records. Each ADR re
 | [ADR-005](./ADR-005-data-split.md) | Train, validation, and test split | Accepted |
 | [ADR-006](./ADR-006-model-type.md) | Initial model type | Accepted |
 | [ADR-007](./ADR-007-rule-selection.md) | How the fraud rules were selected (test-set influence disclosed) | Accepted (2026-12-16): rules re-selected on training rows; none qualified; option A (empty `rules_v2`, 15-feature model) |
+| [ADR-010](./ADR-010-privileged-action-workflow.md) | How privileged actions are approved, simulated, verified and audited | Accepted (2026-12-16): built with a local simulator; actors declared, not authenticated |
 
 Accepted means the project owner selected the decision. It does not imply the feature is implemented or verified. Implementation status is tracked separately in [ml_decisions.md](../ml_decisions.md) and [todo.md](../todo.md).
 
