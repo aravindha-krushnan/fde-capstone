@@ -8,3 +8,4 @@ truststore>=0.10,<1.0
 chromadb==1.5.9
 tokenizers==0.23.3
 openai>=3.71,<4.0
+pypdf>=7.4,<8.0
