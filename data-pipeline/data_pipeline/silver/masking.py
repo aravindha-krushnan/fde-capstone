@@ -110,6 +110,8 @@ NOT_A_NAME = frozenset(
     {
         "Customer", "Support", "Team", "Sir", "Madam", "Service", "Services", "Merchant", "Manager",
         "Desk", "Department", "Care", "Bank", "All", "There", "Everyone", "Regards", "Sincerely",
+        "World", "Friend", "Friends", "Folks", "Guest", "User", "Users", "Member", "Members",
+        "Valued", "Admin", "Operator", "Agent", "Operations", "Payments", "Gateway",
     }
 )
 
