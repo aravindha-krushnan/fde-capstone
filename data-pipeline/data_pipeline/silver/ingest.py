@@ -13,6 +13,7 @@ from ..bronze.readers import (
 )
 from ..timeutils import iso_utc
 from .database import initialize_database
+from .extract import extract_document
 from .writer import (
     insert_complaint,
     insert_device_events,
@@ -35,13 +36,55 @@ def _check_bronze(run_dir: Path) -> None:
         write_manifest(run_dir)
 
 
+DOCUMENT_MODES = ("records", "extract")
+
+
+def _ingest_document(
+    connection,
+    row: dict,
+    seed_root: Path,
+    ocr,
+) -> str:
+    """Extract one document from its file, reconcile it, and store it or quarantine it."""
+    path = (seed_root / row["source_path"]).resolve()
+    if not path.is_relative_to(seed_root.resolve()):
+        connection.execute(
+            "INSERT OR REPLACE INTO document_quarantine VALUES (?, ?, ?, ?, ?)",
+            (row["document_id"], row["source_path"], "none", "path_outside_seed", None),
+        )
+        return "quarantined"
+    result = extract_document(path, expected_text=row["text"], ocr=ocr)
+    if result.status == "ok":
+        insert_document(connection, {**row, "text": result.text}, row["source_path"])
+        return "loaded"
+    connection.execute(
+        "INSERT OR REPLACE INTO document_quarantine VALUES (?, ?, ?, ?, ?)",
+        (row["document_id"], row["source_path"], result.method, result.reason, result.similarity),
+    )
+    return "quarantined"
+
+
 def ingest_seed_sources(
     source_dir: Path,
     database_path: Path,
     profile_name: str,
     seed: int,
     as_of: datetime,
-) -> None:
+    *,
+    document_mode: str = "records",
+    ocr=None,
+) -> dict[str, int]:
+    """Load a seed into silver.
+
+    document_mode "records" (default, unchanged behaviour): documents come from the seed's
+    pre-extracted text in document_records.jsonl.
+    document_mode "extract": each document is read from its file and reconciled against that text.
+    Documents that fail are quarantined with a reason, not loaded. Images need an OCR engine;
+    without one they are quarantined as ocr_unavailable.
+    """
+    if document_mode not in DOCUMENT_MODES:
+        raise ValueError(f"document_mode must be one of {DOCUMENT_MODES}")
+
     # Bronze gate runs before anything is written to silver.
     _check_bronze(source_dir.parent)
 
@@ -51,6 +94,7 @@ def ingest_seed_sources(
     complaints = read_complaints(source_dir / "complaints")
     documents = read_jsonl(source_dir / "document_records.jsonl")
 
+    counts = {"documents_loaded": 0, "documents_quarantined": 0}
     connection = initialize_database(database_path)
     try:
         for row in transactions:
@@ -75,11 +119,18 @@ def ingest_seed_sources(
             ).relative_to(source_dir.parent)
             insert_complaint(connection, row, source_path.as_posix())
         for row in documents:
-            insert_document(connection, row, row["source_path"])
+            if document_mode == "records":
+                insert_document(connection, row, row["source_path"])
+                counts["documents_loaded"] += 1
+            else:
+                outcome = _ingest_document(connection, row, source_dir.parent, ocr)
+                counts["documents_loaded" if outcome == "loaded" else "documents_quarantined"] += 1
 
         set_metadata(connection, "profile", profile_name)
         set_metadata(connection, "seed", str(seed))
         set_metadata(connection, "as_of", iso_utc(as_of))
+        set_metadata(connection, "document_mode", document_mode)
         connection.commit()
     finally:
         connection.close()
+    return counts

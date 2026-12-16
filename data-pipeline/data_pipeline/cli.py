@@ -29,9 +29,24 @@ def _sync_message(database_path: Path = DATABASE_PATH) -> str:
 
 
 def _build_command(args: argparse.Namespace) -> int:
-    result = prepare_database(seed_run=args.seed_dir, database_path=args.db, force=args.force)
+    ocr = None
+    if args.ocr == "llamaparse":
+        # Cloud OCR: uploads images and scanned PDFs to LlamaCloud. Opt-in, synthetic data only.
+        from .silver.llamaparse import llamaparse_ocr
+
+        ocr = llamaparse_ocr
+    result = prepare_database(
+        seed_run=args.seed_dir, database_path=args.db, force=args.force,
+        document_mode=args.documents, ocr=ocr,
+    )
     live_result = "live events not requested." if args.no_sync else _sync_message(args.db)
-    print(f"Database {result.action}; {live_result}")
+    counts = ""
+    if result.document_counts:
+        counts = (
+            f" Documents: {result.document_counts['documents_loaded']} loaded, "
+            f"{result.document_counts['documents_quarantined']} quarantined."
+        )
+    print(f"Database {result.action}; {live_result}{counts}")
     return 0
 
 
@@ -443,6 +458,16 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--seed-dir", type=Path, default=SEED_RUN, help="Seed revision directory to build from.")
     build.add_argument("--db", type=Path, default=DATABASE_PATH, help="Database path to create or reuse.")
     build.add_argument("--no-sync", action="store_true", help="Build only from the selected seed revision.")
+    build.add_argument(
+        "--documents", choices=("records", "extract"), default="records",
+        help="records: use the seed's pre-extracted text (default). extract: read each document file, "
+             "reconcile it, and quarantine failures.",
+    )
+    build.add_argument(
+        "--ocr", choices=("none", "llamaparse"), default="none",
+        help="OCR for images in extract mode. none (default): images are quarantined. "
+             "llamaparse: upload to LlamaCloud (opt-in, synthetic data only).",
+    )
     build.set_defaults(handler=_build_command)
     sync = subparsers.add_parser("sync", help="Pull new live events into the database.")
     sync.set_defaults(handler=_sync_command)

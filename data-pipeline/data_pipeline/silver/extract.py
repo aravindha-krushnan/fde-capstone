@@ -26,6 +26,7 @@ from .masking import leak_findings
 
 RECONCILE_THRESHOLD = 0.95
 PDF_SUFFIXES = frozenset({".pdf"})
+TEXT_SUFFIXES = frozenset({".txt"})
 IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"})
 
 OcrEngine = Callable[[Path], str]
@@ -100,7 +101,13 @@ def extract_document(
     document_id = path.stem
     suffix = path.suffix.lower()
 
-    if suffix in PDF_SUFFIXES:
+    if suffix in TEXT_SUFFIXES:
+        method = "text_file"
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            return _quarantine(document_id, method, f"extract_error:{type(error).__name__}")
+    elif suffix in PDF_SUFFIXES:
         method = "pdf_text"
         try:
             text = extract_pdf_text(path)

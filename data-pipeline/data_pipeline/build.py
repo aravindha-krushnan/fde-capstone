@@ -44,6 +44,7 @@ FETCH_TIMEOUT_SECONDS = 5
 @dataclass(frozen=True)
 class PrepareResult:
     action: str  # "reused", "built", or "rebuilt"
+    document_counts: dict | None = None  # loaded and quarantined counts, when the database was built
 
 
 def seed_fingerprint(seed_run: Path = SEED_RUN) -> str:
@@ -64,11 +65,25 @@ def _stored_fingerprint(database_path: Path) -> str | None:
     return row[0] if row else None
 
 
+def _stored_document_mode(database_path: Path) -> str:
+    """Document mode a database was built with. Databases built before the mode was recorded used "records"."""
+    connection = sqlite3.connect(database_path)
+    try:
+        row = connection.execute("SELECT value FROM metadata WHERE key = 'document_mode'").fetchone()
+    except sqlite3.OperationalError:
+        return "records"
+    finally:
+        connection.close()
+    return row[0] if row else "records"
+
+
 def prepare_database(
     seed_run: Path = SEED_RUN,
     database_path: Path = DATABASE_PATH,
     *,
     force: bool = False,
+    document_mode: str = "records",
+    ocr=None,
 ) -> PrepareResult:
     problems = verify_manifest(seed_run)
     if problems:
@@ -77,7 +92,10 @@ def prepare_database(
 
     fingerprint = seed_fingerprint(seed_run)
     if database_path.exists() and not force:
-        if _stored_fingerprint(database_path) == fingerprint:
+        if (
+            _stored_fingerprint(database_path) == fingerprint
+            and _stored_document_mode(database_path) == document_mode
+        ):
             return PrepareResult("reused")
         action = "rebuilt"
     else:
@@ -88,12 +106,14 @@ def prepare_database(
     temporary = database_path.with_name(database_path.name + ".tmp")
     if temporary.exists():
         temporary.unlink()
-    ingest_seed_sources(
+    counts = ingest_seed_sources(
         seed_run / "source",
         temporary,
         meta["profile"],
         int(meta["seed"]),
         parse_utc(meta["as_of"]),
+        document_mode=document_mode,
+        ocr=ocr,
     )
     connection = sqlite3.connect(temporary)
     try:
@@ -102,7 +122,7 @@ def prepare_database(
     finally:
         connection.close()
     os.replace(temporary, database_path)
-    return PrepareResult(action)
+    return PrepareResult(action, counts)
 
 
 def _get_metadata(connection: sqlite3.Connection, key: str) -> str | None:

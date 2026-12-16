@@ -112,6 +112,14 @@ def initialize_database(path: Path) -> sqlite3.Connection:
             extracted_text_masked TEXT NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS document_quarantine (
+            document_id TEXT PRIMARY KEY,
+            source_path TEXT NOT NULL,
+            method TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            similarity REAL
+        );
+
         CREATE TABLE IF NOT EXISTS metadata (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
