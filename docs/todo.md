@@ -346,3 +346,25 @@ Plan: [drafting_plan.md](./drafting_plan.md). Decision: [ADR-011](./adr/ADR-011-
 - [ ] Complaints do not link to the disputed transaction in most cases, so `REQUIRED_EVIDENCE` is rarely met. Decide with the owner whether to change the seed (open item from the retrieval step).
 - [ ] Injection tripwire is a heuristic. Test set covers the obvious forms only.
 - [ ] Authentication of actors (unchanged from approval workflow).
+
+---
+
+# TODO: Access control negative tests through the gateway (built, 2026-12-16)
+
+Plan: [access_control_plan.md](./access_control_plan.md). Evidence: [access_control_negative_tests.md](./evidence/access_control_negative_tests.md).
+
+- [x] Principals, sessions and append-only `access_audit` (`gateway/store.py`). Role and entitlements read on every call; no cache.
+- [x] Gateway with eight tools; unknown tools refused; every allowed call and denial audited (`gateway/gateway.py`).
+- [x] Card data: `reveal_card_data` refused for every role; lookups return tokens and last four only.
+- [x] IDOR: transaction, dispute and evidence reads refused across merchants.
+- [x] Restricted notes hidden from search, evidence and drafting unless entitled; revocation applies on the next call.
+- [x] Injection: complaint text stops drafting before any model call; extra proposal fields refused.
+- [x] Revocation: principal and entitlement revocation on the next call.
+- [x] Unmask refused for every role (no vault).
+- [x] `tests/test_access_control.py`: 24 tests. Full pipeline suite: 293 tests OK.
+
+## Known gaps
+- [ ] Authentication: sessions are issued by test code, not an identity provider.
+- [ ] Unmasking with entitlement and the tokenisation vault: not built.
+- [ ] Free-text intent routing: not built (tools are structured).
+- [ ] Copilot API transport (HTTP, idempotency keys on requests): not built; the gateway is the function the API would wrap.
