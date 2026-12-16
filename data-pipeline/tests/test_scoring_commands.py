@@ -119,6 +119,15 @@ class ScoreCommandTests(_CopyTestCase):
 
 
 class EvaluateTests(_CopyTestCase):
+    def setUp(self):
+        super().setUp()
+        # The real database may already hold the one-time test record. Clear it in the
+        # copy only, so each test starts from "no test run yet".
+        connection = sqlite3.connect(self.db)
+        connection.execute("DELETE FROM metadata WHERE key IN (?, ?)", (FINAL_KEY, RERUN_KEY))
+        connection.commit()
+        connection.close()
+
     def test_validation_report_does_not_write_anything(self):
         before = self._meta(FINAL_KEY)
         result = run_evaluate("validation", database_path=self.db)

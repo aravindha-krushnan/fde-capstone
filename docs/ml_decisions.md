@@ -2,7 +2,7 @@
 
 Written for: the project owner, as a quick status page for the ML part. The full reasoning and trade-offs are in the [ADRs](./adr/README.md). The plain-language background is in [ml_understanding.md](./ml_understanding.md).
 
-Last updated: 2026-12-15. All decisions below are selected by the project owner.
+Last updated: 2026-12-16. All decisions below are selected by the project owner.
 
 | ID | Decision | Selected value | Status |
 |---|---|---|---|
@@ -25,6 +25,8 @@ Last updated: 2026-12-15. All decisions below are selected by the project owner.
 
 1. Frozen split file, saved before any rule is written. **Done 2026-12-15:** `database/ml/split_v1.json` (hash in `split_v1.sha256`). Train 600 rows (180 fraud), validation 200 (60), test 200 (60); no card in two sets.
 2. Rules, designed from the training split only. **Re-done 2026-12-16 (ADR-007):** `rules_v2` has no active rules, because no candidate passed the criteria on training rows. `rules_v1` is archived.
-3. Logistic regression on the permitted features. **Done 2026-12-16:** `model_v2` (15 raw features, no rules), C = 1.0 chosen by validation log loss; validation recall at 25% is 73.3% (44 of 60). `model_v1` is archived.
+3. Logistic regression on the permitted features. **Done 2026-12-16:** `model_v2` (15 raw features, no rules), C = 1.0 in `database/ml/model_v2.json`; validation recall at 25% is 73.3% (44 of 60). `model_v1` is archived.
 4. Scores written to the `scores` table with rule and model versions. **Done 2026-12-16 (schema and writer):** table, validation and idempotent writes are tested. Populated 2026-12-16 by `python -m data_pipeline score` (1,000 rows, model_v2 / rules_v2).
-5. Test-set report: precision and recall at 25%, with counts.
+5. Test-set report: precision and recall at 25%, with counts. **Done 2026-12-16:** one-time run recorded in the metadata as `test_evaluation`. At 25%: 40 of 60 fraud caught, recall 66.7%, precision 80.0%. The 60% target is met. Results are in [ADR-003](./adr/ADR-003-alert-budget-and-recall-target.md#results-measured-2026-12-16).
+
+The step-by-step plan is in [scoring plan](./scoring_plan.md). Nothing is committed yet.

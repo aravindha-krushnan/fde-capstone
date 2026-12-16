@@ -90,7 +90,7 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - Note: `card_repeat_within_hour` fires on 0.2% of training rows, so it is a weak rule. It is kept; validation decides whether it helps.
 
 ## Phase 4: Model
-- [x] (`model_v2`) `scoring/model.py`: logistic regression on training split; C chosen on validation by log loss only (grid 0.01, 0.1, 1, 10; picked C = 0.1). Inputs: 15 features + 4 rule hits. Test: labels outside training do not change the fit; test labels do not change the choice of C.
+- [x] (`model_v2`) `scoring/model.py`: logistic regression on training split; C chosen on validation by log loss only (grid 0.01, 0.1, 1, 10). Correction 2026-12-16: this note said C = 0.1, but the saved `database/ml/model_v2.json` has C = 1.0, and the docs use 1.0. The saved file is the source of truth. Inputs: 15 features + 4 rule hits. Test: labels outside training do not change the fit; test labels do not change the choice of C.
 - [x] Save as `database/ml/model_v1.json` (coefficients, scaler, version); JSON, no pickle. Written once 2026-12-16 via `python -m data_pipeline model`; `--check` refits and compares. Full pipeline suite: 106 tests OK.
 - [x] Reason codes: fired rules whose learned weight pushes the score up, plus the top positive feature contributions.
 - [x] Validation check (reporting only): at the 25% budget, 44 of 60 validation fraud caught (recall 73.3%, precision 88%). The 60% target is met on validation; the test set is still untouched.
@@ -113,26 +113,28 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - Open point: the model's learned signs produce some reasons that may look odd in a demo (for example, LOW_AMOUNT, CUSTOMER_HISTORY_LOW, DAYTIME_TRANSACTION raise the score). They follow from the training data and are reported as learned, not as business rules.
 
 ## Phase 7: Evaluation
-- [ ] Precision and recall at 25% budget, with counts (headline).
-- [ ] Recall at 10%, 20%, 30%.
-- [ ] Ring coverage: how many of RING-001/002/003 have members in the top 25% (EV-02).
-- [ ] Every flagged transaction has a reason code (FR-06).
-- [ ] If recall at 25% is below 60%, report it as a miss; do not change budget or split.
+One-time test run done 2026-12-16: `python -m data_pipeline evaluate --split test --final` (recorded as `test_evaluation`, first run). Do not rerun; a rerun needs `--rerun` and is logged. Test results were not used to change anything.
+- [x] Precision and recall at 25% budget, with counts (headline). Test: 40 of 60 fraud caught, recall 66.7%, precision 80.0% (50 alerts). Validation for reference: 44 of 60, recall 73.3%, precision 88.0%.
+- [x] Recall at 10%, 20%, 30%. Test: 28.3% (17/60), 56.7% (34/60), 75.0% (45/60). Validation: 33.3%, 63.3%, 81.7%.
+- [x] Ring coverage (EV-02), test split: RING-001 16 of 24 members in the top 25%; RING-002 10 of 16; RING-003 14 of 20. Validation: RING-001 14/18, RING-002 17/21, RING-003 13/21.
+- [x] Every flagged transaction has a reason code (FR-06): 50 of 50 on test, 50 of 50 on validation.
+- [x] Recall at 25% is 66.7%, above the 60% target, so it is not reported as a miss. Budget and split unchanged.
 
 ## Phase 8: Tests
-- [ ] Rule tests (fires and does not fire).
-- [ ] Leakage test.
-- [ ] Split tests.
-- [ ] Idempotency test (scoring twice writes the same rows).
-- [ ] Independence test (scoring runs with no network and no LLM).
-- [ ] Evaluation arithmetic test on a small fixed fixture.
-- [ ] Full suite from `data-pipeline/` with the 60-second timeout.
+- [x] Rule tests (fires and does not fire): `tests/test_scoring_rules.py`.
+- [x] Leakage test: `tests/test_scoring_features.py`, `tests/test_scoring_model.py`.
+- [x] Split tests: `tests/test_scoring_split.py`.
+- [x] Idempotency test (scoring twice writes the same rows): `tests/test_scoring_commands.py::test_replaying_the_same_scoring_writes_nothing_new`, `tests/test_scoring_scores.py`.
+- [x] Independence test (scoring runs with no network and no LLM): `tests/test_scoring_checks.py`. Static scan of the scoring package imports, plus a run with sockets patched to fail.
+- [x] Evaluation arithmetic test on a small fixed fixture: `tests/test_scoring_checks.py` (10 rows, hand-worked counts). `evaluate.py` now uses the pure `budget_metrics` function.
+- [x] Full suite from `data-pipeline/` with the 60-second timeout: 139 tests OK, about 22 s.
+- Fix made during this step: two evaluate tests copied the real DB, which now holds the test-run record, so they failed. They now clear the record in their copy only.
 
 ## Phase 9: Documentation
-- [ ] `docs/ml_decisions.md`: add split, rules and model versions, and test-run status.
-- [ ] `docs/architecture.md`: move scoring from "decided" to "built" only after tests pass.
-- [ ] `README.md`: add score and evaluate commands.
-- [ ] `docs/adr/ADR-003-alert-budget-and-recall-target.md`: add results, including any miss.
+- [x] `docs/ml_decisions.md`: split, rules and model versions, and test-run status (step 5 done; C = 1.0).
+- [x] `docs/architecture.md`: scoring moved from "decided" to "built and evaluated" (tests pass).
+- [x] `README.md`: scoring section with score and evaluate commands; project status updated.
+- [x] `docs/adr/ADR-003-alert-budget-and-recall-target.md`: results added. Target met on test (66.7% recall, 80.0% precision at 25%), so no miss.
 
 ## Open points (proposed, awaiting confirmation)
 - [ ] Split and model files under `database/ml/`, committed.

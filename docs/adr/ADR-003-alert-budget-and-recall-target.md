@@ -27,3 +27,23 @@ The arithmetic is: 300 fraud cases at 60% recall means catching 180. At an 18% b
 - **Measurement limit:** The live feed has no labels, so recall cannot be measured during the live demonstration. Measure recall offline on the held-out test set; show the counts and describe the result plainly.
 
 **Revisit if:** Measured precision at the 25% budget is below 72%, meaning the selected recall target is not reached. Report the miss; do not tune the budget or target against test-set results.
+
+## Results (measured 2026-12-16)
+
+Model `model_v2`, rules `rules_v2` (no active rules), split `split_v1`. Test set used once: `python -m data_pipeline evaluate --split test --final`.
+
+| Split | Budget | Alerts | Fraud caught | Precision | Recall |
+|---|---|---|---|---|---|
+| Test (headline) | 25% | 50 | 40 of 60 | 80.0% | 66.7% |
+| Test | 10% | 20 | 17 of 60 | 85.0% | 28.3% |
+| Test | 20% | 40 | 34 of 60 | 85.0% | 56.7% |
+| Test | 30% | 60 | 45 of 60 | 75.0% | 75.0% |
+| Validation (reference) | 25% | 50 | 44 of 60 | 88.0% | 73.3% |
+
+At the 25% budget, the 60% recall target is met on the test set (66.7%, 40 of 60). Precision is 80.0%, above the 72% needed. The target is met, so this is not reported as a miss.
+
+Ring coverage at 25% (test): RING-001 16 of 24 members, RING-002 10 of 16, RING-003 14 of 20.
+
+Every flagged transaction carries at least one reason code (50 of 50).
+
+Limits: the seed is synthetic, with about 30% fraud and unusually easy rings. The 200-row test set has 60 fraud cases, so one fraud case moves recall by about 1.7 points. The test result is a single measurement; the test split is now spent and a rerun is logged, not hidden.

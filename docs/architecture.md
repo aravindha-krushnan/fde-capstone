@@ -255,7 +255,9 @@ The production diagram is a target, not a deployment claim. The prototype uses S
 
 The prototype can replay files and JSON events. A production system would need durable event retention, replay, back-pressure handling, and measured lag monitoring.
 
-### Fraud scoring design (prototype, decided, not yet built)
+### Fraud scoring design (prototype, built and evaluated)
+
+Built: `python -m data_pipeline score` writes the `scores` table; `python -m data_pipeline evaluate` reports metrics. The test set was evaluated once on 2026-12-16 (see [ADR-003 results](./adr/ADR-003-alert-budget-and-recall-target.md#results-measured-2026-12-16)): at the 25% budget, 66.7% recall and 80.0% precision.
 
 The scoring design follows the decisions in [ml_decisions.md](./ml_decisions.md). The reasoning and trade-offs are in [ADRs 003](./adr/ADR-003-alert-budget-and-recall-target.md) through [006](./adr/ADR-006-model-type.md), and the plain-language background is in [ml_understanding.md](./ml_understanding.md).
 

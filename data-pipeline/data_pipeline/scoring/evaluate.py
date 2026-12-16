@@ -47,6 +47,27 @@ def _ring_labels(database_path: Path) -> dict[str, str | None]:
     return {txn: ring for txn, ring in rows}
 
 
+def budget_metrics(
+    scores: dict[str, float], labels: dict[str, int], budget: float
+) -> tuple[dict[str, Any], set[str]]:
+    """Alerts, fraud caught, precision and recall for one budget. Pure arithmetic.
+
+    `scores` and `labels` must cover the same transactions (one split). Returns the
+    metrics entry and the set of flagged transaction ids.
+    """
+    total_fraud = sum(labels[t] for t in scores)
+    flagged = alert_set(scores, budget)
+    caught = sum(labels[t] for t in flagged)
+    entry = {
+        "budget": budget,
+        "alerts": len(flagged),
+        "fraud_caught": caught,
+        "precision": round(caught / len(flagged), 4) if flagged else 0.0,
+        "recall": round(caught / total_fraud, 4) if total_fraud else 0.0,
+    }
+    return entry, flagged
+
+
 def _verify_inputs(database_path: Path) -> list[str]:
     return verify_split(database_path, SPLIT_PATH) + verify_rules(database_path) + verify_model(database_path)
 
@@ -74,15 +95,7 @@ def evaluate_split(
     budgets: list[dict[str, Any]] = []
     headline: dict[str, Any] = {}
     for budget in EVALUATION_BUDGETS:
-        flagged = alert_set(scores, budget)
-        caught = sum(labels[t] for t in flagged)
-        entry = {
-            "budget": budget,
-            "alerts": len(flagged),
-            "fraud_caught": caught,
-            "precision": round(caught / len(flagged), 4) if flagged else 0.0,
-            "recall": round(caught / total_fraud, 4) if total_fraud else 0.0,
-        }
+        entry, flagged = budget_metrics(scores, labels, budget)
         budgets.append(entry)
         if budget == HEADLINE_BUDGET:
             headline = {"flagged": flagged, **entry}
