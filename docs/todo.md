@@ -136,7 +136,7 @@ One-time test run done 2026-12-16: `python -m data_pipeline evaluate --split tes
 - [x] `README.md`: scoring section with score and evaluate commands; project status updated.
 - [x] `docs/adr/ADR-003-alert-budget-and-recall-target.md`: results added. Target met on test (66.7% recall, 80.0% precision at 25%), so no miss.
 
-## Open points (proposed, awaiting confirmation)
-- [ ] Split and model files under `database/ml/`, committed.
-- [ ] Live rows scored and stored, never evaluated.
-- [ ] Model saved as JSON, not pickle.
+## Open points (confirmed)
+- [x] Split and model files under `database/ml/`, committed (commit `cb7abee`).
+- [x] Live rows scored and stored, never evaluated. Scoring covers all rows; evaluation only selects transactions assigned to a split, and live rows have no split.
+- [x] Model saved as JSON, not pickle (`database/ml/model_v2.json`).
