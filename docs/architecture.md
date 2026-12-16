@@ -13,7 +13,8 @@ Current build status (verified in code and tests):
 - **Built, evaluated on training and validation only:** alert correlation into cases through masked entity links (`python -m data_pipeline correlate`, `evaluate-cases`). The link policy is frozen as `links_v1` (ADR-008). The test split was not read.
 - **Built, evaluated on the seed:** keyword retrieval over masked text with SQLite FTS5 (`python -m data_pipeline index`, `search`, `dispute-evidence`, `eval-retrieval`). Results are cited, filtered by metadata, limited by role and merchant scope, and report insufficient evidence. The golden-set result depends mostly on the filters; see ADR-009.
 - **Built (prototype, local simulator):** privileged-action approval workflow with an append-only audit log, see [ADR-010](./adr/ADR-010-privileged-action-workflow.md).
-- **Not built:** the vector path (ChromaDB, hybrid search), dispute drafting, the analyst console, the copilot API, and the CI gates.
+- **Built (prototype, LLM-assisted drafting):** dispute drafting with deterministic checks; the model judges relevance and quotes, code writes the letter (see [ADR-011](./adr/ADR-011-llm-drafting-with-deterministic-checks.md)). Live runs on the seed withheld the letter, see [drafting_live_run.md](./evidence/drafting_live_run.md).
+- **Not built:** the vector path (ChromaDB, hybrid search), the analyst console, the copilot API, LLM-as-judge, and the CI gates.
 
 ## Design principles
 

@@ -259,6 +259,34 @@ def _search_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _draft_command(args: argparse.Namespace) -> int:
+    from .drafting.service import draft_dispute
+    from .search.authz import AccessDenied
+
+    try:
+        result = draft_dispute(
+            args.db, args.dispute_id, _principal_from_args(args),
+            use_llm=not args.no_llm, model=args.model,
+        )
+    except AccessDenied as error:
+        print(f"DENIED: {error}")
+        return 3
+    if result["status"] == "unknown_dispute":
+        print(f"{args.dispute_id}: unknown dispute")
+        return 1
+    print(f"Draft {result['draft_id']} for {result['dispute_id']}: {result['status']}")
+    if result.get("missing"):
+        print(f"  missing evidence: {', '.join(result['missing'])}")
+    if result.get("notes"):
+        print(f"  note: {result['notes']}")
+    if result.get("letter"):
+        print()
+        print(result["letter"])
+    else:
+        print("No letter was produced. Treat this as insufficient evidence or a degraded run.")
+    return 0
+
+
 def _dispute_evidence_command(args: argparse.Namespace) -> int:
     from .search.authz import AccessDenied
     from .search.evidence import dispute_evidence
@@ -327,6 +355,7 @@ def _action_command(args: argparse.Namespace) -> int:
                     rollback_plan=args.rollback,
                     evidence_refs=args.evidence or [],
                     case_id=args.case,
+                    draft_id=args.draft,
                     idempotency_key=args.key,
                 )
             except ValidationError as error:
@@ -468,6 +497,17 @@ def build_parser() -> argparse.ArgumentParser:
     search_parser.add_argument("-k", type=int, default=5)
     search_parser.set_defaults(handler=_search_command)
 
+    draft_parser = subparsers.add_parser(
+        "draft",
+        help="Draft a representment for one dispute: LLM judges relevance and quotes, code writes the letter.",
+    )
+    draft_parser.add_argument("dispute_id")
+    draft_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
+    _add_principal_arguments(draft_parser)
+    draft_parser.add_argument("--no-llm", action="store_true", help="Do not call the model; record llm_disabled.")
+    draft_parser.add_argument("--model", help="Model name. Defaults to LLM_MODEL from the environment or .env.")
+    draft_parser.set_defaults(handler=_draft_command)
+
     evidence_parser = subparsers.add_parser("dispute-evidence", help="Evidence set and missing items for one dispute.")
     evidence_parser.add_argument("dispute_id")
     evidence_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
@@ -493,8 +533,12 @@ def build_parser() -> argparse.ArgumentParser:
         )
 
     propose = action_sub.add_parser("propose", help="Propose a privileged action with its evidence and rollback plan.")
-    propose.add_argument("--type", required=True, choices=("payout_hold", "refund"))
-    propose.add_argument("--target", required=True, help="Merchant ID (payout_hold) or transaction ID (refund).")
+    propose.add_argument("--type", required=True, choices=("payout_hold", "refund", "representment"))
+    propose.add_argument(
+        "--target", required=True,
+        help="Merchant ID (payout_hold), transaction ID (refund) or dispute ID (representment).",
+    )
+    propose.add_argument("--draft", help="Draft ID from the draft command (representment only).")
     propose.add_argument("--amount", help="Amount, required for refunds (e.g. 1200.00).")
     propose.add_argument("--currency", help="Currency code, required for refunds (e.g. INR).")
     propose.add_argument("--reason", required=True)

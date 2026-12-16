@@ -25,6 +25,15 @@ CREATE TABLE IF NOT EXISTS sim_refunds (
 );
 
 CREATE INDEX IF NOT EXISTS idx_sim_refunds_txn ON sim_refunds(txn_id);
+
+CREATE TABLE IF NOT EXISTS sim_representments (
+    action_id TEXT PRIMARY KEY,
+    dispute_id TEXT NOT NULL,
+    draft_id TEXT NOT NULL,
+    amount TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('submitted', 'withdrawn')),
+    updated_at TEXT NOT NULL
+);
 """
 
 
@@ -91,3 +100,30 @@ def refund_state(connection: sqlite3.Connection, action_id: str) -> tuple[str, D
         "SELECT status, amount FROM sim_refunds WHERE action_id = ?", (action_id,)
     ).fetchone()
     return None if row is None else (row[0], Decimal(row[1]))
+
+
+def submit_representment(
+    connection: sqlite3.Connection, action_id: str, dispute_id: str, draft_id: str, amount: Decimal, now: str
+) -> None:
+    connection.execute(
+        """
+        INSERT INTO sim_representments (action_id, dispute_id, draft_id, amount, status, updated_at)
+        VALUES (?, ?, ?, ?, 'submitted', ?)
+        """,
+        (action_id, dispute_id, draft_id, str(amount), now),
+    )
+
+
+def withdraw_representment(connection: sqlite3.Connection, action_id: str, now: str) -> int:
+    cursor = connection.execute(
+        "UPDATE sim_representments SET status = 'withdrawn', updated_at = ? WHERE action_id = ? AND status = 'submitted'",
+        (now, action_id),
+    )
+    return cursor.rowcount
+
+
+def representment_state(connection: sqlite3.Connection, action_id: str) -> tuple[str, str] | None:
+    row = connection.execute(
+        "SELECT status, draft_id FROM sim_representments WHERE action_id = ?", (action_id,)
+    ).fetchone()
+    return None if row is None else (row[0], row[1])

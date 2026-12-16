@@ -16,7 +16,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ..silver.masking import leak_findings
 from .policy import ACTION_TYPES
 
-ActionType = Literal["payout_hold", "refund"]
+ActionType = Literal["payout_hold", "refund", "representment"]
+DisputeTarget = Annotated[str, Field(pattern=r"^DISP-[0-9]{1,12}$")]
+DraftId = Annotated[str, Field(pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")]
 MerchantTarget = Annotated[str, Field(pattern=r"^M-[0-9]{1,12}$")]
 TxnTarget = Annotated[str, Field(pattern=r"^TXN-[A-Za-z0-9]{1,32}$")]
 EvidenceRef = Annotated[str, Field(pattern=r"^[A-Z]+-[A-Z0-9-]+(#\d{3})?$", max_length=64)]
@@ -46,6 +48,7 @@ class ProposalIn(BaseModel):
     rollback_plan: str = Field(min_length=5, max_length=300)
     evidence_refs: list[EvidenceRef] = Field(default_factory=list, max_length=10)
     case_id: CaseRef | None = None
+    draft_id: DraftId | None = None
     idempotency_key: IdempotencyKey
 
     @model_validator(mode="after")
@@ -55,9 +58,20 @@ class ProposalIn(BaseModel):
         if self.action_type == "payout_hold":
             if not re.fullmatch(r"M-[0-9]{1,12}", self.target):
                 raise ValueError("payout_hold needs a merchant target")
+            if self.draft_id is not None:
+                raise ValueError("draft_id applies only to representment")
+        elif self.action_type == "representment":
+            if not re.fullmatch(r"DISP-[0-9]{1,12}", self.target):
+                raise ValueError("representment needs a dispute target")
+            if self.draft_id is None:
+                raise ValueError("representment needs a draft_id from the drafting step")
+            if self.amount is not None or self.currency is not None:
+                raise ValueError("representment takes its amount and currency from the transaction")
         else:
             if not re.fullmatch(r"TXN-[A-Za-z0-9]{1,32}", self.target):
                 raise ValueError("refund needs a transaction target")
+            if self.draft_id is not None:
+                raise ValueError("draft_id applies only to representment")
             if self.amount is None or self.amount <= 0:
                 raise ValueError("refund needs a positive amount")
             if self.currency is None:
