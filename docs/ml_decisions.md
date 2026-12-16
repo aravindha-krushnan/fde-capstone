@@ -1,6 +1,6 @@
 # ML decisions (status)
 
-Written for: the project owner, as a quick status page for the ML part. The full reasoning, trade-offs and likely panel questions are in [tradeoffs.md](./tradeoffs.md). The plain-language background is in [ml_understanding.md](./ml_understanding.md).
+Written for: the project owner, as a quick status page for the ML part. The full reasoning and trade-offs are in the [ADRs](./adr/README.md). The plain-language background is in [ml_understanding.md](./ml_understanding.md).
 
 Last updated: 2026-12-15. All decisions below are selected by the project owner.
 
@@ -24,7 +24,7 @@ Last updated: 2026-12-15. All decisions below are selected by the project owner.
 ## Still to build (in order)
 
 1. Frozen split file, saved before any rule is written. **Done 2026-12-15:** `database/ml/split_v1.json` (hash in `split_v1.sha256`). Train 600 rows (180 fraud), validation 200 (60), test 200 (60); no card in two sets.
-2. Rules, designed from the training split only.
+2. Rules, designed from the training split only. (Features are done: `features_v1`, 15 features, leakage-tested.)
 3. Logistic regression on rules plus permitted features, validated on the validation split.
 4. Scores written to the `scores` table with rule and model versions.
 5. Test-set report: precision and recall at 25%, with counts.

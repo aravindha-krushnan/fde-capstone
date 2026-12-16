@@ -1,6 +1,6 @@
 # Plan: fraud scoring implementation
 
-Written for: the project owner and the reviewers, to show how the scoring work will be done and checked. Tasks are tracked in [todo.md](./todo.md). Decisions are in [ml_decisions.md](./ml_decisions.md) and [tradeoffs.md](./tradeoffs.md).
+Written for: the project owner and the reviewers, to show how the scoring work will be done and checked. Tasks are tracked in [todo.md](./todo.md). Decisions are in [ml_decisions.md](./ml_decisions.md) and the [ADRs](./adr/README.md).
 
 Scope: scoring only. Correlation, dispute drafting, the console and approvals come after it.
 
@@ -87,7 +87,7 @@ If recall at 25% is below 60%, the report says so. The budget and split are not 
 - `docs/ml_decisions.md`: add the split, rules, and model versions, and the test-run status.
 - `docs/architecture.md`: move scoring from "decided" to "built" only after the tests pass.
 - `README.md`: add the score and evaluate commands.
-- `docs/tradeoffs.md`: add the results once they exist, including any miss against the target.
+- `docs/adr/ADR-003-alert-budget-and-recall-target.md`: add measured results once they exist, including any miss against the target.
 
 ## Files
 

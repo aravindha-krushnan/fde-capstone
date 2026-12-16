@@ -9,7 +9,7 @@ The copilot operates beside an existing payment platform. It does not authorize 
 Current build status (verified in code and tests):
 
 - **Built:** seed and live-event ingestion into SQLite with validation and masking; the read-only dispute work queue (`copilot-app`); the test suites for the pipeline, the copilot app, and the generator.
-- **Decided, not yet built:** fraud scoring (rules plus logistic regression, rules as features, 25% alert budget, frozen 60/20/20 split by card). The decisions are in [ml_decisions.md](./ml_decisions.md) and [tradeoffs.md](./tradeoffs.md). The `scikit-learn` dependency is selected but not yet in `requirements.txt`.
+- **Decided, not yet built:** fraud scoring (rules plus logistic regression, rules as features, 25% alert budget, frozen 60/20/20 split by card). The status is in [ml_decisions.md](./ml_decisions.md), and the reasoning is recorded in the [ADRs](./adr/README.md). The `scikit-learn` dependency is selected but not yet in `requirements.txt`.
 - **Not started:** case correlation and ring detection, dispute evidence and drafting, the analyst console, the approval workflow and action simulator, the copilot API, and the CI gates.
 
 ## Design principles
@@ -257,7 +257,7 @@ The prototype can replay files and JSON events. A production system would need d
 
 ### Fraud scoring design (prototype, decided, not yet built)
 
-The scoring design follows the decisions in [ml_decisions.md](./ml_decisions.md). The reasoning and trade-offs are in [tradeoffs.md](./tradeoffs.md), and the plain-language background is in [ml_understanding.md](./ml_understanding.md).
+The scoring design follows the decisions in [ml_decisions.md](./ml_decisions.md). The reasoning and trade-offs are in [ADRs 003](./adr/ADR-003-alert-budget-and-recall-target.md) through [006](./adr/ADR-006-model-type.md), and the plain-language background is in [ml_understanding.md](./ml_understanding.md).
 
 | Element | Decision |
 |---|---|
@@ -362,7 +362,7 @@ Production capacity planning should measure event size, feature lookup latency, 
 
 ## Open design decisions
 
-Record significant decisions as ADRs in `docs/adr/`. Until that folder exists, the ML and storage decisions are logged in [tradeoffs.md](./tradeoffs.md) in ADR format (context, options, decision, trade-offs). Initial topics:
+Record significant decisions as ADRs in `docs/adr/`. The initial ML and storage decisions are recorded in [the ADR index](./adr/README.md). Additional topics to decide and document:
 
 1. Validate SQLite and ChromaDB for the prototype; select the production relational database and separate managed hybrid-search service based on residency, retrieval quality, and workload.
 2. Tokenization approach and handling of any token vault.
@@ -375,7 +375,8 @@ Record significant decisions as ADRs in `docs/adr/`. Until that folder exists, t
 
 - `README.md` — setup and project overview (update run commands when the implementation exists).
 - `docs/ml_decisions.md` — status of every ML decision (selected values and the build order).
-- `docs/tradeoffs.md` — decision log with options, trade-offs, and likely panel questions (ADR-style).
+- `docs/adr/` — individual ADRs recording context, options considered, decision, and trade-offs.
+- `docs/adr/README.md` — ADR index and review notes.
 - `docs/ml_understanding.md` — plain-language explanation of the ML problem, labels, split, and metrics.
 - `docs/scope-matrix.md` — built, partially built, simulated, and design-only capabilities.
 - `docs/risk-register.md` — residual risks, likelihood, impact, mitigations, and owners.

@@ -63,7 +63,7 @@ Goal: show open disputes from the existing SQLite schema, ordered by source due 
 
 # TODO: Fraud scoring (in progress)
 
-Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_decisions.md](./ml_decisions.md), [tradeoffs.md](./tradeoffs.md). Status is marked only after the step is verified in code and tests.
+Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_decisions.md](./ml_decisions.md), [ADRs](./adr/README.md). Status is marked only after the step is verified in code and tests.
 
 ## Phase 0: Setup and checks
 - [x] Confirm database matches the seed (1,000 transactions, no live rows); stop if not. Verified 2026-12-15: 1,000 transactions, all labelled, no `LIVE-` IDs, seed fingerprint present.
@@ -77,8 +77,9 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - [x] Test: file hash matches; no card appears in two sets; fraud rate about 30% in each set. Result: train 600 rows / 180 fraud, validation 200 / 60, test 200 / 60 (all 30.0%). 12 split tests; full pipeline suite 62 tests OK.
 
 ## Phase 2: Features
-- [ ] `scoring/features.py`: read-only silver read; permitted features only; counts use earlier rows only.
-- [ ] Leakage guard: fail if `gt_fraud`, `gt_ring_id`, `txn_id`, `card_token`, `fraud_score`, or `reason_codes` appear in the feature matrix.
+- [x] `scoring/features.py` (`features_v1`): read-only silver read; permitted features only; counts use earlier rows only (sort order: timestamp, txn_id). 15 features.
+- [x] Leakage guard: label and output columns are never selected; forbidden names are refused. Tests: labels flipped in records leave features unchanged; adding a later transaction leaves earlier features unchanged; input order does not matter.
+- [x] Verified 2026-12-16: 18 feature tests OK; full pipeline suite 80 tests OK. Note: `card_txns_prior_1h` is almost always 0 on the seed (mean 0.003); it is kept, and validation decides whether it helps.
 
 ## Phase 3: Rules
 - [ ] `scoring/rules.py`: named, versioned rules, each with a reason code and a 0/1 output.
@@ -122,7 +123,7 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - [ ] `docs/ml_decisions.md`: add split, rules and model versions, and test-run status.
 - [ ] `docs/architecture.md`: move scoring from "decided" to "built" only after tests pass.
 - [ ] `README.md`: add score and evaluate commands.
-- [ ] `docs/tradeoffs.md`: add results, including any miss.
+- [ ] `docs/adr/ADR-003-alert-budget-and-recall-target.md`: add results, including any miss.
 
 ## Open points (proposed, awaiting confirmation)
 - [ ] Split and model files under `database/ml/`, committed.
