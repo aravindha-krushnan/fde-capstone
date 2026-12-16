@@ -3,73 +3,228 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fraud and dispute copilot: analyst console</title>
+  <meta name="theme-color" content="#101d2b">
+  <title>Operations desk · Ledgerline</title>
   <link rel="stylesheet" href="/static/console.css">
 </head>
 <body>
-  <header>
-    <h1>Fraud and dispute copilot</h1>
-    <label class="session">Session ID
-      <input id="session" type="password" autocomplete="off" placeholder="paste the session ID from the CLI">
-    </label>
-    <span id="who" class="muted">not signed in</span>
-  </header>
-  <p class="notice">Prototype console. Data is masked and synthetic. Actions are simulated and need a second approver.</p>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="Ledgerline operations desk home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span><strong>ledgerline</strong><small>PAYMENTS OPERATIONS</small></span>
+      </a>
 
-  <main class="grid">
-    <section id="chat-panel" class="panel wide">
-      <h2>Copilot chat</h2>
-      <form id="chat-form">
-        <label>Case <select id="chat-case"><option value="">(no case: memory is not kept)</option></select></label>
-        <div class="row">
-          <input id="chat-input" maxlength="500" placeholder="e.g. Which open disputes miss their deadline in 48 hours?" autocomplete="off">
-          <button type="submit">Ask</button>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-links">
+        <a class="nav-link active" href="#overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</a>
+        <a class="nav-link staff-only" href="#disputes"><span class="nav-icon" aria-hidden="true">▤</span>Disputes <span id="nav-risk-count" class="nav-count">—</span></a>
+        <a class="nav-link staff-only" href="#cases"><span class="nav-icon" aria-hidden="true">⌘</span>Cases</a>
+        <a class="nav-link staff-only" href="#approvals"><span class="nav-icon" aria-hidden="true">✓</span>Approvals</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="prototype-note"><span class="status-dot"></span><span><strong>Prototype environment</strong><small>Synthetic data · simulated actions</small></span></div>
+        <div class="profile-card"><div class="avatar" aria-hidden="true">OP</div><div><strong id="sidebar-user">Analyst session</strong><small id="sidebar-role">Not connected</small></div></div>
+      </div>
+    </aside>
+
+    <div class="content-shell">
+      <header class="topbar" id="overview">
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong>Overview</strong></div>
+        <button type="button" id="refresh-button" class="button button-outline refresh-button"><span aria-hidden="true">↻</span> Refresh</button>
+        <form id="session-form" class="session-control">
+          <label class="sr-only" for="session">Session ID</label>
+          <input id="session" type="password" autocomplete="off" spellcheck="false" placeholder="Paste analyst session ID" aria-describedby="session-help">
+          <span id="session-help" class="sr-only">Your session ID is treated like a password and stored only for this browser tab.</span>
+          <button type="submit" id="connect-button" class="button button-dark">Connect</button>
+          <span id="who" class="session-state" role="status">Not connected</span>
+        </form>
+      </header>
+
+      <main class="dashboard">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow">OPERATIONS CENTER <span class="eyebrow-line"></span> <span id="today-label">LIVE WORKSPACE</span></div>
+            <h1>Good work starts with a clear view.</h1>
+            <p>Monitor dispute deadlines, investigate linked activity, and keep every decision accountable.</p>
+          </div>
+          <a href="#disputes" class="button button-primary heading-action staff-only"><span aria-hidden="true">＋</span> Review disputes</a>
+        </section>
+
+        <div id="notice" class="notice" role="status" aria-live="polite">
+          <span class="notice-mark" aria-hidden="true">i</span>
+          <span>Prototype console. Data is masked and synthetic. Actions are simulated and require a second approver.</span>
         </div>
-      </form>
-      <ol id="chat-log" class="log"></ol>
-    </section>
 
-    <section class="panel">
-      <h2>Case queue</h2>
-      <table id="cases"><thead><tr><th>Case</th><th>Members</th><th>Shared entities</th></tr></thead><tbody></tbody></table>
-    </section>
+        <section class="metric-grid staff-only" aria-label="Operations summary">
+          <article class="metric-card"><div class="metric-top"><span>Open disputes</span><span class="metric-icon blue" aria-hidden="true">▤</span></div><strong id="metric-open" class="metric-value">—</strong><div class="metric-foot"><span class="metric-dot blue-dot"></span>In the response queue</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Due in 48 hours</span><span class="metric-icon amber" aria-hidden="true">◷</span></div><strong id="metric-risk" class="metric-value">—</strong><div class="metric-foot"><span class="metric-dot amber-dot"></span>Demo priority window</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Linked cases</span><span class="metric-icon violet" aria-hidden="true">⌘</span></div><strong id="metric-cases" class="metric-value">—</strong><div class="metric-foot"><span class="metric-dot violet-dot"></span>Correlated activity groups</div></article>
+          <article class="metric-card"><div class="metric-top"><span>Awaiting approval</span><span class="metric-icon green" aria-hidden="true">✓</span></div><strong id="metric-actions" class="metric-value">—</strong><div class="metric-foot"><span class="metric-dot green-dot"></span>Proposed actions</div></article>
+        </section>
 
-    <section class="panel wide">
-      <h2>Ring graph</h2>
-      <p id="graph-caption" class="muted">Select a case to see its transactions and the shared entities that link them.</p>
-      <svg id="graph" viewBox="0 0 640 420" role="img" aria-label="Case entity graph"></svg>
-    </section>
+        <section class="main-grid">
+          <article class="panel queue-panel staff-only" id="disputes">
+            <div class="panel-heading">
+              <div><div class="eyebrow">DEADLINE MONITOR</div><h2>Dispute queue</h2><p>Prioritized by due date and evidence availability.</p></div>
+              <span class="live-tag"><span class="status-dot"></span>LIVE</span>
+            </div>
+            <div class="table-wrap">
+              <table id="queue">
+                <thead><tr><th>Dispute</th><th>Reason</th><th>Evidence</th><th>Time remaining</th><th>Priority</th></tr></thead>
+                <tbody><tr><td colspan="5" class="table-message">Connect a session to load the dispute queue.</td></tr></tbody>
+              </table>
+            </div>
+            <div class="panel-foot"><span>Priority window: 48 hours <span class="foot-info" title="This is a prototype setting, not a network deadline rule.">i</span></span><span id="queue-summary">Waiting for session</span></div>
+          </article>
 
-    <section class="panel">
-      <h2>Dispute queue</h2>
-      <p class="muted">Open disputes by due date. Demo priority: due within 48 hours.</p>
-      <table id="queue"><thead><tr><th>Dispute</th><th>Reason</th><th>Hours left</th><th>Flag</th></tr></thead><tbody></tbody></table>
-    </section>
+          <article class="panel workbench-panel staff-only">
+            <div class="panel-heading">
+              <div><div class="eyebrow">CASE WORKSPACE</div><h2>Dispute workbench</h2><p id="bench-caption">Select a dispute to review its evidence.</p><p class="api-limit-note">Evidence checks are available; this API route does not generate letters.</p></div>
+              <span class="workbench-icon" aria-hidden="true">↗</span>
+            </div>
+            <div class="workbench-actions">
+              <button id="bench-evidence" class="button button-outline" disabled><span aria-hidden="true">⌕</span> Assemble evidence</button>
+              <button id="bench-draft" class="button button-primary" disabled><span aria-hidden="true">✎</span> Check draft readiness</button>
+              <button id="bench-propose" class="button button-outline" hidden>Propose representment</button>
+            </div>
+            <pre id="bench-output" class="workbench-output" aria-live="polite">Evidence results appear here. Draft generation is disabled on this API route.</pre>
+            <div class="workbench-privacy"><span aria-hidden="true">◇</span> Evidence is access-controlled and citations are preserved.</div>
+          </article>
 
-    <section class="panel">
-      <h2>Dispute workbench</h2>
-      <p id="bench-caption" class="muted">Select a dispute from the queue.</p>
-      <div class="row">
-        <button id="bench-evidence" disabled>Evidence</button>
-        <button id="bench-draft" disabled>Draft representment</button>
+          <article class="panel cases-panel staff-only" id="cases">
+            <div class="panel-heading">
+              <div><div class="eyebrow">FRAUD INVESTIGATION</div><h2>Correlated cases</h2><p>Shared entities connect related transactions.</p></div>
+              <span id="case-count" class="count-pill">— cases</span>
+            </div>
+            <div class="cases-layout">
+              <div class="table-wrap case-table-wrap">
+                <table id="cases-table">
+                  <thead><tr><th>Case ID</th><th>Members</th><th>Links</th></tr></thead>
+                  <tbody><tr><td colspan="3" class="table-message">Connect a session to load cases.</td></tr></tbody>
+                </table>
+              </div>
+              <div class="graph-wrap">
+                <div class="graph-heading"><span>Entity map</span><span class="graph-legend"><i></i>Transaction <i class="legend-entity"></i>Shared entity</span></div>
+                <p id="graph-caption" class="graph-caption">Choose a case to map its shared entities.</p>
+                <svg id="graph" viewBox="0 0 640 340" role="img" aria-label="Selected case transaction and entity graph"></svg>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel copilot-panel">
+            <div class="panel-heading">
+              <div><div class="eyebrow">ASSISTED INVESTIGATION</div><h2>Ask the copilot</h2><p>Query the queue or explore authorized case context.</p></div>
+              <span class="copilot-spark" aria-hidden="true">✳</span>
+            </div>
+            <div class="chat-suggestions" aria-label="Example questions">
+              <button type="button" class="suggestion" data-prompt="Which open disputes are due within 48 hours?">Which disputes need attention?</button>
+              <button type="button" class="suggestion" data-prompt="Show me the evidence for this dispute">Explore dispute evidence</button>
+            </div>
+            <details class="memory-details">
+              <summary><span>Case activity memory</span><span id="case-memory-count" class="memory-count">No case selected</span></summary>
+              <ol id="case-memory"><li class="memory-empty">Select a case to view its activity history.</li></ol>
+              <p>Only intent, tool, outcome, and pseudonymous IDs are retained for case memory.</p>
+            </details>
+            <ol id="chat-log" class="chat-log" aria-live="polite"><li class="chat-empty">Your conversation will appear here.</li></ol>
+            <form id="chat-form" class="chat-form">
+              <label class="sr-only" for="chat-case">Scope conversation to case</label>
+              <select id="chat-case"><option value="">No case selected</option></select>
+              <div class="chat-input-row"><label class="sr-only" for="chat-input">Message</label><input id="chat-input" maxlength="500" placeholder="Ask about a dispute, case, or deadline…" autocomplete="off"><button type="submit" class="send-button" aria-label="Send message">↑</button></div>
+              <div class="chat-helper">Case memory is retained only when a case is selected.</div>
+            </form>
+          </article>
+
+          <article class="panel lookup-panel">
+            <div class="panel-heading">
+              <div><div class="eyebrow">AUTHORIZED RECORD TOOLS</div><h2>Record lookup</h2><p>Retrieve scoped transaction, dispute, merchant, or device context.</p></div>
+              <span class="lookup-icon" aria-hidden="true">⌕</span>
+            </div>
+            <form id="lookup-form" class="lookup-form">
+              <label for="lookup-kind">Record type</label>
+              <select id="lookup-kind">
+                <option value="lookup_transaction">Transaction</option>
+                <option value="get_dispute">Dispute</option>
+                <option value="merchant_profile">Merchant profile</option>
+                <option value="device_history">Device history</option>
+              </select>
+              <label for="lookup-id" id="lookup-id-label">Transaction ID</label>
+              <div class="lookup-input-row"><input id="lookup-id" maxlength="128" required autocomplete="off" placeholder="TXN-…"><button type="submit" class="button button-dark">Look up</button></div>
+            </form>
+            <pre id="lookup-output" class="lookup-output" aria-live="polite">Results are authorized for your current session and merchant scope.</pre>
+          </article>
+
+          <article class="panel approvals-panel staff-only" id="approvals">
+            <div class="panel-heading">
+              <div><div class="eyebrow">HUMAN IN THE LOOP</div><h2>Approval queue</h2><p>Consequential actions need an authorized reviewer.</p></div>
+              <div class="approval-tools">
+                <label class="sr-only" for="approval-status">Filter approvals by status</label>
+                <select id="approval-status" class="status-select"><option value="proposed">Proposed</option><option value="approved">Approved</option><option value="executed">Executed</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="reversed">Reversed</option></select>
+                <button type="button" id="proposal-open" class="button button-primary"><span aria-hidden="true">＋</span> New action</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="approvals">
+                <thead><tr><th>Action</th><th>Type / target</th><th>Requested by</th><th>Approvals</th><th>Status</th><th><span class="sr-only">Available actions</span></th></tr></thead>
+                <tbody><tr><td colspan="6" class="table-message">Connect a session to load approvals.</td></tr></tbody>
+              </table>
+            </div>
+            <p id="approval-message" class="approval-message" role="status"></p>
+          </article>
+        </section>
+        <footer class="page-footer"><span>Ledgerline Operations Desk</span><span>Prototype · Local session · Synthetic data</span></footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="proposal-dialog" class="app-dialog" aria-labelledby="proposal-title">
+    <form id="proposal-form" class="dialog-form">
+      <div class="dialog-heading">
+        <div><div class="eyebrow">SIMULATED ACTION WORKFLOW</div><h2 id="proposal-title">Propose an action</h2><p>Every proposal is validated and requires authorized human approval.</p></div>
+        <button type="button" class="dialog-close" data-close-dialog="proposal-dialog" aria-label="Close">×</button>
       </div>
-      <pre id="bench-output" class="output"></pre>
-    </section>
-
-    <section class="panel wide">
-      <h2>Approval queue</h2>
-      <div class="row">
-        <label>Status <select id="approval-status">
-          <option value="proposed">proposed</option><option value="approved">approved</option>
-          <option value="executed">executed</option><option value="rejected">rejected</option>
-          <option value="reversed">reversed</option>
-        </select></label>
-        <button id="approval-refresh">Refresh</button>
+      <div class="dialog-fields">
+        <div class="form-field"><label for="proposal-type">Action type</label><select id="proposal-type" required><option value="payout_hold">Payout hold</option><option value="refund">Refund</option><option value="representment">Representment submission</option></select></div>
+        <div class="form-field"><label for="proposal-target" id="proposal-target-label">Merchant ID</label><input id="proposal-target" required maxlength="64" placeholder="M-123"></div>
+        <div id="proposal-amount-fields" class="form-field-pair">
+          <div class="form-field"><label for="proposal-amount">Amount</label><input id="proposal-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="100.00"></div>
+          <div class="form-field"><label for="proposal-currency">Currency</label><input id="proposal-currency" maxlength="3" pattern="[A-Za-z]{3}" placeholder="INR"></div>
+        </div>
+        <div id="proposal-draft-field" class="form-field" hidden><label for="proposal-draft-id">Completed draft ID</label><input id="proposal-draft-id" maxlength="36" placeholder="UUID from a completed draft"></div>
+        <div class="form-field form-field-wide"><label for="proposal-reason">Reason</label><textarea id="proposal-reason" required minlength="10" maxlength="500" rows="2" placeholder="Explain the operational reason for this proposal"></textarea></div>
+        <div class="form-field form-field-wide"><label for="proposal-impact">Expected impact</label><textarea id="proposal-impact" required minlength="5" maxlength="300" rows="2" placeholder="Describe the expected effect"></textarea></div>
+        <div class="form-field form-field-wide"><label for="proposal-rollback">Rollback plan</label><textarea id="proposal-rollback" required minlength="5" maxlength="300" rows="2" placeholder="Describe how this action can be reversed"></textarea></div>
+        <div class="form-field form-field-wide"><label for="proposal-evidence">Evidence references <span class="optional-label">Optional · comma separated</span></label><input id="proposal-evidence" maxlength="700" placeholder="EVID-000001, COMPLAINT-000001"></div>
+        <div class="form-field form-field-wide"><label for="proposal-case">Related case <span class="optional-label">Optional</span></label><input id="proposal-case" maxlength="64" placeholder="CASE-…"></div>
       </div>
-      <table id="approvals"><thead><tr><th>Action</th><th>Type</th><th>Target</th><th>Requested by</th><th>Approvals</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
-      <p id="approval-message" class="muted" role="status"></p>
-    </section>
-  </main>
+      <p id="proposal-message" class="dialog-message" role="status"></p>
+      <div class="dialog-actions"><button type="button" class="button button-outline" data-close-dialog="proposal-dialog">Cancel</button><button type="submit" id="proposal-submit" class="button button-primary">Submit proposal</button></div>
+      <p class="dialog-footnote">Actions run in a local simulator only. Approval rules and separation of duties are enforced by the API.</p>
+    </form>
+  </dialog>
+
+  <dialog id="action-detail-dialog" class="app-dialog detail-dialog" aria-labelledby="action-detail-title">
+    <div class="dialog-heading">
+      <div><div class="eyebrow">ACTION RECORD</div><h2 id="action-detail-title">Action details</h2><p id="action-detail-subtitle"></p></div>
+      <button type="button" class="dialog-close" data-close-dialog="action-detail-dialog" aria-label="Close">×</button>
+    </div>
+    <div id="action-detail-content" class="detail-content"></div>
+  </dialog>
+
+  <dialog id="decision-dialog" class="app-dialog decision-dialog" aria-labelledby="decision-title">
+    <form id="decision-form" class="dialog-form">
+      <div class="dialog-heading">
+        <div><div class="eyebrow">CONTROLLED ACTION</div><h2 id="decision-title">Review action</h2><p id="decision-subtitle"></p></div>
+        <button type="button" class="dialog-close" data-close-dialog="decision-dialog" aria-label="Close">×</button>
+      </div>
+      <p id="decision-copy" class="decision-copy"></p>
+      <div id="decision-reason-field" class="form-field" hidden><label for="decision-reason">Reason</label><textarea id="decision-reason" minlength="5" maxlength="300" rows="3" placeholder="Enter a reason without sensitive values"></textarea></div>
+      <p id="decision-message" class="dialog-message" role="status"></p>
+      <div class="dialog-actions"><button type="button" class="button button-outline" data-close-dialog="decision-dialog">Cancel</button><button type="submit" id="decision-submit" class="button button-primary">Confirm</button></div>
+      <p class="dialog-footnote">The API records approvals and refusals in the append-only action audit log.</p>
+    </form>
+  </dialog>
 
   <script src="/static/console.js"></script>
 </body>
