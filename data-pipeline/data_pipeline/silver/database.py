@@ -4,6 +4,30 @@ import sqlite3
 from pathlib import Path
 
 
+SCORES_SCHEMA = """
+CREATE TABLE IF NOT EXISTS scores (
+    txn_id TEXT NOT NULL REFERENCES transactions(txn_id),
+    run_id TEXT NOT NULL,
+    rules_version TEXT NOT NULL,
+    model_version TEXT NOT NULL,
+    score REAL NOT NULL CHECK (score >= 0 AND score <= 1),
+    alert INTEGER NOT NULL CHECK (alert IN (0, 1)),
+    reason_codes TEXT NOT NULL,
+    scored_at TEXT NOT NULL,
+    PRIMARY KEY (txn_id, rules_version, model_version)
+);
+
+CREATE INDEX IF NOT EXISTS idx_scores_run
+    ON scores(run_id);
+"""
+
+
+def ensure_scores_table(connection: sqlite3.Connection) -> None:
+    """Create the scores table if it is missing. Safe to call on every run."""
+    connection.executescript(SCORES_SCHEMA)
+    connection.commit()
+
+
 def initialize_database(path: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(path)
     connection.row_factory = sqlite3.Row
@@ -105,5 +129,6 @@ def initialize_database(path: Path) -> sqlite3.Connection:
             ON entity_links(entity_id);
         """
     )
+    connection.executescript(SCORES_SCHEMA)
     connection.commit()
     return connection

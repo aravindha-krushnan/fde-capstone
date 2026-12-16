@@ -98,9 +98,11 @@ Full plan and reasoning: [scoring_plan.md](./scoring_plan.md). Decisions: [ml_de
 - [x] ADR-007 decided 2026-12-16 (option A): `rules_v2` is empty because no candidate passed the training-only criteria. Model refit as `model_v2` on the 15 features. Validation: log loss 0.3119; recall at 25% 73.3% (44 of 60). Test set untouched.
 
 ## Phase 5: Scores table
-- [ ] Add `scores` table to silver: `txn_id`, `run_id`, `rules_version`, `model_version`, `score`, `alert`, `reason_codes` (JSON), `scored_at`.
-- [ ] Primary key `(txn_id, rules_version, model_version)`; `INSERT OR IGNORE`.
-- [ ] Pydantic model validates each row before writing.
+- [x] Add `scores` table to silver: `txn_id`, `run_id`, `rules_version`, `model_version`, `score`, `alert`, `reason_codes` (JSON), `scored_at`. Schema in `silver/database.py` (`SCORES_SCHEMA`, `ensure_scores_table`), with CHECKs on score range and alert values.
+- [x] Primary key `(txn_id, rules_version, model_version)`; `INSERT OR IGNORE` in `scoring/score.py`. A replay keeps the first row; a new model or rule version adds rows.
+- [x] Pydantic model `scoring/models.py` (`ScoreIn`) validates each row before writing. Every score needs at least one reason code (FR-06). Batches are all-or-nothing.
+- [x] Tests: `tests/test_scoring_scores.py` (11 tests): columns and key, replay, invalid rows refused, no value echoed in errors, batch atomicity, unknown transaction refused. Full pipeline suite: 121 tests OK.
+- Note: the committed `database/copilot.sqlite3` does not have the `scores` table yet. It is created on the first write in Phase 6.
 
 ## Phase 6: Commands
 - [ ] `python -m data_pipeline score`: scores all transactions, including live rows.
