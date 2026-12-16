@@ -190,29 +190,29 @@ class ProposalsAndApprovals(ApiCase):
         key = {"idempotency-key": "hold-flow-01"}
         _, action = self.call("POST", "/v1/actions", "analyst.ravi", self.propose_body("hold-flow-01"), key)
         aid = action["action_id"]
-        status, body = self.call("POST", f"/v1/actions/{aid}/approve", "analyst.ravi")
+        status, body = self.call("POST", f"/v1/actions/{aid}/approve", "analyst.ravi", None, {"idempotency-key": "hold-ana-appr"})
         self.assertEqual(status, 403)
         self.assertIn("role", body["error"])
-        status, body = self.call("POST", f"/v1/actions/{aid}/approve", "approver.amit")
+        status, body = self.call("POST", f"/v1/actions/{aid}/approve", "approver.amit", None, {"idempotency-key": "hold-amit-appr"})
         self.assertEqual((status, body["status"]), (200, "proposed"))
-        self.assertEqual(self.call("POST", f"/v1/actions/{aid}/approve", "approver.amit")[0], 403)
-        status, body = self.call("POST", f"/v1/actions/{aid}/approve", "approver.bela")
+        self.assertEqual(self.call("POST", f"/v1/actions/{aid}/approve", "approver.amit", None, {"idempotency-key": "hold-amit-again"})[0], 403)
+        status, body = self.call("POST", f"/v1/actions/{aid}/approve", "approver.bela", None, {"idempotency-key": "hold-bela-appr"})
         self.assertEqual((status, body["status"]), (200, "approved"))
-        status, body = self.call("POST", f"/v1/actions/{aid}/execute", "approver.amit")
+        status, body = self.call("POST", f"/v1/actions/{aid}/execute", "approver.amit", None, {"idempotency-key": "hold-amit-exec"})
         self.assertEqual(status, 200)
         self.assertIn(body["status"], ("executed", "verified"))
 
     def test_requester_cannot_approve_own_action(self):
         _, action = self.call("POST", "/v1/actions", "approver.amit", self.propose_body("self-appr-01"),
                               {"idempotency-key": "self-appr-01"})
-        status, body = self.call("POST", f"/v1/actions/{action['action_id']}/approve", "approver.amit")
+        status, body = self.call("POST", f"/v1/actions/{action['action_id']}/approve", "approver.amit", None, {"idempotency-key": "self-appr-try"})
         self.assertEqual(status, 403)
         self.assertIn("own action", body["error"])
 
     def test_reject_requires_a_reason(self):
         _, action = self.call("POST", "/v1/actions", "analyst.ravi", self.propose_body("reject-0001"),
                               {"idempotency-key": "reject-0001"})
-        status, _ = self.call("POST", f"/v1/actions/{action['action_id']}/reject", "approver.amit", {"reason": "no"})
+        status, _ = self.call("POST", f"/v1/actions/{action['action_id']}/reject", "approver.amit", {"reason": "no"}, {"idempotency-key": "reject-no-reason"})
         self.assertEqual(status, 422)
 
     def test_chat_hold_is_routed_through_approval_and_not_executed(self):

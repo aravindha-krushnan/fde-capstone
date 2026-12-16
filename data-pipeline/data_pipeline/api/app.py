@@ -7,6 +7,8 @@ Contract:
 - POST /v1/actions needs an Idempotency-Key header that matches the body's idempotency_key. Replaying
   the same key with the same proposal returns the existing action; a different proposal under a used
   key is refused by the workflow.
+- The decision routes (POST /v1/actions/{id}/approve, reject, execute, reverse, and the same tools under
+  /v1/tools/) need an Idempotency-Key header. Replays return the stored response; see idempotency.py.
 - Input is validated before any tool runs. Bodies are capped at 16 KiB and must be JSON objects.
 - Errors use fixed reasons. A response never echoes a request value that failed validation.
 """
@@ -21,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..gateway import store
 from ..gateway.gateway import GatewayDenied, handle
-from . import chat
+from . import chat, idempotency
 
 MAX_BODY_BYTES = 16 * 1024
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -44,6 +46,7 @@ CASE_PATH = re.compile(r"^/v1/cases/(CASE-[0-9A-F]{16})$")
 DECISIONS_WITH_REASON = ("reject", "reverse")
 ACTION_TOOL = {"approve": "approve_action", "reject": "reject_action",
                "execute": "execute_action", "reverse": "reverse_action"}
+DECISION_TOOLS = frozenset(ACTION_TOOL.values())
 
 
 class ChatIn(BaseModel):
@@ -177,6 +180,9 @@ def _api(database_path, session_id, method, path, params, headers, body) -> Resp
     if match:
         if method != "POST":
             return _error(405, "method not allowed")
+        failure = _idempotency_header_failure(headers)
+        if failure:
+            return failure
         action_id, decision = match.group(1), match.group(2)
         args: dict[str, Any] = {"action_id": action_id}
         if decision in DECISIONS_WITH_REASON:
@@ -187,7 +193,7 @@ def _api(database_path, session_id, method, path, params, headers, body) -> Resp
                 args["reason"] = ReasonIn(**parsed).reason
             except ValidationError:
                 return _error(422, "reason must be 5 to 300 characters")
-        return _json(200, _call(database_path, session_id, ACTION_TOOL[decision], args))
+        return _write_once(database_path, session_id, path, headers, body, ACTION_TOOL[decision], args)
 
     if path == "/v1/chat":
         if method != "POST":
@@ -225,6 +231,12 @@ def _api(database_path, session_id, method, path, params, headers, body) -> Resp
         parsed, failure = _parse_body(body, headers, required=False)
         if failure:
             return failure
+        if match.group(1) in DECISION_TOOLS:
+            # The same decisions as the action routes, so they get the same idempotency contract.
+            failure = _idempotency_header_failure(headers)
+            if failure:
+                return failure
+            return _write_once(database_path, session_id, path, headers, body, match.group(1), parsed or {})
         # Tools are dispatched by name; the gateway refuses any name it does not know.
         return _json(200, _call(database_path, session_id, match.group(1), parsed or {}))
 
@@ -246,7 +258,52 @@ def _propose(database_path: Path, session_id: str, headers: Mapping[str, str], b
     return _json(201, action)
 
 
+def _idempotency_header_failure(headers: Mapping[str, str]) -> Response | None:
+    key = headers.get("idempotency-key")
+    if key is None:
+        return _error(400, "Idempotency-Key header is required")
+    if not IDEMPOTENCY_KEY.match(key):
+        return _error(422, "Idempotency-Key must be 8 to 64 characters: letters, digits, _ or -")
+    return None
+
+
+def _write_once(
+    database_path: Path,
+    session_id: str,
+    route: str,
+    headers: Mapping[str, str],
+    body: bytes,
+    tool: str,
+    args: dict[str, Any],
+) -> Response:
+    """Run a decision once per Idempotency-Key. Keys are scoped to the session and the route."""
+    key = headers["idempotency-key"]
+    scope = f"{session_id}:{route}"
+    claim = idempotency.claim(database_path, scope, key, body)
+    if claim.state == "replay":
+        return Response(
+            claim.status_code or 200, (claim.response or "").encode("utf-8"),
+            headers={idempotency.REPLAY_HEADER: "true"},
+        )
+    if claim.state == "conflict":
+        return _error(422, "Idempotency-Key was already used for a different request")
+    if claim.state == "unstored":
+        return _error(409, "the original response cannot be replayed")
+    if claim.state == "in_progress":
+        return _error(409, "a request with this Idempotency-Key is still in progress")
+    try:
+        result = _call(database_path, session_id, tool, args)
+    except BaseException:
+        # A refusal or an error changes nothing, so the key is free for a corrected retry.
+        idempotency.release(database_path, scope, key)
+        raise
+    response = _json(200, result)
+    idempotency.finish(database_path, scope, key, 200, response.body.decode("utf-8"))
+    return response
+
+
 def prepare_schema(database_path: Path) -> None:
-    """Create gateway and memory tables once at start-up, so the first request does not race on DDL."""
+    """Create gateway, memory and idempotency tables once at start-up, so requests do not race on DDL."""
     store.connect(database_path).close()
     chat.ensure_memory(database_path)
+    idempotency.ensure_table(database_path)
