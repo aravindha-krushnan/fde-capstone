@@ -27,22 +27,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "data-pipeline"))
+from data_pipeline.silver.names import FIRST_NAMES, LAST_NAMES  # one pool for generator and masker
+
 DEFAULT_BASE = ROOT / "seed_data" / "seed-small-evidence-v3-5000"
 DEFAULT_OUTPUT = ROOT / "seed_data" / "seed-small-evidence-v4"
 REVISION = "customer-names-v4"
 CANARY_COMPLAINT = "COMP-0000001"
 CANARY_NAME = "Qorvelle Testcanary"
-
-FIRST_NAMES = (
-    "Asha", "Bharat", "Chitra", "Dinesh", "Esha", "Farhan", "Geeta", "Harish", "Ishaan", "Jaya",
-    "Karthik", "Lakshmi", "Manoj", "Nandini", "Omar", "Priya", "Rahul", "Sana", "Tarun", "Uma",
-    "Vikram", "Waheeda", "Yash", "Zara", "Anil", "Bindu", "Charu", "Deepak", "Elena", "Gopal",
-)
-LAST_NAMES = (
-    "Iyer", "Menon", "Patel", "Sharma", "Nair", "Reddy", "Khan", "Gupta", "Verma", "Pillai",
-    "Rao", "Joshi", "Mehta", "Kulkarni", "Das", "Bose", "Shetty", "Varma", "Chopra", "Naidu",
-    "Hegde", "Malhotra", "Kapoor", "Desai", "Sen", "Ghosh", "Thomas", "Mathew", "Bhat", "Saxena",
-)
 
 
 def name_for(complaint_id: str) -> tuple[str, str]:
