@@ -1,6 +1,0 @@
-Complaint-ID: COMP-0000048
-Received-At: 2026-11-23T06:00:00Z
-Transaction-ID: TXN-0000048
-Subject: Question about a payment
-
-I am asking about transaction TXN-0000048. Please review the payment status and merchant response.
