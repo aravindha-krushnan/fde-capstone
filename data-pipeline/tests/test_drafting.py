@@ -90,11 +90,12 @@ class DraftingTests(DraftingTestCase):
             amount="31793.33", currency="INR", due_at="2026-12-19T12:00:00Z",
             quotes=[
                 ("COMP-0000009 chunk 0 [0:125]", "I am asking about transaction TXN-0000009"),
-                ("EVID-000026 chunk 0 [0:204]", "Delivery status: confirmed"),
+                # Extract mode stores the PDF text without its trailing newline (203 chars, not 204).
+                ("EVID-000026 chunk 0 [0:203]", "Delivery status: confirmed"),
             ],
         )
         self.assertEqual(result["letter"], expected)
-        self.assertIn('According to EVID-000026 chunk 0 [0:204], "Delivery status: confirmed"', result["letter"])
+        self.assertIn('According to EVID-000026 chunk 0 [0:203], "Delivery status: confirmed"', result["letter"])
 
     def test_insufficient_evidence_gives_no_letter_and_no_model_call(self):
         result = self.draft(dispute="DISP-0000001")

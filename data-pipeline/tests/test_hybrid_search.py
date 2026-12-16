@@ -22,8 +22,8 @@ from data_pipeline.gateway.gateway import handle
 from data_pipeline.search.authz import Principal
 from data_pipeline.search.hybrid import hybrid_search
 from data_pipeline.search.index import rebuild_index
-from data_pipeline.search.query import search
-from data_pipeline.search.vectors import VectorUnavailable, embed
+from data_pipeline.search.query import Filters, search
+from data_pipeline.search.vectors import VectorUnavailable, embed, scored_candidates
 
 
 def _copy_database() -> Path:
@@ -114,18 +114,45 @@ class HybridSearch(unittest.TestCase):
         second = hybrid_search(self.db, "refund policies", principal, k=5)
         self.assertEqual([r["doc_id"] for r in first["results"]], [r["doc_id"] for r in second["results"]])
 
-    def test_missing_vector_index_raises_and_reindex_restores_it(self):
-        # No fallback: a broken vector index is an error, and rebuilding the index recovers it.
+    def _drop_vectors(self) -> Path:
         db = _copy_database()
         c = sqlite3.connect(db)
         c.execute("DROP TABLE search_vectors")
         c.commit()
         c.close()
-        with self.assertRaises(VectorUnavailable):
-            hybrid_search(db, "refund policies", Principal(role="analyst"), k=5)
+        return db
+
+    def test_missing_vector_index_falls_back_to_keyword_only(self):
+        db = self._drop_vectors()
+        principal = Principal(role="analyst")
+        c = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+        try:
+            with self.assertRaises(VectorUnavailable):
+                scored_candidates(c, "1=1", [], "refund policies", 5)
+        finally:
+            c.close()
+        result = hybrid_search(db, "refund policies", principal, k=5)
+        keyword_only = search(db, "refund policies", principal, Filters(), k=5)["results"]
+        self.assertTrue(result["degraded"])
+        self.assertIn("keyword results only", result["degraded_reason"])
+        self.assertEqual([r["doc_id"] for r in result["results"]], [r["doc_id"] for r in keyword_only])
+        self.assertTrue(all(r["match"] == "keyword" for r in result["results"]))
+
+    def test_fallback_keeps_merchant_scope(self):
+        db = self._drop_vectors()
+        principal = Principal(role="merchant_user", merchant_id=self.own_merchant)
+        result = hybrid_search(db, "shipments of parcels", principal, k=5)
+        keyword_only = search(db, "shipments of parcels", principal, Filters(), k=5)["results"]
+        self.assertTrue(result["degraded"])
+        self.assertEqual([r["doc_id"] for r in result["results"]], [r["doc_id"] for r in keyword_only])
+        self.assertTrue(all(r["merchant_id"] in (None, self.own_merchant) for r in result["results"]))
+
+    def test_rebuilding_the_index_restores_hybrid_mode(self):
+        db = self._drop_vectors()
         rebuild_index(db)
         result = hybrid_search(db, "refund policies", Principal(role="analyst"), k=5)
         self.assertEqual(result["mode"], "hybrid")
+        self.assertFalse(result["degraded"])
         self.assertTrue(result["results"])
 
     def test_gateway_search_reports_hybrid_mode_and_match_kind(self):
@@ -134,7 +161,7 @@ class HybridSearch(unittest.TestCase):
         session = store.open_session(db, "analyst.ravi")
         result = handle(db, session, "search_documents", {"query": "refund policies", "k": 3})["result"]
         self.assertEqual(result["mode"], "hybrid")
-        self.assertNotIn("degraded", result)
+        self.assertFalse(result.get("degraded", False))
         self.assertTrue(all(r["match"] in ("keyword", "vector", "both") for r in result["results"]))
 
 

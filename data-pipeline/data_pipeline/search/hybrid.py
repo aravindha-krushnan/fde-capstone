@@ -3,7 +3,9 @@
 - Both rankings run over the same authorised, filtered candidate set (authz.scope_clause and
   query.filter_conditions), so a vector hit can never bypass a scope or visibility rule.
 - Fusion: score = sum over rankings of 1 / (RRF_K + rank). Ties are broken by doc_id.
-- No fallback: if the vector index cannot be read, VectorUnavailable is raised to the caller.
+- Fallback: if the vector index cannot be read (VectorUnavailable), the response is keyword-only
+  with degraded=True. The keyword results were already scoped and filtered, so the fallback adds no
+  access.
 - Each result says which ranking found it: 'keyword', 'vector' or 'both'.
 """
 
@@ -13,7 +15,7 @@ from typing import Any
 
 from .authz import Principal, scope_clause
 from .query import MAX_RESULTS, Filters, filter_conditions, format_result, search
-from .vectors import scored_candidates
+from .vectors import VectorUnavailable, scored_candidates
 
 RRF_K = 60
 POOL = 50
@@ -40,7 +42,10 @@ def hybrid_search(
     connection = sqlite3.connect(f"file:{database_path.as_posix()}?mode=ro", uri=True)
     connection.row_factory = sqlite3.Row
     try:
-        vector_hits = scored_candidates(connection, where_sql, params, query, POOL)
+        try:
+            vector_hits = scored_candidates(connection, where_sql, params, query, POOL)
+        except VectorUnavailable:
+            return _keyword_fallback(keyword, k)
         fused = _fuse(keyword["results"], vector_hits)
         by_id = {r["doc_id"]: r for r in keyword["results"]}
         by_id.update(_fetch_vector_only(connection, [doc_id for doc_id, _ in fused if doc_id not in by_id]))
@@ -56,7 +61,32 @@ def hybrid_search(
         row["match"] = _match_kind(doc_id, keyword["results"], vector_hits)
         results.append(row)
     status = "ok" if results else "no_evidence"
-    return {"status": status, "mode": "hybrid", "results": results, "elapsed_ms": keyword["elapsed_ms"]}
+    return {
+        "status": status,
+        "mode": "hybrid",
+        "degraded": False,
+        "results": results,
+        "elapsed_ms": keyword["elapsed_ms"],
+    }
+
+
+def _keyword_fallback(keyword: dict[str, Any], k: int) -> dict[str, Any]:
+    """Keyword-only answer used when the vector index cannot be read. Same ranking as keyword search."""
+    results = []
+    for rank, row in enumerate(keyword["results"][:k], start=1):
+        item = dict(row)
+        item["score"] = round(1.0 / (RRF_K + rank), 4)
+        item["match"] = "keyword"
+        results.append(item)
+    status = "ok" if results else "no_evidence"
+    return {
+        "status": status,
+        "mode": "hybrid",
+        "degraded": True,
+        "degraded_reason": "vector index unavailable; keyword results only",
+        "results": results,
+        "elapsed_ms": keyword["elapsed_ms"],
+    }
 
 
 def _fuse(keyword_results: list[dict[str, Any]], vector_hits: list[tuple[str, float]]) -> list[tuple[str, float]]:
