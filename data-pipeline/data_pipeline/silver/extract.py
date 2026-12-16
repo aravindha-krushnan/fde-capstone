@@ -22,6 +22,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from .masking import leak_findings
+
 RECONCILE_THRESHOLD = 0.95
 PDF_SUFFIXES = frozenset({".pdf"})
 IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"})
@@ -41,6 +43,13 @@ class Extraction:
 
 def _normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
+
+
+def _comparable(text: str) -> str:
+    """Text for reconciliation only: Markdown symbols and bullets removed. Stored text is not changed."""
+    text = re.sub(r"[#*_|`>]", " ", text)
+    text = re.sub(r"(?m)^\s*[-+]\s+", "", text)
+    return _normalise(text)
 
 
 PDF_HEADER = b"%PDF-"
@@ -101,6 +110,10 @@ def extract_document(
         if ocr is None:
             return _quarantine(document_id, "none", "ocr_unavailable")
         method = "ocr"
+        # A cloud engine must not receive a document whose stored text already shows card or email
+        # content. The check runs before any upload.
+        if expected_text is not None and leak_findings(expected_text):
+            return _quarantine(document_id, method, "sensitive_content_not_uploaded")
         try:
             text = ocr(path)
         except Exception as error:
@@ -114,7 +127,7 @@ def extract_document(
     similarity = None
     if expected_text is not None:
         similarity = round(
-            difflib.SequenceMatcher(None, _normalise(text), _normalise(expected_text)).ratio(), 4
+            difflib.SequenceMatcher(None, _comparable(text), _comparable(expected_text)).ratio(), 4
         )
         if similarity < threshold:
             return _quarantine(document_id, method, "reconciliation_mismatch", similarity)

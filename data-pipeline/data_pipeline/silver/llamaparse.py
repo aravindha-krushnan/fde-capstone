@@ -116,3 +116,13 @@ def parse_stored_document(
         (safe_markdown, document_id),
     )
     return safe_markdown
+
+
+def llamaparse_ocr(path: Path) -> str:
+    """OCR engine for silver/extract.py: parse an image or scanned PDF with LlamaParse (cloud).
+
+    Opt-in. The document is uploaded to LlamaCloud. Use it only on synthetic documents, or on
+    documents whose stored text has no card or email content (extract_document checks this first).
+    Errors are sanitised by parse_document_to_markdown.
+    """
+    return parse_document_to_markdown(path)

@@ -7,8 +7,8 @@ Written for: the project owner and reviewers, as the W2 (OCR and PDF parsing) ev
 | Need | Result |
 |---|---|
 | PDF text extraction | Not installed before this work. `pypdf` 7.4.0 installed into `.venv` from PyPI and pinned in `requirements.txt` as `pypdf>=7.4,<8.0`. Pure Python, no network. |
-| OCR engine for images | **Not available.** `pytesseract` and `easyocr` are not installed. The Tesseract binary is not on PATH. `winget` is available and could install Tesseract, but that is a system-wide install and needs your approval. |
-| Cloud parser | `silver/llamaparse.py` exists. It sends document content to a third party and is not used by this work. |
+| OCR engine for images | **LlamaParse** (the project's existing cloud parser, `silver/llamaparse.py`), chosen by the owner. No local OCR engine is installed, and none is needed. |
+| Cloud parser | LlamaParse uploads each document to LlamaCloud. It is opt-in, and used here only on the synthetic baseline. The key is set in `.env` (checked as a boolean only). |
 
 ## Which documents are affected
 
@@ -24,8 +24,9 @@ The baseline seed (`seed-small`) has the PDF and image evidence. The later revis
 | File type | Files | Status | Reason |
 |---|---:|---|---|
 | PDF | 52 (47 evidence and 5 policies) | ok | extracted, reconciled |
-| PNG | 5 | quarantined | `ocr_unavailable` |
+| PNG | 5 | ok (LlamaParse OCR) | reconciled, similarity 1.0 |
 
+- **PNG through LlamaParse:** all 5 images were uploaded, parsed and reconciled against their expected text. Similarity is 1.0 after Markdown symbols are removed for the comparison only. The stored text keeps the parser's Markdown, which is masked on storage like any other text. The raw Markdown is not identical to the expected text, so the comparison depends on that normalisation. Five images is a small sample.
 - **PDF reconciliation:** every PDF's extracted text matches the seed's expected text in `document_records.jsonl`. Similarity is 1.0 for all 52 (threshold 0.95). This shows the extraction is lossless for these files. It does not show that real merchant PDFs would extract as well.
 - **PNG:** the 5 images are 1100 by 800 pixels, RGB. They are not extracted. The live database still uses the expected text for them, so nothing changes for the existing pipeline.
 
@@ -41,11 +42,11 @@ The baseline seed (`seed-small`) has the PDF and image evidence. The later revis
 
 ## What is not done
 
-- **OCR for the 5 PNG images.** Blocked until an OCR engine is installed. The option is Tesseract through `winget`, followed by `pytesseract`. This needs your approval because it installs software system-wide.
+- **Cloud upload guard coverage.** The guard refuses to send a document whose stored text has card or email content. It checks the stored text, not the image itself. A scanned image that holds a card number but has no stored text would be sent. Real documents need a check on the image or a masked pre-upload step before any upload.
 - **Wiring into the silver build.** The build still reads the pre-extracted text from `document_records.jsonl`. The new module is not yet used by `silver/ingest.py`, so the quarantine rules do not yet stop a bad document from entering the database. That wiring is the next step after the OCR decision.
 - **Build-time OCR of the brief's scale** (200 evidence documents, scanned examples). Not built.
 - **Real merchant PDFs.** Only the synthetic baseline was tested.
 
 ## Status
 
-Phase 1 of W2 (PDF extraction and reconciliation) is built and tested. OCR is blocked pending your decision. Wiring into the build follows that decision.
+Phase 1 of W2 is built and tested: PDF extraction, reconciliation, quarantine, and the LlamaParse image path with the upload guard. Five images were run live through LlamaParse with all five reconciling. Wiring into the silver build is the next step.

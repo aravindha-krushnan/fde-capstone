@@ -1,5 +1,6 @@
 """Local PDF and image extraction with reconciliation and quarantine (W2)."""
 
+import os
 import sys
 import tempfile
 import unittest
@@ -105,6 +106,104 @@ class ExtractionRoutesTests(unittest.TestCase):
         self.assertIsNotNone(result.similarity)
         self.assertLess(result.similarity, 0.95)
         self.assertNotIn("Refund", result.reason)
+
+
+class CloudEngineGuardTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = Path(tempfile.mkdtemp(prefix="w2_guard_"))
+        self.image = self.temp / "EVID-SCAN.png"
+        self.image.write_bytes(b"\x89PNG fake")
+
+    def test_cloud_engine_is_not_called_when_stored_text_has_a_card_number(self):
+        calls = []
+
+        def spy(path):
+            calls.append(path)
+            return "should not be returned"
+
+        result = extract_document(self.image, expected_text="Card 4111 1111 1111 1111 was used.", ocr=spy)
+        self.assertEqual(result.reason, "sensitive_content_not_uploaded")
+        self.assertEqual(calls, [])
+
+    def test_cloud_engine_is_called_for_clean_text(self):
+        calls = []
+        result = extract_document(
+            self.image,
+            expected_text="SYNTHETIC MERCHANT EVIDENCE\nEvidence reference: EVID-000010",
+            ocr=lambda path: calls.append(path) or "# SYNTHETIC MERCHANT EVIDENCE\n\n- Evidence reference: EVID-000010",
+        )
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(len(calls), 1)
+
+    def test_markdown_symbols_do_not_count_as_a_mismatch(self):
+        result = extract_document(
+            self.image,
+            expected_text="Dispute: DISP-0000001\nMerchant record: goods delivered to reception.",
+            ocr=lambda path: "## Dispute: DISP-0000001\n\n- Merchant record: goods *delivered* to reception.",
+        )
+        self.assertEqual(result.status, "ok")
+        self.assertGreaterEqual(result.similarity, 0.95)
+
+
+class LlamaParseAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = Path(tempfile.mkdtemp(prefix="w2_llama_"))
+        self.image = self.temp / "EVID-SCAN.png"
+        self.image.write_bytes(b"\x89PNG fake")
+
+    def _fake_client(self, markdown_pages=None, raise_with=None):
+        from types import SimpleNamespace
+
+        class Files:
+            def create(self, file, purpose):
+                if raise_with:
+                    raise raise_with
+                return SimpleNamespace(id="file-1")
+
+        class Parsing:
+            def parse(self, file_id, tier, version, expand):
+                pages = [SimpleNamespace(markdown=m, success=True) for m in (markdown_pages or [])]
+                return SimpleNamespace(markdown=SimpleNamespace(pages=pages))
+
+        return SimpleNamespace(files=Files(), parsing=Parsing())
+
+    def test_adapter_returns_markdown_from_the_parser(self):
+        from unittest import mock
+
+        from data_pipeline.silver.llamaparse import parse_document_to_markdown
+
+        with mock.patch.dict(os.environ, {"LLAMA_CLOUD_API_KEY": "test-key-not-real"}):
+            markdown = parse_document_to_markdown(
+                self.image, client=self._fake_client(["# Evidence\n\nDelivery confirmed."])
+            )
+        self.assertIn("Delivery confirmed", markdown)
+
+    def test_parser_failure_is_reported_as_type_only(self):
+        from unittest import mock
+
+        from data_pipeline.silver.llamaparse import LlamaParseError, parse_document_to_markdown
+
+        with mock.patch.dict(os.environ, {"LLAMA_CLOUD_API_KEY": "test-key-not-real"}):
+            with self.assertRaises(LlamaParseError) as context:
+                parse_document_to_markdown(
+                    self.image, client=self._fake_client(raise_with=RuntimeError("card 4111 1111 1111 1111"))
+                )
+        self.assertNotIn("4111", str(context.exception))
+
+    def test_extract_records_a_cloud_failure_by_type_only(self):
+        from unittest import mock
+
+        from data_pipeline.silver.llamaparse import LlamaParseError, parse_document_to_markdown
+
+        def engine(path):
+            with mock.patch.dict(os.environ, {"LLAMA_CLOUD_API_KEY": "test-key-not-real"}):
+                return parse_document_to_markdown(
+                    path, client=self._fake_client(raise_with=RuntimeError("card 4111 1111 1111 1111"))
+                )
+
+        result = extract_document(self.image, ocr=engine)
+        self.assertEqual(result.reason, "ocr_error:LlamaParseError")
+        self.assertNotIn("4111", result.reason)
 
 
 @unittest.skipUnless(HAVE_SEED, "seed files are local-only and not provisioned")
