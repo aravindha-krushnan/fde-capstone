@@ -7,6 +7,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from data_pipeline.build import DATABASE_PATH
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from seed_copy import seed_copy  # noqa: E402
 from data_pipeline.scoring.features import (
     FEATURE_NAMES,
     FORBIDDEN_SOURCE_COLUMNS,
@@ -164,7 +167,7 @@ class WindowTests(unittest.TestCase):
 
 class SeedFeatureTests(unittest.TestCase):
     def test_seed_features_are_complete_and_finite(self):
-        table = build_feature_table(DATABASE_PATH)
+        table = build_feature_table(seed_copy())
         self.assertEqual(len(table.txn_ids), 1000)
         self.assertEqual(len(set(table.txn_ids)), 1000)
         self.assertEqual(table.names, FEATURE_NAMES)

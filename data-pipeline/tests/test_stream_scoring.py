@@ -16,6 +16,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from data_pipeline.build import DATABASE_PATH
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from seed_copy import seed_copy  # noqa: E402
 from data_pipeline.scoring.features import build_feature_table
 from data_pipeline.scoring.model import MODEL_PATH
 from data_pipeline.scoring.rules import load_learned_rules, RULES_PATH
@@ -26,9 +29,7 @@ TOL = 1e-9
 
 
 def _copy() -> Path:
-    path = Path(tempfile.mkdtemp()) / "copilot.sqlite3"
-    shutil.copy(DATABASE_PATH, path)
-    return path
+    return seed_copy()
 
 
 def _add_event(path: Path, source_txn: str, txn_id: str, timestamp: str) -> None:

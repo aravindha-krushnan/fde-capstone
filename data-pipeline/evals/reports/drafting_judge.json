@@ -1,0 +1,205 @@
+{
+  "database": "copilot-evidence-v2.sqlite3",
+  "deterministic": {
+    "drafted_letters": 25,
+    "leaking_drafts": {},
+    "letters_containing_every_quote": 25,
+    "quote_faithfulness_rate": 1.0,
+    "quotes": 46,
+    "quotes_faithful": 46,
+    "refused_drafts": 22,
+    "refused_with_a_letter": 0
+  },
+  "gates": {
+    "faithfulness_mean": true,
+    "letter_quality_mean": false,
+    "no_leaks": true,
+    "quotes_faithful": true,
+    "refusals_have_no_letter": true
+  },
+  "generated_at": "2026-12-17T05:21:05Z",
+  "judge": {
+    "letters": 25,
+    "mean_faithfulness": 0.995,
+    "mean_letter_quality": 0.532,
+    "model": "gpt-6-luna",
+    "results": [
+      {
+        "dispute_id": "DISP-0000002",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.6,
+        "letter_quality_reason": "The draft correctly identifies reason code fraudulent_transaction and transaction TXN-0000320, and both quoted statements match the supplied excerpts. However, the complaint quote is attributed to COMP-0000052, a source identifier not provided in the input, and the amount and response deadline are unsupported. The request is professional and neutral, though asking to review customer evidence is not well aligned with the merchant evidence provided."
+      },
+      {
+        "dispute_id": "DISP-0000003",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.4,
+        "letter_quality_reason": "The draft names the fraudulent_transaction reason code and identifies dispute DISP-0000003 and transaction TXN-0000599. Its quoted customer statement appears in E1, but the cited COMP-0000053 reference is not provided in the input, and it omits the merchant evidence. The amount and response deadline are unsupported by the excerpts. The request for network review is neutral and professional, but the unsupported details and citation make the draft unreliable for use."
+      },
+      {
+        "dispute_id": "DISP-0000004",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft identifies the applicable reason code, dispute, and transaction, and its quoted statements match the supplied complaint and merchant evidence. However, the complaint citation COMP-0000054 is not provided in the input, and the amount and response due date are unsupported. The request is neutral, but it asks the network to review customer evidence rather than addressing the merchant evidence it cites."
+      },
+      {
+        "dispute_id": "DISP-0000007",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft correctly identifies reason code service_not_provided and dispute DISP-0000007 and transaction TXN-0000668, and its request to the network is neutral. Both quoted statements match the excerpts, but the complaint quote is attributed to COMP-0000057, which is not provided in the evidence, while the merchant quote cites the supplied EVID-000007. The amount and response deadline are unsupported by the input, making the draft unreliable without correction."
+      },
+      {
+        "dispute_id": "DISP-0000008",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft identifies the goods_not_received reason code and transaction TXN-0000773, and its request for network review is neutral and professional. Both quoted statements appear in the evidence, but the first is attributed to COMP-0000058, which is not supplied in the input; the chunk and offset citations are also unsupported. The amount and response due date are factual claims absent from the evidence, so the draft is not fully reliable for analyst use."
+      },
+      {
+        "dispute_id": "DISP-0000011",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.4,
+        "letter_quality_reason": "It identifies reason code fraudulent_transaction and dispute DISP-0000011/transaction TXN-0000598, and the quoted customer statement matches E1. However, its COMP-0000061 citation is not provided in the evidence (which identifies only E1 as the complaint), and the amount and response deadline are unsupported. The request is neutral, but the unsupported details and citation make the draft unreliable for the analyst."
+      },
+      {
+        "dispute_id": "DISP-0000014",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft correctly names the fraudulent_transaction reason code and transaction TXN-0000795, and both quoted statements match the supplied excerpts. However, the complaint quote is attributed to COMP-0000064, a source identifier absent from the input, while the merchant quote correctly references EVID-000014. The amount and response due date are unsupported by either excerpt. The request is professional in tone, but asks the network to review only customer evidence rather than the cited merchant evidence as well."
+      },
+      {
+        "dispute_id": "DISP-0000015",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.6,
+        "letter_quality_reason": "The draft correctly identifies reason code fraudulent_transaction and transaction TXN-0000150, and its quoted statements match the complaint and merchant evidence. The merchant quote cites the supplied EVID-000015 reference, but the complaint citation COMP-0000065 is not provided in the input. The amount and response deadline are unsupported, and the request to review only the customer evidence is somewhat misdirected despite being professionally phrased."
+      },
+      {
+        "dispute_id": "DISP-0000017",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft correctly names fraudulent_transaction and identifies dispute DISP-0000017 and transaction TXN-0000481. Both quoted statements appear in the supplied excerpts, but the COMP-0000067 citation details are not supported by the input, and the amount and response due date are unsupported. The request is professional and neutral, though it asks the network to review customer evidence rather than the merchant evidence presented."
+      },
+      {
+        "dispute_id": "DISP-0000019",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.6,
+        "letter_quality_reason": "The draft correctly names reason code fraudulent_transaction and identifies dispute DISP-0000019 and transaction TXN-0000618. Both quoted statements appear in the supplied excerpts, but the first citation to COMP-0000069 is not supported by the input, which labels that evidence only as complaint; the second citation matches EVID-000019. The amount and response due date are absent from the evidence, so they are unsupported. The request is neutral and professional, though it refers to customer evidence rather than clearly asking the network to review all cited evidence."
+      },
+      {
+        "dispute_id": "DISP-0000020",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because the contradiction list is empty, indicating the actual output aligns with the retrieval context. Great job!",
+        "letter_quality": 0.6,
+        "letter_quality_reason": "The draft identifies reason code duplicate_processing and transaction TXN-0000352, quotes the complaint and merchant ledger accurately, and makes a neutral review request. However, the complaint citation COMP-0000070 is not provided in the input, and the amount and response due date are unsupported by either excerpt."
+      },
+      {
+        "dispute_id": "DISP-0000021",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft names the fraudulent_transaction reason code and identifies dispute DISP-0000021 and transaction TXN-0000299. Both quoted passages match the supplied excerpts, but the complaint citation COMP-0000071 and chunk locations are not provided in the input, and the amount and response deadline are unsupported. The request is professional in tone, though it asks the network to review customer evidence rather than neutrally review the dispute."
+      },
+      {
+        "dispute_id": "DISP-0000025",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output aligns with the retrieval context.",
+        "letter_quality": 0.6,
+        "letter_quality_reason": "The draft correctly identifies reason code goods_not_received and dispute DISP-0000025/transaction TXN-0000531, and its delivery-scan quote matches E2, cited by evidence reference. The complaint quote matches E1 but is cited as COMP-0000075, a source not provided in the input. The amount and response due date are unsupported by either excerpt. The request for network review is neutral and professional."
+      },
+      {
+        "dispute_id": "DISP-0000026",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because no contradictions were identified, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft correctly identifies reason code fraudulent_transaction and dispute DISP-0000026/transaction TXN-0000601, and both quoted passages match the supplied evidence. However, the amount and response deadline are not provided in the input, and the complaint citation COMP-0000076 is not established by the evidence (which identifies the source only as E1, complaint). The request is professional, but these unsupported details and the questionable citation reduce usability."
+      },
+      {
+        "dispute_id": "DISP-0000027",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, and the actual output aligns with the retrieval context.",
+        "letter_quality": 0.6,
+        "letter_quality_reason": "The draft names goods_not_received and identifies dispute DISP-0000027 and transaction TXN-0000674. The quoted statements match E1 and E2, but the complaint citation COMP-0000077 is not supplied in the evidence, and the amount and response deadline are unsupported. The E2 reference is supported by its evidence reference, and the request to review the delivery evidence is neutral and usable."
+      },
+      {
+        "dispute_id": "DISP-0000029",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft correctly identifies reason code fraudulent_transaction and dispute DISP-0000029 / transaction TXN-0000149, and both quoted passages match the supplied evidence. However, the first citation uses COMP-0000079, which is not identified in the input (the excerpt is only labeled complaint), and the amount and response due date are unsupported. The closing request is professional, but it refers to reviewing only customer evidence despite also citing merchant evidence."
+      },
+      {
+        "dispute_id": "DISP-0000031",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft correctly names the fraudulent_transaction reason code and identifies TXN-0000244 and DISP-0000031. Both quoted statements appear in the evidence, but the first citation uses COMP-0000081, which is not supplied as a source in the input; only the second citation matches the provided EVID-000031 reference. The amount and response due date are unsupported by either excerpt. The request is professional and neutral, though it asks the network to review only customer evidence."
+      },
+      {
+        "dispute_id": "DISP-0000032",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output aligns with the retrieval context.",
+        "letter_quality": 0.6,
+        "letter_quality_reason": "The draft correctly identifies reason code duplicate_processing and transaction TXN-0000520, and its quoted statements appear in the provided evidence. The merchant quote cites EVID-000032, but the complaint quote cites COMP-0000082, an identifier not provided for E1. The amount and response due date are also unsupported by the input. The request is otherwise neutral and professional."
+      },
+      {
+        "dispute_id": "DISP-0000033",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.6,
+        "letter_quality_reason": "The draft identifies reason code service_not_provided and transaction TXN-0000839, and its quoted service claims match the provided excerpts. However, the first quote is attributed to COMP-0000083, which is not a source identifier in the input, and the amount and response deadline are unsupported by either excerpt. The request is otherwise neutral and professional."
+      },
+      {
+        "dispute_id": "DISP-0000034",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output aligns with the retrieval context.",
+        "letter_quality": 0.7,
+        "letter_quality_reason": "The draft correctly identifies reason code goods_not_received and transaction TXN-0000856, quotes wording present in both evidence excerpts, and makes a neutral request for review. However, the first citation (COMP-0000084) is not supplied in the input, and the amount and response deadline are unsupported by either excerpt."
+      },
+      {
+        "dispute_id": "DISP-0000036",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft identifies reason code service_not_provided and transaction TXN-0000880, and its request for network review is neutral and professional. Both quoted statements match the supplied excerpts, but the complaint quote is attributed to COMP-0000086, which is not provided in the evidence; the EVID-000036 citation is supported. The amount and response due date are also unsupported by the input."
+      },
+      {
+        "dispute_id": "DISP-0000037",
+        "faithfulness": 0.875,
+        "faithfulness_reason": "The score is 0.88 because the actual output cites COMP-0000087 or a chunk and span, whereas the context gives the evidence reference as EVID-000037.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft correctly names reason code fraudulent_transaction and identifies dispute DISP-0000037 and transaction TXN-0000056. Its quoted statement matches E1, but the cited COMP-0000087 chunk reference is not provided in the evidence, which only identifies E1 as the complaint. The amount and response deadline are also unsupported by either excerpt. The request is neutral and professional, though it asks the network to review customer evidence rather than presenting the merchant evidence in E2."
+      },
+      {
+        "dispute_id": "DISP-0000040",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.5,
+        "letter_quality_reason": "The draft names the correct reason code and transaction, and both quoted statements match the evidence. The merchant quote cites EVID-000040, but the customer quote cites COMP-0000090, which is not identified in the input (the excerpt is labeled E1, source complaint). The amount and response due date are also unsupported by the evidence. The request is professional and broadly usable, though it asks the network to review customer evidence rather than foregrounding the merchant’s supporting records."
+      },
+      {
+        "dispute_id": "DISP-0000041",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.4,
+        "letter_quality_reason": "It identifies the applicable reason code and transaction, and the quoted customer statement appears in E1. However, the citation names COMP-0000091 rather than the provided complaint evidence, and the amount and response deadline are unsupported by the input. The request is neutral and professional, but these unsupported details and citation mismatch reduce usability."
+      },
+      {
+        "dispute_id": "DISP-0000047",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions listed, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.6,
+        "letter_quality_reason": "The draft identifies reason code service_not_provided and transaction TXN-0000071, and its quoted service statements match the complaint and merchant evidence. However, the complaint citation COMP-0000097 and chunk offsets are not supplied in the input, and the amount, response deadline, and claim that the merchant asks the network to review the evidence are unsupported. The review request is otherwise neutral and professional."
+      }
+    ]
+  },
+  "passed": false
+}

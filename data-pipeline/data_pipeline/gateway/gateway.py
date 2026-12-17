@@ -21,6 +21,7 @@ from pydantic import ValidationError
 
 from ..actions import workflow
 from ..actions.models import ActorIn, ProposalIn
+from ..agents import messaging
 from ..drafting.service import draft_dispute
 from ..drafting.reason_classifier import classify_dispute
 from ..search.authz import AccessDenied, Principal
@@ -85,7 +86,136 @@ def _get_dispute(database_path: Path, principal: Principal, actor: ActorIn, args
     if row is None:
         raise GatewayDenied("unknown dispute")
     _check_merchant(principal, row["merchant_id"])
-    return {key: row[key] for key in row.keys() if key != "merchant_id"}
+    result = {key: row[key] for key in row.keys() if key != "merchant_id"}
+    if principal.role != "merchant_user":
+        # Confirmed-fraud flags are an internal signal: staff see them, merchant users never do.
+        connection = store.connect(database_path)
+        try:
+            result["fraud_flags"] = messaging.flags_for(connection, dispute_id)
+        finally:
+            connection.close()
+    return result
+
+
+def _merchant_risk(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Refund and chargeback anomaly signals. Staff only. Decline rate is not measured (no data).
+
+    With a merchant_id: that merchant's signals (empty if it had no activity in the windows).
+    Without one: coverage counts and the flagged merchants only.
+    """
+    _require_staff(principal)
+    merchant_id = args.get("merchant_id")
+    if merchant_id is not None and (not isinstance(merchant_id, str) or not MERCHANT_ID.match(merchant_id)):
+        raise GatewayDenied("invalid merchant id")
+    from ..merchant_risk.monitor import assess_merchants
+
+    report = assess_merchants(database_path, merchant_id=merchant_id)
+    if merchant_id is None:
+        report["merchants"] = [m for m in report["merchants"] if m["signal"] is not None][:200]
+    return report
+
+
+def _model_drift(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Precision and recall of the fraud model against its frozen reference, weekly. Staff only.
+
+    Degraded metrics are recorded to drift_alerts (once per window and metric). A missing or altered
+    reference is refused.
+    """
+    _require_staff(principal)
+    from ..drift.monitor import DriftError, check
+
+    try:
+        return check(database_path)
+    except DriftError as error:
+        raise GatewayDenied(str(error)) from None
+
+
+def _feedback_summary(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Aggregate counts of analyst decisions and the active alert budget. Staff only. No identifiers."""
+    _require_staff(principal)
+    from ..feedback import loop
+
+    return loop.summary(database_path)
+
+
+def _propose_threshold(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Compute and store a candidate alert budget if the labels support one. Changes nothing until approved."""
+    _require_staff(principal)
+    from ..feedback import loop
+
+    try:
+        return loop.propose(database_path, actor.id)
+    except loop.FeedbackError as error:
+        raise GatewayDenied(str(error)) from None
+
+
+def _list_threshold_candidates(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> list:
+    _require_staff(principal)
+    from ..feedback import loop
+
+    return loop.list_candidates(database_path)
+
+
+def _decide_threshold(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Approve or reject a candidate alert budget. Senior approvers only, never the proposer."""
+    if principal.role != "senior_approver":
+        raise GatewayDenied("role may not decide on this candidate")
+    candidate_id = args.get("candidate_id")
+    if not isinstance(candidate_id, int) or isinstance(candidate_id, bool) or candidate_id < 1:
+        raise GatewayDenied("invalid candidate id")
+    reason = _reason_arg(args)
+    from ..feedback import loop
+
+    try:
+        return loop.decide(database_path, candidate_id, args.get("decision"), actor.id, reason)
+    except loop.FeedbackError as error:
+        raise GatewayDenied(str(error)) from None
+
+
+def _review_case(database_path: Path, principal: Principal, actor: ActorIn, args: dict, session_id: str) -> dict:
+    """Run the four read-only review agents on one case. Staff only. Each agent call is audited through
+    the gateway under the same session. The result is a summary; nothing is decided or sent."""
+    _require_staff(principal)
+    case_id = args.get("case_id")
+    if not isinstance(case_id, str) or not CASE_ID.match(case_id):
+        raise GatewayDenied("invalid case id")
+    from ..agents.orchestrator import review_case
+
+    return review_case(database_path, session_id, case_id)
+
+
+def _ops_metrics(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Operations dashboard aggregates (alerts, case backlog, dispute win rate, deadlines at risk, model
+    cost). Staff only. Aggregates only: no identifiers are returned."""
+    _require_staff(principal)
+    from ..ops.metrics import operations_metrics
+
+    return operations_metrics(database_path)
+
+
+def _decide_case(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Record an analyst's decision on a case. A confirmed fraud decision queues the agent message and
+    delivers it at once, so the related disputes are flagged before the call returns."""
+    _require_staff(principal)
+    case_id = args.get("case_id")
+    if not isinstance(case_id, str) or not CASE_ID.match(case_id):
+        raise GatewayDenied("invalid case id")
+    decision = args.get("decision")
+    if decision not in messaging.DECISIONS:
+        raise GatewayDenied("decision must be confirmed_fraud or false_positive")
+    reason = _reason_arg(args)
+    connection = store.connect(database_path)
+    try:
+        if connection.execute("SELECT 1 FROM cases WHERE case_id = ?", (case_id,)).fetchone() is None:
+            raise GatewayDenied("unknown case")
+    finally:
+        connection.close()
+    try:
+        result = messaging.record_decision(database_path, case_id, decision, actor.id, reason)
+    except messaging.MessagingError as error:
+        raise GatewayDenied(str(error)) from None
+    result["delivery"] = messaging.dispatch(database_path)
+    return result
 
 
 def _search_documents(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
@@ -184,6 +314,36 @@ def _whoami(database_path: Path, principal: Principal, actor: ActorIn, args: dic
     return {"principal_id": actor.id, "role": principal.role, "merchant_scope": principal.merchant_id is not None}
 
 
+def _transaction_score(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Latest score, alert flag and reason codes for one transaction. Staff only.
+
+    The reason codes live in the scores table, not in transactions.reason_codes (which is empty
+    in the current data), so this is the tool that explains a score.
+    """
+    _require_staff(principal)
+    txn_id = args.get("txn_id")
+    if not isinstance(txn_id, str) or not TXN_ID.match(txn_id):
+        raise GatewayDenied("invalid transaction id")
+    connection = store.connect(database_path)
+    try:
+        row = connection.execute(
+            """
+            SELECT s.txn_id, s.score, s.alert, s.reason_codes, s.rules_version, s.model_version
+            FROM scores s WHERE s.txn_id = ? ORDER BY s.scored_at DESC LIMIT 1
+            """,
+            (txn_id,),
+        ).fetchone()
+    finally:
+        connection.close()
+    if row is None:
+        raise GatewayDenied("no score for transaction")
+    return {
+        "txn_id": row["txn_id"], "score": row["score"], "alert": bool(row["alert"]),
+        "reason_codes": json.loads(row["reason_codes"]), "rules_version": row["rules_version"],
+        "model_version": row["model_version"],
+    }
+
+
 def _dispute_queue(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> list[dict]:
     _require_staff(principal)
     window = args.get("window_hours", 48)
@@ -197,6 +357,103 @@ def _dispute_queue(database_path: Path, principal: Principal, actor: ActorIn, ar
         return build_queue(connection, as_of=default_as_of(connection), window_hours=float(window))
     finally:
         connection.close()
+
+
+MERCHANT_ID = re.compile(r"^M-[0-9]{1,12}$")
+DEVICE_ID_MAX_LENGTH = 128
+
+
+def _device_history(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Device and IP events for one device, plus the transactions they touch. Staff only.
+
+    Device identifiers are already tokenised at ingestion; this returns them as stored, never a clear value.
+    """
+    _require_staff(principal)
+    device_id = args.get("device_id")
+    if not isinstance(device_id, str) or not 1 <= len(device_id) <= DEVICE_ID_MAX_LENGTH:
+        raise GatewayDenied("invalid device id")
+    connection = store.connect(database_path)
+    try:
+        events = connection.execute(
+            """
+            SELECT event_id, timestamp, event_type, ip, txn_id
+            FROM device_events WHERE device_id = ? ORDER BY timestamp ASC, event_id ASC LIMIT 500
+            """,
+            (device_id,),
+        ).fetchall()
+        summary = connection.execute(
+            """
+            SELECT COUNT(*) AS txn_count,
+                   COUNT(DISTINCT merchant_id) AS merchant_count,
+                   COUNT(DISTINCT customer_id) AS customer_count,
+                   COUNT(DISTINCT ip) AS ip_count
+            FROM transactions WHERE device_id = ?
+            """,
+            (device_id,),
+        ).fetchone()
+    finally:
+        connection.close()
+    if summary["txn_count"] == 0 and not events:
+        raise GatewayDenied("unknown device")
+    return {
+        "device_id": device_id,
+        "txn_count": summary["txn_count"],
+        "merchant_count": summary["merchant_count"],
+        "customer_count": summary["customer_count"],
+        "ip_count": summary["ip_count"],
+        "events": [{k: row[k] for k in row.keys()} for row in events],
+    }
+
+
+def _merchant_profile(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> dict:
+    """Activity and dispute profile for one merchant. A merchant user sees only their own merchant."""
+    merchant_id = args.get("merchant_id")
+    if not isinstance(merchant_id, str) or not MERCHANT_ID.match(merchant_id):
+        raise GatewayDenied("invalid merchant id")
+    _check_merchant(principal, merchant_id)
+    connection = store.connect(database_path)
+    try:
+        activity = connection.execute(
+            """
+            SELECT COUNT(*) AS txn_count,
+                   COUNT(DISTINCT customer_id) AS customer_count,
+                   SUM(CASE WHEN fraud_score IS NOT NULL AND fraud_score >= 0.5 THEN 1 ELSE 0 END) AS high_score_count
+            FROM transactions WHERE merchant_id = ?
+            """,
+            (merchant_id,),
+        ).fetchone()
+        if activity["txn_count"] == 0:
+            raise GatewayDenied("unknown merchant")
+        methods = connection.execute(
+            "SELECT payment_method, COUNT(*) AS n FROM transactions WHERE merchant_id = ? "
+            "GROUP BY payment_method ORDER BY payment_method",
+            (merchant_id,),
+        ).fetchall()
+        disputes = connection.execute(
+            """
+            SELECT COUNT(*) AS dispute_count,
+                   SUM(CASE WHEN disp.status = 'open' THEN 1 ELSE 0 END) AS open_count,
+                   SUM(CASE WHEN disp.outcome = 'lost' THEN 1 ELSE 0 END) AS lost_count
+            FROM disputes disp JOIN transactions t ON t.txn_id = disp.txn_id
+            WHERE t.merchant_id = ?
+            """,
+            (merchant_id,),
+        ).fetchone()
+    finally:
+        connection.close()
+    profile = {
+        "merchant_id": merchant_id,
+        "txn_count": activity["txn_count"],
+        "customer_count": activity["customer_count"],
+        "payment_methods": {row["payment_method"]: row["n"] for row in methods},
+        "dispute_count": disputes["dispute_count"],
+        "open_dispute_count": disputes["open_count"] or 0,
+        "lost_dispute_count": disputes["lost_count"] or 0,
+    }
+    # Fraud-score counts are investigation detail: staff only, never shown to a merchant user.
+    if principal.role != "merchant_user":
+        profile["high_score_count"] = activity["high_score_count"] or 0
+    return profile
 
 
 def _list_cases(database_path: Path, principal: Principal, actor: ActorIn, args: dict) -> list[dict]:
@@ -317,12 +574,24 @@ TOOLS: dict[str, Callable[..., Any]] = {
     "whoami": _whoami,
     "lookup_transaction": _lookup_transaction,
     "get_dispute": _get_dispute,
+    "device_history": _device_history,
+    "merchant_profile": _merchant_profile,
     "search_documents": _search_documents,
     "dispute_evidence": _dispute_evidence,
     "classify_dispute": _classify_dispute,
     "draft_dispute": _draft,
     "propose_action": _propose_action,
     "dispute_queue": _dispute_queue,
+    "transaction_score": _transaction_score,
+    "decide_case": _decide_case,
+    "merchant_risk": _merchant_risk,
+    "model_drift": _model_drift,
+    "ops_metrics": _ops_metrics,
+    "review_case": _review_case,
+    "feedback_summary": _feedback_summary,
+    "propose_threshold": _propose_threshold,
+    "list_threshold_candidates": _list_threshold_candidates,
+    "decide_threshold": _decide_threshold,
     "list_cases": _list_cases,
     "case_detail": _case_detail,
     "list_actions": _list_actions,
@@ -333,6 +602,8 @@ TOOLS: dict[str, Callable[..., Any]] = {
     "reveal_card_data": _reveal_card_data,
     "unmask": _unmask,
 }
+# Handlers that run further gateway calls for the same session, so they also receive the session id.
+SESSION_TOOLS = frozenset({"review_case"})
 
 
 def handle(database_path: Path, session_id: str, tool: str, args: dict | None = None) -> dict:
@@ -361,7 +632,10 @@ def handle(database_path: Path, session_id: str, tool: str, args: dict | None = 
         try:
             if handler is None:
                 raise GatewayDenied("unknown tool")
-            result = handler(database_path, principal, actor, args)
+            if tool in SESSION_TOOLS:
+                result = handler(database_path, principal, actor, args, session_id)
+            else:
+                result = handler(database_path, principal, actor, args)
         except (GatewayDenied, workflow.WorkflowError) as error:
             reason = str(error)
             store.audit(connection, actor.id, actor.role, tool, "denied", reason)

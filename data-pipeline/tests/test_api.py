@@ -296,7 +296,18 @@ class Validation(ApiCase):
         self.assertEqual(self.call("POST", "/v1/chat", "analyst.ravi", raw=b"{" + b"x" * 17000)[0], 413)
 
     def test_console_files_are_served_with_security_headers_from_transport(self):
-        self.assertEqual(self.call("GET", "/static/console.js")[0], 200)
+        status, page = self.call("GET", "/")
+        self.assertEqual(status, 200)
+        for control in ("lookup-form", "proposal-dialog", "decision-dialog", "case-memory", "action-detail-dialog"):
+            self.assertIn(f'id="{control}"', page)
+        status, script = self.call("GET", "/static/console.js")
+        self.assertEqual(status, 200)
+        for workflow in ("lookupRecord", "submitProposal", "submitDecision", "showActionDetail", "loadCaseMemory"):
+            self.assertIn(workflow, script)
+        status, stylesheet = self.call("GET", "/static/console.css")
+        self.assertEqual(status, 200)
+        self.assertIn(".app-dialog", stylesheet)
+        self.assertIn(".lookup-form", stylesheet)
         self.assertEqual(self.call("GET", "/static/../../secrets")[0], 404)
 
 

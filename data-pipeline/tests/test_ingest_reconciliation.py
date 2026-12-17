@@ -22,8 +22,11 @@ class Reconciliation(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         c = sqlite3.connect(f"file:{DATABASE_PATH.as_posix()}?mode=ro", uri=True)
+        # Seed rows only: the live database also holds LIVE- transactions from a later sync.
         cls.counts = {t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
-                      for t in ("transactions", "disputes", "complaints", "device_events", "documents")}
+                      for t in ("disputes", "complaints", "device_events", "documents")}
+        cls.counts["transactions"] = c.execute(
+            "SELECT COUNT(*) FROM transactions WHERE txn_id NOT LIKE 'LIVE-%'").fetchone()[0]
         c.close()
 
     def _lines(self, name):

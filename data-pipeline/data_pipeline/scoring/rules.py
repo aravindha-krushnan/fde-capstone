@@ -27,8 +27,8 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from ..build import DATABASE_PATH
 from .features import FeatureTable, build_feature_table, check_feature_names
-from .split import HASH_PATH as SPLIT_HASH_PATH
-from .split import SPLIT_PATH, SPLIT_VERSION, load_seed_rows, verify_split
+from .split import SPLIT_PATH, load_seed_rows, verify_split
+from .versions import V2, ScoringVersion
 
 RULES_VERSION = "rules_v2"
 RULES_PATH = SPLIT_PATH.parent / f"{RULES_VERSION}.json"
@@ -235,21 +235,21 @@ def load_learned_rules(rules_path: Path = RULES_PATH) -> list[LearnedRule]:
     ]
 
 
-def _train_ids(split_path: Path) -> tuple[set[str], str]:
+def _train_ids(split_path: Path) -> tuple[set[str], str, str]:
     document = json.loads(split_path.read_text(encoding="utf-8"))
     train = {txn for txn, s in document["assignments"].items() if s == "train"}
-    return train, document["assignments_sha256"]
+    return train, document["assignments_sha256"], document["split_version"]
 
 
-def _selection(database_path: Path, split_path: Path) -> dict[str, Any]:
-    train, split_sha = _train_ids(split_path)
-    labels = {txn: fraud for txn, _, fraud in load_seed_rows(database_path)}
+def _selection(database_path: Path, split_path: Path, version: ScoringVersion = V2) -> dict[str, Any]:
+    train, split_sha, split_version = _train_ids(split_path)
+    labels = {txn: fraud for txn, _, fraud in load_seed_rows(database_path, version.seed_run)}
     table = build_feature_table(database_path)
     kept, report = select_rules(table, train, labels)
     return {
-        "rules_version": RULES_VERSION,
+        "rules_version": version.rules_version,
         "features_version": "features_v1",
-        "split_version": SPLIT_VERSION,
+        "split_version": split_version,
         "split_assignments_sha256": split_sha,
         "criteria": {
             "train_fire_cap": TRAIN_FIRE_CAP,
@@ -273,17 +273,21 @@ def _selection(database_path: Path, split_path: Path) -> dict[str, Any]:
 
 def write_rules(
     database_path: Path = DATABASE_PATH,
-    split_path: Path = SPLIT_PATH,
-    rules_path: Path = RULES_PATH,
-    hash_path: Path = RULES_HASH_PATH,
+    split_path: Path | None = None,
+    rules_path: Path | None = None,
+    hash_path: Path | None = None,
+    version: ScoringVersion = V2,
 ) -> dict[str, Any]:
-    """Run the selection on training rows and freeze rules_v2. Refuses to overwrite."""
+    """Run the selection on training rows and freeze the rules. Refuses to overwrite."""
+    split_path = split_path or version.split_path
+    rules_path = rules_path or version.rules_path
+    hash_path = hash_path or version.rules_hash_path
     if rules_path.exists() or hash_path.exists():
         raise FileExistsError(f"{rules_path.name} already exists. The rules are frozen; create a new version.")
-    problems = verify_split(database_path, split_path, SPLIT_HASH_PATH)
+    problems = verify_split(database_path, split_path, version.split_hash_path, seed_run=version.seed_run)
     if problems:
         raise ValueError("split does not verify; refusing to select rules: " + "; ".join(problems))
-    document = _selection(database_path, split_path)
+    document = _selection(database_path, split_path, version)
     rules_path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(document, indent=2, sort_keys=True) + "\n"
     rules_path.write_text(text, encoding="utf-8", newline="\n")
@@ -294,11 +298,15 @@ def write_rules(
 
 def verify_rules(
     database_path: Path = DATABASE_PATH,
-    split_path: Path = SPLIT_PATH,
-    rules_path: Path = RULES_PATH,
-    hash_path: Path = RULES_HASH_PATH,
+    split_path: Path | None = None,
+    rules_path: Path | None = None,
+    hash_path: Path | None = None,
+    version: ScoringVersion = V2,
 ) -> list[str]:
     """Problems with the frozen rules; empty means the selection re-runs to the same result."""
+    split_path = split_path or version.split_path
+    rules_path = rules_path or version.rules_path
+    hash_path = hash_path or version.rules_hash_path
     if not rules_path.exists() or not hash_path.exists():
         return [f"{rules_path.name} or its hash file is missing."]
     problems: list[str] = []
@@ -307,7 +315,9 @@ def verify_rules(
         problems.append("rules file hash does not match the recorded SHA-256 (file changed).")
 
     stored = json.loads(rules_path.read_text(encoding="utf-8"))
-    rederived = _selection(database_path, split_path)
+    rederived = _selection(database_path, split_path, version)
+    if stored.get("rules_version") != version.rules_version:
+        problems.append("rules file is for a different rules version.")
     if stored.get("split_assignments_sha256") != rederived["split_assignments_sha256"]:
         problems.append("rules were selected from a different split.")
     if stored.get("candidates") != rederived["candidates"]:

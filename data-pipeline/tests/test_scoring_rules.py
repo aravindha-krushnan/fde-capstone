@@ -8,6 +8,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from data_pipeline.build import DATABASE_PATH
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from seed_copy import seed_copy  # noqa: E402
 from data_pipeline.scoring.features import FeatureTable, build_feature_table
 from data_pipeline.scoring.rules import (
     RULE_SPECS,
@@ -113,7 +116,7 @@ class RuleBehaviourTests(unittest.TestCase):
 class SeedRuleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.table = build_feature_table(DATABASE_PATH)
+        cls.table = build_feature_table(seed_copy())  # Seed rows only; the live LIVE- rows are not in the seed.
         cls.train = {t for t, s in json.loads(SPLIT_PATH.read_text(encoding="utf-8"))["assignments"].items()
                      if s == "train"}
 

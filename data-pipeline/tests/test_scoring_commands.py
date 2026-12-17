@@ -9,7 +9,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from data_pipeline.build import DATABASE_PATH
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from seed_copy import seed_copy  # noqa: E402
 from data_pipeline.scoring.evaluate import (
     FINAL_KEY,
     RERUN_KEY,
@@ -68,8 +69,7 @@ class AlertBudgetTests(unittest.TestCase):
 class _CopyTestCase(unittest.TestCase):
     def setUp(self):
         self.temp = Path(tempfile.mkdtemp())
-        self.db = self.temp / "copilot.sqlite3"
-        shutil.copy(DATABASE_PATH, self.db)
+        self.db = seed_copy(self.temp)
 
     def tearDown(self):
         shutil.rmtree(self.temp)

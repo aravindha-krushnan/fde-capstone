@@ -20,10 +20,11 @@ from typing import Any
 from ..build import DATABASE_PATH
 from ..silver.writer import set_metadata
 from .features import build_feature_table
-from .model import MODEL_PATH, _labels_and_splits, verify_model
-from .rules import RULES_PATH, RULES_VERSION, load_learned_rules, verify_rules
+from .model import _labels_and_splits, verify_model
+from .rules import load_learned_rules, verify_rules
 from .score import alert_set, compute_scores
-from .split import SPLIT_PATH, verify_split
+from .split import verify_split
+from .versions import V2, ScoringVersion
 
 EVALUATION_BUDGETS = (0.10, 0.20, 0.25, 0.30)
 HEADLINE_BUDGET = 0.25
@@ -68,23 +69,32 @@ def budget_metrics(
     return entry, flagged
 
 
-def _verify_inputs(database_path: Path) -> list[str]:
-    return verify_split(database_path, SPLIT_PATH) + verify_rules(database_path) + verify_model(database_path)
+def _verify_inputs(database_path: Path, version: ScoringVersion = V2) -> list[str]:
+    return (
+        verify_split(database_path, version.split_path, version.split_hash_path, seed_run=version.seed_run)
+        + verify_rules(database_path, version=version)
+        + verify_model(database_path, version=version)
+    )
 
 
 def evaluate_split(
     which: str,
     model_document: dict[str, Any],
     database_path: Path = DATABASE_PATH,
-    split_path: Path = SPLIT_PATH,
-    rules_path: Path = RULES_PATH,
+    split_path: Path | None = None,
+    rules_path: Path | None = None,
+    version: ScoringVersion = V2,
 ) -> dict[str, Any]:
     """Metrics for one split. Nothing is written."""
     if which not in SETS:
         raise ValueError(f"unknown split {which!r}")
+    if which == "test" and not version.allow_test_split:
+        raise ValueError(f"the test split is not read for {version.rules_version} (ADR-014).")
+    split_path = split_path or version.split_path
+    rules_path = rules_path or version.rules_path
     table = build_feature_table(database_path)
     rules = load_learned_rules(rules_path)
-    labels, assignment = _labels_and_splits(split_path, database_path)
+    labels, assignment = _labels_and_splits(split_path, database_path, version.seed_run)
     rings = _ring_labels(database_path)
 
     results = compute_scores(table, model_document, rules)
@@ -136,14 +146,17 @@ def run_evaluate(
     final: bool = False,
     rerun: bool = False,
     database_path: Path = DATABASE_PATH,
+    version: ScoringVersion = V2,
 ) -> dict[str, Any]:
     """Verify the frozen inputs, evaluate one split, and record the one-time test run."""
+    if which == "test" and not version.allow_test_split:
+        raise ValueError(f"the test split is not read for {version.rules_version} (ADR-014).")
     if which == "test" and not final:
         raise ValueError("the test split is evaluated only with --final (one-time report).")
-    problems = _verify_inputs(database_path)
+    problems = _verify_inputs(database_path, version)
     if problems:
         raise ValueError("frozen inputs do not verify; refusing to evaluate: " + "; ".join(problems))
-    model_document = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
+    model_document = json.loads(version.model_path.read_text(encoding="utf-8"))
 
     recorded = None
     if which == "test":
@@ -159,7 +172,7 @@ def run_evaluate(
             )
         recorded = row[0] if row else None
 
-    result = evaluate_split(which, model_document, database_path)
+    result = evaluate_split(which, model_document, database_path, version=version)
     if which != "test":
         return result
 
@@ -167,7 +180,7 @@ def run_evaluate(
     record = {
         "recorded_at": stamp,
         "model_version": model_document["model_version"],
-        "rules_version": RULES_VERSION,
+        "rules_version": version.rules_version,
         "result": result,
     }
     connection = sqlite3.connect(database_path)

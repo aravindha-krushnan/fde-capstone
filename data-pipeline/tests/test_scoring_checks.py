@@ -17,7 +17,8 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from data_pipeline.build import DATABASE_PATH
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from seed_copy import seed_copy  # noqa: E402
 from data_pipeline.scoring.evaluate import budget_metrics
 from data_pipeline.scoring.score import run_score
 
@@ -92,8 +93,7 @@ class IndependenceTests(unittest.TestCase):
     def test_scoring_runs_with_sockets_disabled(self):
         temp = Path(tempfile.mkdtemp())
         try:
-            db = temp / "copilot.sqlite3"
-            shutil.copy(DATABASE_PATH, db)
+            db = seed_copy(temp)
             connection = sqlite3.connect(db)
             connection.execute("DROP TABLE IF EXISTS scores")
             connection.commit()

@@ -27,13 +27,13 @@ from sklearn.metrics import log_loss
 
 from ..build import DATABASE_PATH
 from .features import FEATURES_VERSION, FeatureTable, build_feature_table
-from .rules import RULES_HASH_PATH, RULES_PATH, RULES_VERSION, LearnedRule, load_learned_rules, rule_matrix, verify_rules
-from .split import HASH_PATH as SPLIT_HASH_PATH
-from .split import SPLIT_PATH, SPLIT_VERSION, load_seed_rows, verify_split
+from .rules import RULES_PATH, LearnedRule, load_learned_rules, rule_matrix, verify_rules
+from .split import SPLIT_PATH, load_seed_rows, verify_split
+from .versions import V2, ScoringVersion
 
-MODEL_VERSION = "model_v2"
-MODEL_PATH = SPLIT_PATH.parent / f"{MODEL_VERSION}.json"
-MODEL_HASH_PATH = SPLIT_PATH.parent / f"{MODEL_VERSION}.sha256"
+MODEL_VERSION = V2.model_version
+MODEL_PATH = V2.model_path
+MODEL_HASH_PATH = V2.model_hash_path
 C_GRID = (0.01, 0.1, 1.0, 10.0)
 TOLERANCE = 1e-6
 
@@ -51,8 +51,10 @@ def model_matrix(table: FeatureTable, rules: Sequence[LearnedRule]) -> dict[str,
     }
 
 
-def _labels_and_splits(split_path: Path, database_path: Path) -> tuple[dict[str, int], dict[str, str]]:
-    labels = {txn: fraud for txn, _, fraud in load_seed_rows(database_path)}
+def _labels_and_splits(
+    split_path: Path, database_path: Path, seed_run: Path = V2.seed_run
+) -> tuple[dict[str, int], dict[str, str]]:
+    labels = {txn: fraud for txn, _, fraud in load_seed_rows(database_path, seed_run)}
     assignment = json.loads(split_path.read_text(encoding="utf-8"))["assignments"]
     return labels, assignment
 
@@ -125,25 +127,28 @@ def fit_training_parameters(
 
 def fit_model_v1(
     database_path: Path = DATABASE_PATH,
-    split_path: Path = SPLIT_PATH,
-    rules_path: Path = RULES_PATH,
+    split_path: Path | None = None,
+    rules_path: Path | None = None,
+    version: ScoringVersion = V2,
 ) -> dict[str, Any]:
     """Select C on validation, fit on training, and return the full model document."""
+    split_path = split_path or version.split_path
+    rules_path = rules_path or version.rules_path
     table = build_feature_table(database_path)
     rules = load_learned_rules(rules_path)
     names = model_columns(table, rules)
     matrix = model_matrix(table, rules)
-    labels, assignment = _labels_and_splits(split_path, database_path)
+    labels, assignment = _labels_and_splits(split_path, database_path, version.seed_run)
 
     C, losses = select_c(matrix, labels, assignment)
     parameters = fit_training_parameters(matrix, labels, assignment, C)
     split_doc = json.loads(split_path.read_text(encoding="utf-8"))
     return {
-        "model_version": MODEL_VERSION,
+        "model_version": version.model_version,
         "features_version": FEATURES_VERSION,
-        "rules_version": RULES_VERSION,
+        "rules_version": version.rules_version,
         "rules_file_sha256": hashlib.sha256(rules_path.read_bytes()).hexdigest(),
-        "split_version": SPLIT_VERSION,
+        "split_version": split_doc["split_version"],
         "split_assignments_sha256": split_doc["assignments_sha256"],
         "method": "logistic regression (lbfgs), standardised inputs, fit on training split",
         "selection": {"metric": "validation log loss", "grid": list(C_GRID), "losses": losses},
@@ -199,20 +204,25 @@ def explain(
 
 def write_model(
     database_path: Path = DATABASE_PATH,
-    split_path: Path = SPLIT_PATH,
-    rules_path: Path = RULES_PATH,
-    model_path: Path = MODEL_PATH,
-    hash_path: Path = MODEL_HASH_PATH,
+    split_path: Path | None = None,
+    rules_path: Path | None = None,
+    model_path: Path | None = None,
+    hash_path: Path | None = None,
+    version: ScoringVersion = V2,
 ) -> dict[str, Any]:
-    """Fit and freeze model_v1. Refuses to overwrite. Requires verified split and rules."""
+    """Fit and freeze the model. Refuses to overwrite. Requires verified split and rules."""
+    split_path = split_path or version.split_path
+    rules_path = rules_path or version.rules_path
+    model_path = model_path or version.model_path
+    hash_path = hash_path or version.model_hash_path
     if model_path.exists() or hash_path.exists():
         raise FileExistsError(f"{model_path.name} already exists. The model is frozen; create a new version.")
-    problems = verify_split(database_path, split_path, SPLIT_HASH_PATH) + verify_rules(
-        database_path, split_path, rules_path, RULES_HASH_PATH
+    problems = verify_split(database_path, split_path, version.split_hash_path, seed_run=version.seed_run) + verify_rules(
+        database_path, split_path, rules_path, version.rules_hash_path, version
     )
     if problems:
         raise ValueError("inputs do not verify; refusing to fit: " + "; ".join(problems))
-    document = fit_model_v1(database_path, split_path, rules_path)
+    document = fit_model_v1(database_path, split_path, rules_path, version)
     model_path.parent.mkdir(parents=True, exist_ok=True)
     model_path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     file_hash = hashlib.sha256(model_path.read_bytes()).hexdigest()
@@ -222,12 +232,17 @@ def write_model(
 
 def verify_model(
     database_path: Path = DATABASE_PATH,
-    split_path: Path = SPLIT_PATH,
-    rules_path: Path = RULES_PATH,
-    model_path: Path = MODEL_PATH,
-    hash_path: Path = MODEL_HASH_PATH,
+    split_path: Path | None = None,
+    rules_path: Path | None = None,
+    model_path: Path | None = None,
+    hash_path: Path | None = None,
+    version: ScoringVersion = V2,
 ) -> list[str]:
     """Problems with the frozen model; empty means it re-fits to the same parameters."""
+    split_path = split_path or version.split_path
+    rules_path = rules_path or version.rules_path
+    model_path = model_path or version.model_path
+    hash_path = hash_path or version.model_hash_path
     if not model_path.exists() or not hash_path.exists():
         return [f"{model_path.name} or its hash file is missing."]
     problems: list[str] = []
@@ -236,7 +251,9 @@ def verify_model(
         problems.append("model file hash does not match the recorded SHA-256 (file changed).")
 
     stored = json.loads(model_path.read_text(encoding="utf-8"))
-    refit = fit_model_v1(database_path, split_path, rules_path)
+    if stored.get("model_version") != version.model_version:
+        problems.append("model file is for a different model version.")
+    refit = fit_model_v1(database_path, split_path, rules_path, version)
     if stored["feature_names"] != refit["feature_names"]:
         problems.append("feature columns differ from the current features and rules.")
     if stored["C"] != refit["C"]:
@@ -256,15 +273,20 @@ def verify_model(
 def evaluate_on_split(
     document: Mapping[str, Any],
     database_path: Path = DATABASE_PATH,
-    split_path: Path = SPLIT_PATH,
-    rules_path: Path = RULES_PATH,
+    split_path: Path | None = None,
+    rules_path: Path | None = None,
     which: str = "validation",
+    version: ScoringVersion = V2,
 ) -> dict[str, Any]:
     """Log loss and score summary for one split. Reporting only; not used to tune anything."""
+    split_path = split_path or version.split_path
+    rules_path = rules_path or version.rules_path
+    if which == "test" and not version.allow_test_split:
+        raise ValueError(f"the test split is not read for {version.rules_version} (ADR-014).")
     table = build_feature_table(database_path)
     rules = load_learned_rules(rules_path)
     matrix = model_matrix(table, rules)
-    labels, assignment = _labels_and_splits(split_path, database_path)
+    labels, assignment = _labels_and_splits(split_path, database_path, version.seed_run)
     ids, X, y = _split_arrays(matrix, labels, assignment, which)
     scores = predict_proba(document, {t: matrix[t] for t in ids})
     p = np.array([scores[t] for t in ids])

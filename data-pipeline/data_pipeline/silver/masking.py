@@ -27,9 +27,60 @@ build rather than reaching it.
 """
 
 import re
+from functools import lru_cache
 
 from .names import KNOWN_FULL_NAME_PATTERN, name_token
 from .tokenize import _key as _token_key
+
+NER_MODEL = "en_core_web_sm"
+
+
+class NerUnavailable(RuntimeError):
+    """The name-recognition model cannot be loaded. Masking fails closed rather than skipping names."""
+
+
+@lru_cache(maxsize=1)
+def _ner_model():
+    try:
+        import spacy
+
+        return spacy.load(NER_MODEL, disable=["tagger", "parser", "attribute_ruler", "lemmatizer"])
+    except Exception as error:  # the type name only; the message is not kept
+        raise NerUnavailable(f"name model not loaded: {type(error).__name__}") from None
+
+
+# Salutation and closing words the name model sometimes labels as a person. Generic words only:
+# brand and organisation names are NOT listed here, and remain a known precision limit.
+NOT_A_PERSON_WORDS = frozenset(
+    {"dear", "hello", "hi", "greetings", "regards", "sincerely", "thanks", "thank", "sir", "madam",
+     "yours", "faithfully", "cheers", "best", "kind"}
+)
+
+
+def _is_person_span(phrase: str) -> bool:
+    # Two or three words only: a first name alone cannot be tied to one customer, so it is not
+    # tokenised (same rule as the greeting). Every word must be alphabetic, which keeps hex
+    # digests out, and no word may be a generic salutation or a non-name from NOT_A_NAME.
+    words = [word.strip(",.:;!?") for word in phrase.split()]
+    if not 2 <= len(words) <= 3:
+        return False
+    if not all(word.replace("'", "").replace("-", "").isalpha() and word[0].isupper() for word in words):
+        return False
+    if any(word.casefold() in NOT_A_PERSON_WORDS or word in NOT_A_NAME for word in words):
+        return False
+    return True
+
+
+def person_spans(text: str) -> list[tuple[int, int]]:
+    """Character spans the name model labels as a person in running prose, after a generic filter."""
+    if not text:
+        return []
+    doc = _ner_model()(text)
+    return [
+        (ent.start_char, ent.end_char)
+        for ent in doc.ents
+        if ent.label_ == "PERSON" and _is_person_span(ent.text)
+    ]
 
 # Card-number-shaped values (13-19 digits, optional spaces or hyphens).
 PAN_PATTERN = re.compile(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)")
@@ -121,6 +172,19 @@ def _is_name(phrase: str) -> bool:
 
 
 def mask_names(text: str) -> str:
+    # Rules first (greeting, sign-off, known pool), then the name model on what remains, so its
+    # character offsets are taken from the text it is replacing.
+    text = _mask_structural_names(text)
+    spans = person_spans(text)
+    if not spans:
+        return text
+    key = _token_key()
+    for start, end in sorted(spans, reverse=True):
+        text = text[:start] + name_token(text[start:end], key) + text[end:]
+    return text
+
+
+def _mask_structural_names(text: str) -> str:
     structural = any(_is_name(m.group(2)) for m in GREETING_PATTERN.finditer(text)) or any(
         _is_name(m.group(2)) for m in SIGNOFF_PATTERN.finditer(text)
     )
@@ -149,7 +213,9 @@ def leak_names(text: str) -> bool:
     for match in SIGNOFF_PATTERN.finditer(text):
         if _is_name(match.group(2)):
             return True
-    return KNOWN_FULL_NAME_PATTERN.search(text) is not None
+    if KNOWN_FULL_NAME_PATTERN.search(text) is not None:
+        return True
+    return bool(person_spans(text))
 
 
 def mask_text(text: str) -> str:

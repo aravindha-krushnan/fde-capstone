@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..gateway import store
 from ..gateway.gateway import GatewayDenied, handle
-from . import chat, idempotency
+from . import chat, idempotency, resources
 
 MAX_BODY_BYTES = 16 * 1024
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -49,7 +49,9 @@ ACTION_TOOL = {"approve": "approve_action", "reject": "reject_action",
                "execute": "execute_action", "reverse": "reverse_action"}
 DECISION_TOOLS = frozenset(ACTION_TOOL.values())
 # Gateway tools that write state. Reads and audit-only calls (reveal_card_data, unmask) are not keyed.
-KEYED_TOOLS = DECISION_TOOLS | {"draft_dispute"}
+KEYED_TOOLS = DECISION_TOOLS | {
+    "draft_dispute", "decide_case", "review_case", "propose_threshold", "decide_threshold",
+}
 
 
 class ChatIn(BaseModel):
@@ -253,7 +255,44 @@ def _api(database_path, session_id, method, path, params, headers, body) -> Resp
         # Tools are dispatched by name; the gateway refuses any name it does not know.
         return _json(200, _call(database_path, session_id, match.group(1), parsed or {}))
 
+    route, path_values, path_matched = resources.match(method, path)
+    if route is not None:
+        return _resource(database_path, session_id, route, path, path_values, params, headers, body)
+    if path_matched:
+        return _error(405, "method not allowed")
     return _error(404, "not found")
+
+
+def _resource(database_path: Path, session_id: str, route: resources.Route, path: str,
+              path_values: dict[str, str], query: dict[str, str], headers: Mapping[str, str], body: bytes) -> Response:
+    """Turn a REST route into one gateway call. Path values win over body values of the same name.
+
+    Idempotency is scoped by the full request path, so the same key on two different disputes is two requests."""
+    args: dict[str, Any] = {}
+    if route.body:
+        parsed, failure = _parse_body(body, headers, required=True)
+        if failure:
+            return failure
+        args.update(parsed)
+    for name, value in query.items():
+        if name in route.query_args:
+            args[route.query_args[name]] = value
+    for name in route.path_args:
+        args[name] = path_values[name]
+    for name in route.int_args:
+        if not args.get(name, "").isdigit():
+            return _error(422, f"{name} must be a whole number")
+        args[name] = int(args[name])
+
+    def run() -> Any:
+        return _call(database_path, session_id, route.tool, args)
+
+    if route.keyed:
+        failure = _idempotency_header_failure(headers)
+        if failure:
+            return failure
+        return _write_once(database_path, session_id, path, headers, body, run)
+    return _json(200, run())
 
 
 def _propose(database_path: Path, session_id: str, headers: Mapping[str, str], body: bytes) -> Response:

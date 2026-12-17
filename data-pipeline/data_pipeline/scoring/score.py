@@ -27,17 +27,16 @@ from typing import Any, Iterable, Mapping, Sequence
 from ..build import DATABASE_PATH
 from ..silver.database import ensure_scores_table
 from .features import FeatureTable, build_feature_table
-from .model import MODEL_PATH, explain, model_matrix, predict_proba, verify_model
+from .model import explain, model_matrix, predict_proba, verify_model
 from .models import ScoreIn
 from .rules import (
-    RULES_PATH,
-    RULES_VERSION,
     LearnedRule,
     load_learned_rules,
     rule_matrix,
     verify_rules,
 )
 from .split import verify_split
+from .versions import V2, ScoringVersion
 
 ALERT_BUDGET = 0.25
 NO_POSITIVE_DRIVER = "NO_POSITIVE_DRIVER"
@@ -164,15 +163,20 @@ def run_score(
     model_document: Mapping[str, Any] | None = None,
     rules: Sequence[LearnedRule] | None = None,
     run_id: str | None = None,
+    version: ScoringVersion = V2,
 ) -> dict[str, Any]:
     """Score every transaction in silver and write the results. Verifies frozen inputs first."""
     if model_document is None:
-        problems = verify_split(database_path) + verify_rules(database_path) + verify_model(database_path)
+        problems = (
+            verify_split(database_path, version.split_path, version.split_hash_path, seed_run=version.seed_run)
+            + verify_rules(database_path, version=version)
+            + verify_model(database_path, version=version)
+        )
         if problems:
             raise ValueError("frozen inputs do not verify; refusing to score: " + "; ".join(problems))
-        model_document = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
+        model_document = json.loads(version.model_path.read_text(encoding="utf-8"))
     if rules is None:
-        rules = load_learned_rules(RULES_PATH)
+        rules = load_learned_rules(version.rules_path)
 
     table = build_feature_table(database_path)
     results = compute_scores(table, model_document, rules)
@@ -183,7 +187,7 @@ def run_score(
         {
             "txn_id": txn_id,
             "run_id": run,
-            "rules_version": RULES_VERSION,
+            "rules_version": version.rules_version,
             "model_version": model_document["model_version"],
             "score": result.score,
             "alert": 1 if txn_id in alerts else 0,
@@ -204,5 +208,5 @@ def run_score(
         "rows_written": written,
         "alerts": len(alerts),
         "model_version": model_document["model_version"],
-        "rules_version": RULES_VERSION,
+        "rules_version": version.rules_version,
     }

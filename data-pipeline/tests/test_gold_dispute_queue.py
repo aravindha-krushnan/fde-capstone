@@ -182,6 +182,8 @@ class DisputeQueueTests(unittest.TestCase):
             "evidence_count",
             "overdue",
             "demo_priority",
+            "priority_tier",
+            "priority_reason",
         }
         for row in rows:
             self.assertLessEqual(set(row), allowed)
@@ -202,11 +204,79 @@ class StarterSeedQueueTests(unittest.TestCase):
             connection.close()
 
         self.assertEqual(len(rows), 40)
-        due_values = [row["due_at"] for row in rows]
-        self.assertEqual(due_values, sorted(due_values))
+        tiers = [row["priority_tier"] for row in rows]
+        self.assertEqual(tiers, sorted(tiers), "queue must be grouped by priority tier")
+        for tier in set(tiers):
+            due_values = [row["due_at"] for row in rows if row["priority_tier"] == tier]
+            self.assertEqual(due_values, sorted(due_values), f"tier {tier} must be in due-date order")
         self.assertTrue(all(row["status"] == "open" for row in rows))
         self.assertTrue(any(row["demo_priority"] for row in rows))
         self.assertTrue(all("card_token" not in row and "ip" not in row for row in rows))
+
+
+class PriorityRuleTests(unittest.TestCase):
+    """PRIORITY_RULE: overdue, then in-window without evidence, then in-window with evidence, then later."""
+
+    def setUp(self):
+        self._temporary = tempfile.TemporaryDirectory()
+        self.db_path = Path(self._temporary.name) / "copilot.sqlite3"
+        connection = initialize_database(self.db_path)
+        disputes = [
+            # In window, due earlier than the others, but evidence on file: tier 2.
+            _dispute("DISP-WITH-EVIDENCE", "TXN-1", "2026-12-14T13:00:00Z", evidence=["E1"]),
+            # In window, no evidence, due later than the one above: tier 1, so it ranks first.
+            _dispute("DISP-NO-EVIDENCE", "TXN-2", "2026-12-14T20:00:00Z", evidence=[]),
+            # Overdue, with evidence: tier 0.
+            _dispute("DISP-OVERDUE", "TXN-3", "2026-12-14T06:00:00Z", evidence=["E9"]),
+            # After the window: tier 3.
+            _dispute("DISP-LATER", "TXN-4", "2026-12-20T00:00:00Z"),
+        ]
+        for txn_id in ("TXN-1", "TXN-2", "TXN-3", "TXN-4"):
+            insert_transaction(connection, _transaction(txn_id))
+        for dispute in disputes:
+            insert_dispute(connection, dispute)
+        set_metadata(connection, "as_of", "2026-12-14T12:00:00Z")
+        connection.commit()
+        connection.close()
+
+    def tearDown(self):
+        self._temporary.cleanup()
+
+    def _queue(self, **kwargs):
+        connection = open_readonly(self.db_path)
+        try:
+            return build_queue(connection, **kwargs)
+        finally:
+            connection.close()
+
+    def test_tier_order_overrides_due_date_order(self):
+        rows = self._queue(as_of=AS_OF)
+        self.assertEqual(
+            [row["dispute_id"] for row in rows],
+            ["DISP-OVERDUE", "DISP-NO-EVIDENCE", "DISP-WITH-EVIDENCE", "DISP-LATER"],
+        )
+        self.assertEqual([row["priority_tier"] for row in rows], [0, 1, 2, 3])
+        self.assertEqual(rows[1]["priority_reason"], "due inside the window, no evidence on file")
+
+    def test_limit_applies_after_ranking(self):
+        rows = self._queue(as_of=AS_OF, limit=2)
+        self.assertEqual([row["dispute_id"] for row in rows], ["DISP-OVERDUE", "DISP-NO-EVIDENCE"])
+
+    def test_at_risk_count_matches_demo_priority_flags(self):
+        from data_pipeline.gold.dispute_queue import at_risk_count
+
+        rows = self._queue(as_of=AS_OF)
+        self.assertEqual(at_risk_count(rows), 3)
+        self.assertEqual(at_risk_count(rows), sum(1 for row in rows if row["demo_priority"]))
+
+    def test_tier_function_truth_table(self):
+        from data_pipeline.gold.dispute_queue import priority_tier
+
+        self.assertEqual(priority_tier(True, True, 0), 0)
+        self.assertEqual(priority_tier(True, True, 3), 0)
+        self.assertEqual(priority_tier(False, True, 0), 1)
+        self.assertEqual(priority_tier(False, True, 1), 2)
+        self.assertEqual(priority_tier(False, False, 0), 3)
 
 
 if __name__ == "__main__":

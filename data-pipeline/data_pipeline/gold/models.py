@@ -69,6 +69,9 @@ class QueueItem(BaseModel):
     evidence_count: int = Field(ge=0)
     overdue: bool
     demo_priority: bool
+    # Configured priority tier (see gold/dispute_queue.py PRIORITY_RULE). 0 is the most urgent.
+    priority_tier: int = Field(ge=0, le=3)
+    priority_reason: NonEmpty
 
     @model_validator(mode="after")
     def _overdue_is_inside_window(self) -> "QueueItem":

@@ -30,7 +30,12 @@ def _sync_message(database_path: Path = DATABASE_PATH) -> str:
 
 def _build_command(args: argparse.Namespace) -> int:
     ocr = None
-    if args.ocr == "llamaparse":
+    if args.ocr == "tesseract":
+        # Local OCR: no network call. Needs the Tesseract program installed (see silver/tesseract.py).
+        from .silver.tesseract import tesseract_ocr
+
+        ocr = tesseract_ocr
+    elif args.ocr == "llamaparse":
         # Cloud OCR: uploads images and scanned PDFs to LlamaCloud. Opt-in, synthetic data only.
         from .silver.llamaparse import llamaparse_ocr
 
@@ -101,18 +106,25 @@ def _split_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _scoring_version(args: argparse.Namespace):
+    from .scoring.versions import BY_NAME
+
+    return BY_NAME[getattr(args, "scoring", "v2")]
+
+
 def _rules_command(args: argparse.Namespace) -> int:
     from .scoring.rules import verify_rules, write_rules
 
+    version = _scoring_version(args)
     if args.check:
-        problems = verify_rules(args.db)
+        problems = verify_rules(args.db, version=version)
         if problems:
             for problem in problems:
                 print(f"PROBLEM: {problem}")
             return 1
-        print("Frozen rules verified: hash and thresholds re-derive from the training split.")
+        print(f"Frozen {version.rules_version} verified: hash and thresholds re-derive from the training split.")
         return 0
-    document = write_rules(args.db)
+    document = write_rules(args.db, version=version)
     for rule in document["rules"]:
         print(
             f"{rule['name']}: fires when {rule['feature']} >= {rule['threshold']} "
@@ -125,15 +137,16 @@ def _rules_command(args: argparse.Namespace) -> int:
 def _model_command(args: argparse.Namespace) -> int:
     from .scoring.model import verify_model, write_model
 
+    version = _scoring_version(args)
     if args.check:
-        problems = verify_model(args.db)
+        problems = verify_model(args.db, version=version)
         if problems:
             for problem in problems:
                 print(f"PROBLEM: {problem}")
             return 1
-        print("Frozen model verified: hash and parameters re-fit from the training split.")
+        print(f"Frozen {version.model_version} verified: hash and parameters re-fit from the training split.")
         return 0
-    document = write_model(args.db)
+    document = write_model(args.db, version=version)
     print(f"C selected on validation: {document['C']} (validation log loss by C: {document['selection']['losses']})")
     print(f"Fitted on {document['train_rows']} training rows ({document['train_fraud']} fraud).")
     print("Model written once. Regenerating it is refused.")
@@ -143,7 +156,7 @@ def _model_command(args: argparse.Namespace) -> int:
 def _score_command(args: argparse.Namespace) -> int:
     from .scoring.score import run_score
 
-    result = run_score(args.db)
+    result = run_score(args.db, version=_scoring_version(args))
     print(
         f"Scored {result['rows_scored']} transactions in {result['run_id']} "
         f"({result['model_version']}, {result['rules_version']}): "
@@ -155,7 +168,7 @@ def _score_command(args: argparse.Namespace) -> int:
 def _score_pending_command(args: argparse.Namespace) -> int:
     from .scoring.stream import score_pending
 
-    result = score_pending(args.db)
+    result = score_pending(args.db, version=_scoring_version(args))
     print(
         f"{result['run_id']}: {result['pending']} unscored transactions, {result['written']} written in "
         f"{result['elapsed_seconds']} s (per event p50 {result['p50_ms']} ms, p99 {result['p99_ms']} ms)."
@@ -167,7 +180,9 @@ def _evaluate_command(args: argparse.Namespace) -> int:
     from .scoring.evaluate import FinalEvaluationAlreadyRun, run_evaluate
 
     try:
-        result = run_evaluate(args.split, final=args.final, rerun=args.rerun, database_path=args.db)
+        result = run_evaluate(
+            args.split, final=args.final, rerun=args.rerun, database_path=args.db, version=_scoring_version(args)
+        )
     except FinalEvaluationAlreadyRun as error:
         print(f"REFUSED: {error}")
         return 2
@@ -324,6 +339,87 @@ def _draft_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _model_drift_freeze_command(args: argparse.Namespace) -> int:
+    import json
+
+    from .drift.monitor import DriftError, freeze_reference
+
+    try:
+        document = freeze_reference(args.db)
+    except (DriftError, OSError) as error:
+        print(f"Refused: {error}.", file=sys.stderr)
+        return 1
+    print(json.dumps(document, indent=2, sort_keys=True))
+    return 0
+
+
+def _model_drift_command(args: argparse.Namespace) -> int:
+    import json
+
+    from .gateway import store
+    from .gateway.gateway import handle
+
+    try:
+        session_id = store.open_session(args.db, args.principal)
+        result = handle(args.db, session_id, "model_drift", {})["result"]
+    except PermissionError as error:  # GatewayDenied and an inactive principal both land here.
+        print(f"Refused: {error}.", file=sys.stderr)
+        return 1
+    print(json.dumps(result, indent=2, sort_keys=True, default=str))
+    return 0
+
+
+def _merchant_risk_command(args: argparse.Namespace) -> int:
+    import json
+
+    from .gateway import store
+    from .gateway.gateway import handle
+
+    try:
+        session_id = store.open_session(args.db, args.principal)
+        params = {"merchant_id": args.merchant} if args.merchant else {}
+        result = handle(args.db, session_id, "merchant_risk", params)["result"]
+    except PermissionError as error:  # GatewayDenied and an inactive principal both land here.
+        print(f"Refused: {error}.", file=sys.stderr)
+        return 1
+    print(json.dumps(result, indent=2, sort_keys=True, default=str))
+    return 0
+
+
+def _case_decide_command(args: argparse.Namespace) -> int:
+    import json
+
+    from .gateway import store
+    from .gateway.gateway import handle
+
+    try:
+        session_id = store.open_session(args.db, args.principal)
+        result = handle(args.db, session_id, "decide_case", {
+            "case_id": args.case_id, "decision": args.decision, "reason": args.reason,
+        })["result"]
+    except PermissionError as error:  # GatewayDenied and an inactive principal both land here.
+        print(f"Refused: {error}.", file=sys.stderr)
+        return 1
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+def _case_review_command(args: argparse.Namespace) -> int:
+    import json
+
+    from .agents.orchestrator import review_case
+    from .gateway import store
+
+    try:
+        session_id = store.open_session(args.db, args.principal)
+        result = review_case(args.db, session_id, args.case_id)
+    except PermissionError as error:  # GatewayDenied and an inactive principal both land here.
+        print(f"Refused: {error}.", file=sys.stderr)
+        return 1
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
 def _dispute_evidence_command(args: argparse.Namespace) -> int:
     from .search.authz import AccessDenied
     from .search.evidence import dispute_evidence
@@ -464,8 +560,9 @@ def build_parser() -> argparse.ArgumentParser:
              "records: legacy, use the seed's pre-extracted text.",
     )
     build.add_argument(
-        "--ocr", choices=("none", "llamaparse"), default="none",
+        "--ocr", choices=("none", "tesseract", "llamaparse"), default="none",
         help="OCR for images in extract mode. none (default): images are quarantined. "
+             "tesseract: local OCR, no network. "
              "llamaparse: upload to LlamaCloud (opt-in, synthetic data only).",
     )
     build.set_defaults(handler=_build_command)
@@ -488,27 +585,32 @@ def build_parser() -> argparse.ArgumentParser:
     split.add_argument("--version", choices=("split_v1", "split_v2"), default="split_v1")
     split.add_argument("--check", action="store_true", help="Verify the existing split.")
     split.set_defaults(handler=_split_command)
+    scoring_help = "Scoring version: v2 (1,000-row seed, default) or v3 (5,000-row seed, split_v2; ADR-014)."
     rules = subparsers.add_parser(
         "rules",
-        help="Learn and freeze rules_v1 from the training split once, or verify with --check.",
+        help="Learn and freeze the rules once for a scoring version, or verify with --check.",
     )
     rules.add_argument("--db", type=Path, default=DATABASE_PATH)
+    rules.add_argument("--scoring", choices=("v2", "v3"), default="v2", help=scoring_help)
     rules.add_argument("--check", action="store_true", help="Verify the existing rules.")
     rules.set_defaults(handler=_rules_command)
     model = subparsers.add_parser(
         "model",
-        help="Fit and freeze model_v1 on the training split once, or verify it with --check.",
+        help="Fit and freeze the model once for a scoring version, or verify it with --check.",
     )
     model.add_argument("--db", type=Path, default=DATABASE_PATH)
+    model.add_argument("--scoring", choices=("v2", "v3"), default="v2", help=scoring_help)
     model.add_argument("--check", action="store_true", help="Verify the existing model.")
     model.set_defaults(handler=_model_command)
     score = subparsers.add_parser("score", help="Score every transaction and write the scores table.")
     score.add_argument("--db", type=Path, default=DATABASE_PATH)
+    score.add_argument("--scoring", choices=("v2", "v3"), default="v2", help=scoring_help)
     score.set_defaults(handler=_score_command)
     score_pending = subparsers.add_parser(
         "score-pending", help="Score live transactions that have no score yet (real-time catch-up, idempotent)."
     )
     score_pending.add_argument("--db", type=Path, default=DATABASE_PATH)
+    score_pending.add_argument("--scoring", choices=("v2", "v3"), default="v2", help=scoring_help)
     score_pending.set_defaults(handler=_score_pending_command)
     evaluate = subparsers.add_parser(
         "evaluate",
@@ -518,6 +620,7 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--final", action="store_true", help="Required for the test split (one-time).")
     evaluate.add_argument("--rerun", action="store_true", help="Allow a second test run; it is logged.")
     evaluate.add_argument("--db", type=Path, default=DATABASE_PATH)
+    evaluate.add_argument("--scoring", choices=("v2", "v3"), default="v2", help=scoring_help)
     evaluate.set_defaults(handler=_evaluate_command)
     links = subparsers.add_parser(
         "links",
@@ -570,6 +673,45 @@ def build_parser() -> argparse.ArgumentParser:
     evidence_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
     _add_principal_arguments(evidence_parser)
     evidence_parser.set_defaults(handler=_dispute_evidence_command)
+
+    review_parser = subparsers.add_parser(
+        "case-review", help="Multi-agent review of one case, run as the named principal (read-only)."
+    )
+    review_parser.add_argument("case_id")
+    review_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
+    review_parser.add_argument("--principal", required=True, help="Principal ID of the requesting analyst.")
+    review_parser.set_defaults(handler=_case_review_command)
+
+    decide_parser = subparsers.add_parser(
+        "case-decide", help="Record an analyst decision on a case. confirmed_fraud flags related open disputes."
+    )
+    decide_parser.add_argument("case_id")
+    decide_parser.add_argument("--decision", required=True, choices=("confirmed_fraud", "false_positive"))
+    decide_parser.add_argument("--reason", required=True)
+    decide_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
+    decide_parser.add_argument("--principal", required=True, help="Principal ID of the deciding analyst.")
+    decide_parser.set_defaults(handler=_case_decide_command)
+
+    risk_parser = subparsers.add_parser(
+        "merchant-risk", help="Refund and chargeback anomaly signals per merchant (staff only; declines not measured)."
+    )
+    risk_parser.add_argument("--merchant", help="One merchant ID. Without it, the flagged merchants and coverage.")
+    risk_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
+    risk_parser.add_argument("--principal", required=True, help="Principal ID of the requesting analyst.")
+    risk_parser.set_defaults(handler=_merchant_risk_command)
+
+    freeze_parser = subparsers.add_parser(
+        "model-drift-freeze", help="Freeze the drift reference (once): model_v2 on split_v1 validation."
+    )
+    freeze_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
+    freeze_parser.set_defaults(handler=_model_drift_freeze_command)
+
+    drift_parser = subparsers.add_parser(
+        "model-drift", help="Weekly precision and recall against the frozen reference; records degradation (staff only)."
+    )
+    drift_parser.add_argument("--db", type=Path, default=DATABASE_PATH)
+    drift_parser.add_argument("--principal", required=True, help="Principal ID of the requesting analyst.")
+    drift_parser.set_defaults(handler=_model_drift_command)
 
     eval_parser = subparsers.add_parser("eval-retrieval", help="Golden-set retrieval metrics on the seed.")
     eval_parser.add_argument("--db", type=Path, default=DATABASE_PATH)

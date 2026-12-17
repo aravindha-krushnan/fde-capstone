@@ -73,6 +73,7 @@ The IP rule has the strongest training signal, but it is the duplicate that deci
 
 ## Related
 
+- [ADR-014](./ADR-014-rules-v3-and-model-v3-on-split-v2.md): the same criteria applied to `split_v2` (rules_v3, model_v3). Its outcome is also empty.
 - [ADR-004](./ADR-004-rules-as-model-features.md): rules as model features.
 - [ADR-005](./ADR-005-data-split.md): the split and its known limitation.
 - `docs/ml_understanding.md`: plain-language disclosure of the exploratory statistics.

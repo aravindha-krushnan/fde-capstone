@@ -47,6 +47,33 @@ def default_as_of(connection: sqlite3.Connection) -> datetime:
     return parse_utc(row["value"])
 
 
+PRIORITY_RULE = (
+    "Configured, not validated: 0 = overdue; 1 = due inside the window with no evidence on file; "
+    "2 = due inside the window with evidence on file; 3 = due after the window. "
+    "Within a tier, earlier due date first, then dispute_id. Amount is not part of the rule."
+)
+PRIORITY_REASONS = {
+    0: "overdue",
+    1: "due inside the window, no evidence on file",
+    2: "due inside the window, evidence on file",
+    3: "due after the window",
+}
+
+
+def priority_tier(overdue: bool, demo_priority: bool, evidence_count: int) -> int:
+    """Tier for one open dispute under PRIORITY_RULE."""
+    if overdue:
+        return 0
+    if demo_priority:
+        return 1 if evidence_count == 0 else 2
+    return 3
+
+
+def at_risk_count(queue: list[dict[str, Any]]) -> int:
+    """Disputes overdue or due inside the window. The copilot's deadline answer uses the same flag."""
+    return sum(1 for item in queue if item["demo_priority"])
+
+
 def build_queue(
     connection: sqlite3.Connection,
     *,
@@ -54,7 +81,7 @@ def build_queue(
     window_hours: float = DEFAULT_WINDOW_HOURS,
     limit: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Return open disputes ordered by source due date, with demo priority flags.
+    """Return open disputes in priority order (PRIORITY_RULE), with demo priority flags.
 
     Arguments are validated by QueueRequest; each row read from SQLite is
     validated by QueueSourceRow; each output row is validated by QueueItem.
@@ -68,19 +95,21 @@ def build_queue(
         else default_as_of(connection)
     )
 
+    # No SQL LIMIT: the limit applies after ranking, so it cannot drop a higher-priority tier.
     sql = (
         f"SELECT {', '.join(QUEUE_COLUMNS)} FROM disputes "
         "WHERE status = ? ORDER BY due_at ASC, dispute_id ASC"
     )
     parameters: list[Any] = ["open"]
-    if request.limit is not None:
-        sql += " LIMIT ?"
-        parameters.append(request.limit)
 
-    queue: list[dict[str, Any]] = []
+    ranked: list[tuple[int, datetime, str, dict[str, Any]]] = []
     for row in connection.execute(sql, parameters):
         source = QueueSourceRow.model_validate(dict(row))
         hours_until_due = (source.due_at - now) / timedelta(hours=1)
+        overdue = hours_until_due < 0
+        demo_priority = hours_until_due <= request.window_hours
+        evidence_count = len(source.evidence_refs)
+        tier = priority_tier(overdue, demo_priority, evidence_count)
         item = QueueItem(
             dispute_id=source.dispute_id,
             txn_id=source.txn_id,
@@ -89,12 +118,16 @@ def build_queue(
             received_at=row["received_at"],
             due_at=row["due_at"],
             hours_until_due=round(hours_until_due, 1),
-            evidence_count=len(source.evidence_refs),
-            overdue=hours_until_due < 0,
-            demo_priority=hours_until_due <= request.window_hours,
+            evidence_count=evidence_count,
+            overdue=overdue,
+            demo_priority=demo_priority,
+            priority_tier=tier,
+            priority_reason=PRIORITY_REASONS[tier],
         )
-        queue.append(item.model_dump())
-    return queue
+        ranked.append((tier, source.due_at, source.dispute_id, item.model_dump()))
+    ranked.sort(key=lambda entry: (entry[0], entry[1], entry[2]))
+    queue = [entry[3] for entry in ranked]
+    return queue[: request.limit] if request.limit is not None else queue
 
 
 def format_table(rows: list[dict[str, Any]]) -> str:

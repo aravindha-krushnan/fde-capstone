@@ -1,0 +1,205 @@
+{
+  "database": "copilot-evidence-v2.sqlite3",
+  "deterministic": {
+    "drafted_letters": 25,
+    "leaking_drafts": {},
+    "letters_containing_every_quote": 25,
+    "quote_faithfulness_rate": 1.0,
+    "quotes": 46,
+    "quotes_faithful": 46,
+    "refused_drafts": 22,
+    "refused_with_a_letter": 0
+  },
+  "gates": {
+    "faithfulness_mean": true,
+    "letter_quality_mean": true,
+    "no_leaks": true,
+    "quotes_faithful": true,
+    "refusals_have_no_letter": true
+  },
+  "generated_at": "2026-12-17T05:34:03Z",
+  "judge": {
+    "letters": 25,
+    "mean_faithfulness": 1.0,
+    "mean_letter_quality": 0.916,
+    "model": "gpt-6-luna",
+    "results": [
+      {
+        "dispute_id": "DISP-0000002",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft accurately states the permitted dispute ID, reason code, transaction, amount, and response due date. Both quotations match the evidence excerpts and include valid citation IDs (COMP-0000052 and EVID-000002). It asks for network review in neutral, professional language and adds no unsupported facts."
+      },
+      {
+        "dispute_id": "DISP-0000003",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.7,
+        "letter_quality_reason": "It correctly states the permitted dispute ID, reason code, transaction, amount/currency, and response due date. The quotation matches E1 and uses its valid citation ID. The request is professional and asks the network to review the dispute, but it frames the merchant as asking review of the customer’s evidence and omits the provided merchant evidence, making the representment less useful."
+      },
+      {
+        "dispute_id": "DISP-0000004",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.8,
+        "letter_quality_reason": "The draft correctly states the provided dispute ID, reason code, transaction, amount, currency, and due date. Both quoted passages match the evidence and use valid citation IDs. It makes a neutral review request, but inaccurately calls the cited material “customer evidence” even though one citation is merchant evidence."
+      },
+      {
+        "dispute_id": "DISP-0000007",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft accurately states reason code service_not_provided, dispute DISP-0000007, transaction TXN-0000668, amount 3353.22 INR, and the provided response due date. Both quoted passages match the evidence and use the supplied citation IDs COMP-0000057 and EVID-000007. The request for network review is neutral and professional, with no invented or altered transaction facts."
+      },
+      {
+        "dispute_id": "DISP-0000008",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft accurately names the dispute, reason code, transaction, amount, and response due date from the record. Both quoted passages match the evidence excerpts and include valid citation IDs. It makes a neutral, professional request for network review without adding unsupported transaction facts."
+      },
+      {
+        "dispute_id": "DISP-0000011",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.8,
+        "letter_quality_reason": "The draft correctly names reason code fraudulent_transaction and transaction TXN-0000598, and uses the provided dispute ID, amount, currency, and response due date without altering them. Its quote matches E1 and carries the valid citation COMP-0000061 with the specified chunk and range. The request is neutral, though asking the network to review the customer’s evidence rather than presenting the merchant evidence makes the representment less persuasive and somewhat less useful."
+      },
+      {
+        "dispute_id": "DISP-0000014",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output aligns with the retrieval context.",
+        "letter_quality": 0.9,
+        "letter_quality_reason": "The draft correctly states the provided dispute ID, reason code, transaction, amount, and response due date. Both quoted passages match the evidence and use valid citation IDs. The review request is professional, but calling the cited material “customer evidence” is inaccurate because it also cites merchant evidence."
+      },
+      {
+        "dispute_id": "DISP-0000015",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions listed, so the actual output aligns with the retrieval context. Great job!",
+        "letter_quality": 0.8,
+        "letter_quality_reason": "The draft correctly states the provided dispute ID, reason code, transaction, amount, and due date. Both quoted passages match the evidence and use the valid citation IDs. It makes a professional review request, but calls the cited material “customer evidence” even though EVID-000015 is merchant evidence, making that description inaccurate."
+      },
+      {
+        "dispute_id": "DISP-0000017",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.9,
+        "letter_quality_reason": "The draft correctly states the permitted dispute ID, reason code, transaction, amount, and response due date. Both quoted passages match E1 and E2 and use valid citation IDs. It makes a professional review request, though calling the cited material only “customer evidence” is imprecise because it also cites merchant evidence."
+      },
+      {
+        "dispute_id": "DISP-0000019",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.9,
+        "letter_quality_reason": "The draft accurately states the supplied dispute ID, reason code, transaction, amount, currency, and response due date. Both quoted passages match E1 and E2 and include valid citation IDs. It makes a neutral request for network review; describing the cited material as customer evidence is slightly imprecise because the letter also cites merchant evidence, but does not undermine usability."
+      },
+      {
+        "dispute_id": "DISP-0000020",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft correctly names duplicate_processing, dispute DISP-0000020, transaction TXN-0000352, amount 45262.75 INR, and the stated response due date. Both quoted passages match the evidence and include valid citation IDs, and the request for network review is neutral and professional."
+      },
+      {
+        "dispute_id": "DISP-0000021",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.9,
+        "letter_quality_reason": "The draft correctly states the dispute ID, reason code, transaction, amount, currency, and due date. Both quoted passages match E1 and E2, and COMP-0000071 and EVID-000021 are valid citation IDs. The review request is professional and neutral, though it oddly asks the network to review only the customer evidence rather than the merchant evidence as well."
+      },
+      {
+        "dispute_id": "DISP-0000025",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft names the provided dispute ID, goods_not_received reason code, transaction, amount, and response due date accurately. Both quoted passages appear in E1 and E2 and include valid citation IDs; the request for network review is neutral and professional."
+      },
+      {
+        "dispute_id": "DISP-0000026",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.9,
+        "letter_quality_reason": "The draft states the provided dispute ID, fraudulent_transaction reason code, transaction ID, amount, and response due date without altering them. Both quoted passages match the evidence, and their citation IDs and chunk ranges are valid. The request for network review is professionally phrased, though it refers specifically to “customer evidence” despite also citing merchant evidence."
+      },
+      {
+        "dispute_id": "DISP-0000027",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft correctly states the provided dispute ID, reason code, transaction, amount, and response due date. Both quoted passages appear in the cited evidence, and COMP-0000077 and EVID-000027 are valid citation IDs. The request for network review is neutral and professional, with no apparent invented or altered facts."
+      },
+      {
+        "dispute_id": "DISP-0000029",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.9,
+        "letter_quality_reason": "The draft correctly states the supplied dispute ID, reason code, transaction, amount, and response due date. Both quoted passages match the evidence and use valid citation IDs. It makes a neutral review request, though it oddly asks the network to review only the customer evidence despite also citing merchant evidence."
+      },
+      {
+        "dispute_id": "DISP-0000031",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft accurately states the provided dispute ID, reason code, transaction, amount, and response due date. Both quoted passages match the evidence excerpts and use the valid citation IDs COMP-0000081 and EVID-000031. It asks the network for review in neutral, professional language without adding unsupported facts."
+      },
+      {
+        "dispute_id": "DISP-0000032",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because no contradictions were identified, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft accurately states the provided dispute ID, reason code, transaction, amount, currency, and response due date. Both quoted passages match the evidence excerpts and include valid citation IDs. It asks the network to review the evidence in neutral, professional language, with no apparent invented or altered facts."
+      },
+      {
+        "dispute_id": "DISP-0000033",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, and the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft correctly states the provided dispute ID, reason code, transaction, amount, currency, and response due date. Both quoted passages appear in the cited evidence, and the citations match the evidence block. It makes a neutral request for network review without adding unsupported facts."
+      },
+      {
+        "dispute_id": "DISP-0000034",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft correctly names dispute DISP-0000034, reason code goods_not_received, transaction TXN-0000856, amount 38206.46 INR, and the provided response due date. Both quoted passages appear in E1 and E2 and include their valid citation IDs. It asks for a network review in neutral, professional language without adding unsupported transaction facts."
+      },
+      {
+        "dispute_id": "DISP-0000036",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft correctly names the reason code, dispute and transaction, and uses the provided amount, currency, and response due date. Both quoted passages match E1 and E2 and include valid citation IDs. It requests network review in neutral, professional language without adding unsupported transaction facts."
+      },
+      {
+        "dispute_id": "DISP-0000037",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 1.0,
+        "letter_quality_reason": "The draft correctly states dispute DISP-0000037, reason code fraudulent_transaction, transaction TXN-0000056, amount 17499.18 INR, and the supplied response due date. Its quoted customer statement matches E1 and includes the valid COMP-0000087 citation details. The request for network review is neutral and professional, with no apparent invented or altered facts."
+      },
+      {
+        "dispute_id": "DISP-0000040",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.8,
+        "letter_quality_reason": "It correctly states the provided dispute ID, reason code, transaction, amount, and response due date, and both quoted passages match the evidence and carry valid citation IDs. The request is professional and neutral, but it asks the network to review “cited customer evidence” rather than the merchant evidence offered in the draft, making the request somewhat misdirected."
+      },
+      {
+        "dispute_id": "DISP-0000041",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions; the actual output is fully consistent with the retrieval context.",
+        "letter_quality": 0.7,
+        "letter_quality_reason": "The draft correctly states the provided dispute ID, reason code, transaction, amount, currency, and due date. Its quoted customer statement matches E1 and includes the valid COMP-0000091 citation, and the request is neutral. However, it asks the network to review only customer evidence and omits the merchant evidence in E2, making it a weak representment draft."
+      },
+      {
+        "dispute_id": "DISP-0000047",
+        "faithfulness": 1.0,
+        "faithfulness_reason": "The score is 1.00 because there are no contradictions, so the actual output is fully faithful to the retrieval context.",
+        "letter_quality": 0.9,
+        "letter_quality_reason": "The draft correctly states the supplied dispute ID, reason code, transaction, amount, and response deadline. Both quoted passages match E1 and E2 and include their valid citation IDs. It makes a neutral request for network review, though saying “The merchant asks” attributes the request to the merchant without support in the evidence."
+      }
+    ]
+  },
+  "passed": true
+}

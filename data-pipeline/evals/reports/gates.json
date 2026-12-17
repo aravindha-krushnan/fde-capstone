@@ -1,0 +1,47 @@
+{
+  "completeness": {
+    "agreeing": 25,
+    "complete": 50,
+    "disagreeing": 25,
+    "disputes": 50
+  },
+  "fraud": {
+    "fn": 88,
+    "fp": 38,
+    "labelled_transactions": 1000,
+    "precision": 0.848,
+    "recall": 0.7067,
+    "tn": 662,
+    "tp": 212
+  },
+  "gates": {
+    "completeness_agreement": false,
+    "fraud_precision": true,
+    "fraud_recall": true,
+    "leakage_rate": true,
+    "ring_precision": true,
+    "ring_recall": true
+  },
+  "leakage": {
+    "drafted_letters": 25,
+    "leakage_rate": 0.0,
+    "leaking_drafts": 0
+  },
+  "passed": false,
+  "ring": {
+    "cases": 14,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tn": 5,
+    "tp": 9
+  },
+  "thresholds": {
+    "fraud_precision": 0.8,
+    "fraud_recall": 0.6,
+    "leakage_rate": 0.0,
+    "ring_precision": 0.8,
+    "ring_recall": 0.8
+  }
+}

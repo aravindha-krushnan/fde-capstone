@@ -17,6 +17,7 @@ import hashlib
 import json
 import logging
 import sqlite3
+from functools import partial
 from pathlib import Path
 from typing import Callable
 
@@ -117,7 +118,7 @@ def draft_dispute(
         return _record(database_path, base, status="refused",
                        notes=f"prompt contains sensitive values: {', '.join(findings)}; nothing was sent")
 
-    call = model_call or call_model
+    call = model_call or partial(call_model, database_path=database_path)  # records token usage
     try:
         raw = call(INSTRUCTIONS, input_text, model=model_name)
     except LLMUnavailable as error:

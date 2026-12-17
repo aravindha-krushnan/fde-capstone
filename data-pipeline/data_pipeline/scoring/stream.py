@@ -4,12 +4,16 @@ How it stays equal to the batch scorer:
 - Features are computed per transaction from its EARLIER history in the database, using the same
   definition (timestamp, txn_id) order and the same formula (features.feature_values) as the batch path.
   A late-arriving event is therefore scored correctly, with the history that existed when it is scored.
-- The model is the frozen model_v2; predictions and reason codes use the same functions as batch.
+- The model is the frozen model for the chosen scoring version (model_v2 by default, model_v3 with
+  --scoring v3). Predictions and reason codes use the same functions as batch.
+- Active rules: each rule's 0/1 hit is computed from the streamed features with the same threshold as
+  batch (stream_rule_hits, equal to rules.apply_rules). tests/test_scoring_v3.py checks streaming scores
+  and reason codes against batch with a synthetic active rule. rules_v2 and rules_v3 have none today.
 - tests/test_stream_scoring.py checks streaming features and scores against the batch results row by row.
 
 Limits (stated, not hidden):
-- Scoring requires that no rule is active. rules_v2 has none, so this holds today. Active rules would
-  need their own streaming hit computation, and the scorer refuses to run until then.
+- Streaming does not re-verify the frozen artifacts on each event (batch does, and it is slow). The
+  artifacts are checked by `split --check`, `rules --check` and `model --check`.
 - Idempotent: a transaction is scored once per (rules_version, model_version), using the scores table's
   primary key and INSERT OR IGNORE. Replaying the same backlog writes nothing new.
 - Latency is measured on this machine, single process, SQLite. It is not a throughput claim.
@@ -26,10 +30,11 @@ from typing import Any, Mapping, Sequence
 
 from ..build import DATABASE_PATH
 from ..timeutils import parse_utc
-from .features import feature_values
-from .model import MODEL_PATH, predict_proba
-from .rules import RULES_PATH, RULES_VERSION, LearnedRule, load_learned_rules
+from .features import FEATURE_NAMES, feature_values
+from .model import predict_proba
+from .rules import LearnedRule, load_learned_rules
 from .score import insert_score, reason_codes_for
+from .versions import V2, ScoringVersion
 
 ONE_HOUR = timedelta(hours=1)
 ONE_DAY = timedelta(hours=24)
@@ -100,12 +105,13 @@ def _ensure_indexes(connection: sqlite3.Connection) -> None:
     connection.commit()
 
 
-def _require_no_rules(rules: Sequence[LearnedRule]) -> None:
-    if rules:
-        raise ValueError("streaming scorer supports no active rules yet; the batch scorer must be used")
+def stream_rule_hits(values: Sequence[float], rules: Sequence[LearnedRule]) -> tuple[int, ...]:
+    """0/1 hit per active rule from the streamed feature values, with the same rule as batch (apply_rules)."""
+    column = {name: i for i, name in enumerate(FEATURE_NAMES)}
+    return tuple(1 if values[column[rule.feature]] >= rule.threshold else 0 for rule in rules)
 
 
-def alert_cutoff(connection: sqlite3.Connection, model_version: str) -> float | None:
+def alert_cutoff(connection: sqlite3.Connection, model_version: str, rules_version: str = V2.rules_version) -> float | None:
     """Lowest score the latest batch run alerted on, so streamed rows use the same cutoff as batch."""
     row = connection.execute(
         """
@@ -113,7 +119,7 @@ def alert_cutoff(connection: sqlite3.Connection, model_version: str) -> float | 
           AND run_id = (SELECT run_id FROM scores WHERE model_version = ? AND rules_version = ?
                         ORDER BY scored_at DESC LIMIT 1)
         """,
-        (model_version, RULES_VERSION, model_version, RULES_VERSION),
+        (model_version, rules_version, model_version, rules_version),
     ).fetchone()
     return None if row is None or row[0] is None else float(row[0])
 
@@ -121,33 +127,37 @@ def alert_cutoff(connection: sqlite3.Connection, model_version: str) -> float | 
 def score_stored(
     connection: sqlite3.Connection, txn_id: str, model_document: Mapping[str, Any], rules: Sequence[LearnedRule]
 ) -> tuple[float, tuple[str, ...], tuple[float, ...]]:
-    """Score one stored transaction. Returns (score, reason codes, feature values)."""
-    _require_no_rules(rules)
+    """Score one stored transaction. Returns (score, reason codes, model inputs).
+
+    Model inputs are the features followed by the active rule hits, as in batch (model_matrix).
+    """
     row = connection.execute("SELECT * FROM transactions WHERE txn_id = ?", (txn_id,)).fetchone()
     if row is None:
         raise KeyError(txn_id)
     values = stream_features(connection, dict(row))
-    probability = predict_proba(model_document, {txn_id: list(values)})[txn_id]
-    codes = reason_codes_for(model_document, values, rules, [])
-    return probability, codes, values
+    hits = stream_rule_hits(values, rules)
+    inputs = tuple(values) + tuple(float(h) for h in hits)
+    probability = predict_proba(model_document, {txn_id: list(inputs)})[txn_id]
+    codes = reason_codes_for(model_document, inputs, rules, hits)
+    return probability, codes, inputs
 
 
 def score_pending(
     database_path: Path = DATABASE_PATH,
     model_document: Mapping[str, Any] | None = None,
     run_id: str | None = None,
+    version: ScoringVersion = V2,
 ) -> dict[str, Any]:
     """Score every transaction that has no score for the current rules and model. Idempotent."""
     if model_document is None:
-        model_document = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
+        model_document = json.loads(version.model_path.read_text(encoding="utf-8"))
     connection = sqlite3.connect(database_path)
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("PRAGMA foreign_keys = ON")
         _ensure_indexes(connection)
-        rules = load_learned_rules(RULES_PATH)
-        _require_no_rules(rules)
-        cutoff = alert_cutoff(connection, model_document["model_version"])
+        rules = load_learned_rules(version.rules_path)
+        cutoff = alert_cutoff(connection, model_document["model_version"], version.rules_version)
         pending = [r["txn_id"] for r in connection.execute(
             """
             SELECT t.txn_id FROM transactions t
@@ -157,7 +167,7 @@ def score_pending(
             )
             ORDER BY t.timestamp, t.txn_id
             """,
-            (RULES_VERSION, model_document["model_version"]),
+            (version.rules_version, model_document["model_version"]),
         )]
         run = run_id or "stream-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         latencies: list[float] = []
@@ -169,7 +179,7 @@ def score_pending(
             scored_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             alert = 1 if cutoff is not None and score >= cutoff else 0
             written += 1 if insert_score(connection, {
-                "txn_id": txn_id, "run_id": run, "rules_version": RULES_VERSION,
+                "txn_id": txn_id, "run_id": run, "rules_version": version.rules_version,
                 "model_version": model_document["model_version"], "score": score,
                 "alert": alert, "reason_codes": list(codes), "scored_at": scored_at,
             }) else 0

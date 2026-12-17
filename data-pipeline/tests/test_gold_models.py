@@ -46,6 +46,8 @@ class QueueModelTests(unittest.TestCase):
             "evidence_count": 0,
             "overdue": False,
             "demo_priority": False,
+            "priority_tier": 3,
+            "priority_reason": "due after the window",
         }
         QueueItem(**base)  # valid baseline
         with self.assertRaises(ValidationError):

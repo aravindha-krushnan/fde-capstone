@@ -24,6 +24,9 @@ from data_pipeline.actions.models import ActorIn, ProposalIn
 from data_pipeline.actions.policy import approver_roles, is_high_impact, required_approvals
 from data_pipeline.build import DATABASE_PATH
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from seed_copy import seed_copy  # noqa: E402
+
 ANALYST = ActorIn(id="analyst.ravi", role="analyst")
 APPROVER_1 = ActorIn(id="approver.one", role="approver")
 APPROVER_2 = ActorIn(id="approver.two", role="approver")
@@ -37,9 +40,7 @@ ROLLBACK = "Release the payout hold on the merchant record."
 
 def _copy_database() -> Path:
     temp = Path(tempfile.mkdtemp())
-    path = temp / "copilot.sqlite3"
-    shutil.copy(DATABASE_PATH, path)
-    return path
+    return seed_copy(temp)
 
 
 def _merchant() -> str:
@@ -55,7 +56,8 @@ def _merchant() -> str:
 def _transaction_in_range(low: Decimal, high: Decimal | None) -> tuple[str, str, str]:
     connection = sqlite3.connect(DATABASE_PATH)
     try:
-        query = "SELECT txn_id, amount, currency FROM transactions WHERE CAST(amount AS REAL) >= ?"
+        query = ("SELECT txn_id, amount, currency FROM transactions "
+                 "WHERE txn_id LIKE 'TXN-%' AND CAST(amount AS REAL) >= ?")
         params: list[object] = [float(low)]
         if high is not None:
             query += " AND CAST(amount AS REAL) < ?"

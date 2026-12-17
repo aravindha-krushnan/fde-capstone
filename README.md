@@ -195,6 +195,8 @@ python -m data_pipeline.api serve --port 8080           # open http://127.0.0.1:
 
 Roles: `analyst`, `investigator`, `approver`, `senior_approver` (staff), `support_agent`, `merchant_user`. Sessions are the only credential and are not authenticated; treat the session ID like a password. The server binds to loopback only.
 
+The console provides a deadline queue, evidence checks, linked-case graph, case-scoped chat, authorized transaction/dispute/merchant/device lookups, action proposals, approval decisions, and action audit history. It calls the existing API and gateway for authorization; the UI does not grant access. The API enforces idempotency keys on chat, drafts, proposals, and approval decisions. Data is synthetic, and action execution uses the local simulator. The current API route disables letter generation and reports that no draft was created.
+
 Key endpoints (all need `X-Session-Id`): `GET /v1/me`, `GET /v1/queue`, `GET /v1/cases`, `GET /v1/cases/{id}`, `POST /v1/tools/{tool}`, `POST /v1/actions` (needs `Idempotency-Key`), `POST /v1/actions/{id}/approve|reject|execute|reverse`, `POST /v1/chat`, `GET /v1/memory?case_id=`.
 
 Tests: `python -m unittest tests.test_api tests.test_hybrid_search`.
@@ -210,7 +212,7 @@ From `D:\capstone\copilot-app`:
 - `--window-hours` sets the demo priority window. The default is 48 hours. This is a prototype setting, not a card-network or regulatory deadline rule. Overdue items are flagged `OVERDUE`.
 - The queue opens the database read-only and selects only dispute fields. It does not return card tokens, BIN/last4, IP, device, customer, or merchant identifiers.
 
-The queue remains a CLI. Evidence search and dispute drafting are documented below; the analyst console and copilot API are not implemented yet.
+The separate `copilot-app` queue remains available as a CLI. Evidence search and dispute drafting are documented below.
 
 ### Fraud scoring (data-pipeline)
 
